@@ -3,84 +3,570 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Coaster Climb Trivia</title>
+  <title>Coastillion — Daily Theme Park Trivia</title>
   <style>
-    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; padding: 2rem; }
-    .game-box { max-width: 500px; width: 100%; background: #1e293b; padding: 2rem; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
-    h1 { margin-top: 0; color: #38bdf8; }
-    .prompt { font-size: 1.2rem; margin-bottom: 1rem; font-weight: bold; }
-    input { width: 70%; padding: 0.75rem; border-radius: 6px; border: none; font-size: 1rem; }
-    button { width: 26%; padding: 0.75rem; border-radius: 6px; border: none; background: #f43f5e; color: white; font-weight: bold; font-size: 1rem; cursor: pointer; }
-    button:hover { background: #e11d48; }
-    /* Lift Hill Visual */
-    .track-container { margin: 2rem 0; background: #334155; height: 30px; border-radius: 15px; position: relative; overflow: hidden; }
-    .lift-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #f43f5e); transition: width 0.6s ease-out; }
-    .coaster-car { position: absolute; top: 3px; left: 5px; font-size: 1.2rem; transition: left 0.6s ease-out; }
-    .result { margin-top: 1rem; font-size: 1.1rem; min-height: 3rem; }
-    .history { margin-top: 1.5rem; border-top: 1px solid #334155; padding-top: 1rem; font-size: 0.9rem; color: #94a3b8; }
+    :root {
+      --bg: #0b1120;
+      --card: #1e293b;
+      --accent: #f43f5e;
+      --cyan: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      margin: 0;
+      padding: 1.5rem;
+      display: flex;
+      justify-content: center;
+      min-height: 100vh;
+    }
+    .container {
+      max-width: 820px;
+      width: 100%;
+      background: var(--card);
+      border-radius: 16px;
+      padding: 1.5rem 2rem;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+      display: grid;
+      grid-template-columns: 1fr 220px;
+      gap: 2rem;
+      align-items: center;
+    }
+    @media (max-width: 700px) {
+      .container { grid-template-columns: 1fr; }
+    }
+    h1 { margin: 0 0 0.25rem 0; color: var(--cyan); font-size: 2rem; letter-spacing: -0.5px; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.25rem; }
+
+    /* Day & Question Navigation */
+    .nav-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #0f172a;
+      padding: 0.6rem 0.9rem;
+      border-radius: 10px;
+      margin-bottom: 1rem;
+      font-size: 0.9rem;
+    }
+    .nav-btn {
+      background: #334155;
+      color: white;
+      border: none;
+      padding: 0.4rem 0.75rem;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .nav-btn:hover:not(:disabled) { background: #475569; }
+
+    .q-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.5rem;
+      color: var(--cyan);
+      font-weight: bold;
+      font-size: 0.95rem;
+    }
+    .prompt-box {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      line-height: 1.35;
+    }
+    .input-row {
+      display: flex;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+    input {
+      flex: 1;
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      border: 2px solid #334155;
+      background: #0f172a;
+      color: white;
+      font-size: 1rem;
+    }
+    input:focus { outline: none; border-color: var(--cyan); }
+    .climb-btn {
+      padding: 0.8rem 1.4rem;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: bold;
+      font-size: 1rem;
+      cursor: pointer;
+    }
+    .climb-btn:hover { background: #e11d48; }
+
+    .result-box {
+      min-height: 3.4rem;
+      padding: 0.75rem;
+      background: #0f172a;
+      border-radius: 8px;
+      font-size: 1rem;
+      margin-bottom: 1rem;
+      border-left: 4px solid var(--cyan);
+    }
+    .q-controls {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px solid #334155;
+    }
+    .score-pill {
+      background: #0f172a;
+      padding: 0.4rem 0.8rem;
+      border-radius: 20px;
+      font-size: 0.85rem;
+      color: var(--cyan);
+      font-weight: bold;
+    }
+
+    /* Vertical Euro-Fighter Tower Visual (Inspired by Saw - The Ride) */
+    .tower-wrapper {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #0f172a;
+      padding: 1rem;
+      border-radius: 12px;
+      border: 1px solid #334155;
+    }
+    .tower-stage {
+      position: relative;
+      width: 180px;
+      height: 400px;
+    }
+    .coaster-car {
+      position: absolute;
+      right: 26px;
+      bottom: 24px; /* Starts at bottom of vertical track */
+      font-size: 1.5rem;
+      transform: rotate(-90deg);
+      transition: bottom 1.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s ease 1.2s;
+      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
+      z-index: 5;
+    }
+    .height-label {
+      margin-top: 0.5rem;
+      font-weight: bold;
+      color: var(--accent);
+      font-size: 1.1rem;
+    }
   </style>
 </head>
 <body>
-  <div class="game-box">
-    <h1>🎢 Coaster Climb</h1>
-    <div class="prompt">Prompt: Name a UK Theme Park</div>
-    <div>
-      <input type="text" id="guessInput" placeholder="e.g., Alton Towers..." onkeypress="if(event.key==='Enter') checkGuess()">
-      <button onclick="checkGuess()">Climb!</button>
+
+<div class="container">
+  <!-- LEFT SIDE: Controls & Questions -->
+  <div>
+    <h1>🎢 Coastillion</h1>
+    <div class="subtitle">Climb the vertical lift hill with rarer answers (Max 100 ft per question)</div>
+
+    <!-- Day Selector -->
+    <div class="nav-bar">
+      <button class="nav-btn" id="prevDayBtn" onclick="changeDay(-1)">◀ Prev Day</button>
+      <span id="dayTitle" style="font-weight:bold;">Day 1</span>
+      <button class="nav-btn" id="nextDayBtn" onclick="changeDay(1)">Next Day ▶</button>
     </div>
 
-    <div class="track-container">
-      <div class="lift-bar" id="liftBar"></div>
-      <div class="coaster-car" id="coasterCar">🚃</div>
+    <!-- Question Progress -->
+    <div class="q-header">
+      <span id="qCounter">Question 1 of 10</span>
+      <span class="score-pill" id="dayScore">Day Total: 0 / 1000 ft</span>
     </div>
 
-    <div class="result" id="resultText">Enter a park to start climbing the lift hill!</div>
-    <div class="history" id="historyList"><strong>Your Rides:</strong> None yet</div>
+    <div class="prompt-box" id="promptText">Loading...</div>
+
+    <div class="input-row">
+      <input type="text" id="guessInput" placeholder="Type your answer..." onkeypress="if(event.key==='Enter') submitGuess()">
+      <button class="climb-btn" onclick="submitGuess()">Climb!</button>
+    </div>
+
+    <div class="result-box" id="resultText">Enter a valid answer to start the chain lift!</div>
+
+    <!-- Next / Previous Question -->
+    <div class="q-controls">
+      <button class="nav-btn" id="prevQBtn" onclick="changeQuestion(-1)">← Prev Question</button>
+      <button class="nav-btn" id="nextQBtn" onclick="changeQuestion(1)">Next Question →</button>
+    </div>
   </div>
 
-  <script>
-    // 1. Your Theme Park Database (Height = Rarity Score out of 300ft)
-    const parks = [
-      { names: ["alton towers"], display: "Alton Towers", height: 30, tier: "Kiddie Coaster (Too Famous!)" },
-      { names: ["thorpe park"], display: "Thorpe Park", height: 40, tier: "Kiddie Coaster" },
-      { names: ["chessington", "chessington world of adventures"], display: "Chessington World of Adventures", height: 60, tier: "Family Coaster" },
-      { names: ["legoland", "legoland windsor"], display: "Legoland Windsor", height: 50, tier: "Family Coaster" },
-      { names: ["blackpool", "blackpool pleasure beach", "pleasure beach"], display: "Blackpool Pleasure Beach", height: 110, tier: "Classic Woodie" },
-      { names: ["drayton manor"], display: "Drayton Manor", height: 140, tier: "Looping Coaster" },
-      { names: ["paultons", "paultons park"], display: "Paultons Park", height: 190, tier: "Hyper Coaster" },
-      { names: ["flamingo land"], display: "Flamingo Land", height: 220, tier: "Hyper Coaster" },
-      { names: ["lightwater valley"], display: "Lightwater Valley", height: 260, tier: "Strata Contender" },
-      { names: ["oakwood", "oakwood theme park"], display: "Oakwood Theme Park", height: 290, tier: "Giga Coaster Peak!" },
-      { names: ["fantasy island"], display: "Fantasy Island", height: 300, tier: "🏆 300ft GIGA PEAK!" }
-    ];
+  <!-- RIGHT SIDE: Tall Vertical Lift Tower (Saw - The Ride Style) -->
+  <div class="tower-wrapper">
+    <div class="tower-stage">
+      <!-- Coaster Car -->
+      <div class="coaster-car" id="coasterCar">🚃</div>
 
-    let guessed = [];
+      <!-- SVG Track & Support Lattice -->
+      <svg viewBox="0 0 180 400" width="180" height="400">
+        <!-- Central Support Tower Lattice -->
+        <line x1="78" y1="55" x2="78" y2="385" stroke="#475569" stroke-width="3"/>
+        <line x1="108" y1="55" x2="108" y2="385" stroke="#475569" stroke-width="3"/>
+        <!-- Cross Bracing -->
+        <path d="M78 70 L108 100 L78 130 L108 160 L78 190 L108 220 L78 250 L108 280 L78 310 L108 340 L78 370" fill="none" stroke="#334155" stroke-width="2"/>
+        <path d="M108 70 L78 100 L108 130 L78 160 L108 190 L78 220 L108 250 L78 280 L108 310 L78 340 L108 370" fill="none" stroke="#334155" stroke-width="2"/>
+        <!-- Horizontal Struts to Tracks -->
+        <line x1="48" y1="110" x2="132" y2="110" stroke="#475569" stroke-width="2.5"/>
+        <line x1="56" y1="200" x2="132" y2="200" stroke="#475569" stroke-width="2.5"/>
+        <line x1="62" y1="290" x2="132" y2="290" stroke="#475569" stroke-width="2.5"/>
 
-    function checkGuess() {
-      const input = document.getElementById("guessInput");
-      const rawGuess = input.value.trim().toLowerCase();
-      const resultText = document.getElementById("resultText");
-      if (!rawGuess) return;
+        <!-- Left Beyond-Vertical Drop Track -->
+        <path d="M 55 55 C 35 120, 68 240, 62 385" fill="none" stroke="#94a3b8" stroke-width="3"/>
+        <path d="M 63 55 C 43 120, 76 240, 70 385" fill="none" stroke="#94a3b8" stroke-width="3"/>
 
-      const match = parks.find(p => p.names.includes(rawGuess));
+        <!-- Top Crest Loop -->
+        <path d="M 55 55 C 55 15, 132 15, 132 55" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
+        <path d="M 63 55 C 63 23, 124 23, 124 55" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
 
-      if (!match) {
-        resultText.innerHTML = `❌ <strong>"${input.value}"</strong> isn't in our park database (or check your spelling!).`;
-      } else if (guessed.includes(match.display)) {
-        resultText.innerHTML = `⚠️ You already rode <strong>${match.display}</strong>! Try another park.`;
-      } else {
-        guessed.push(match.display);
-        const percentage = Math.min((match.height / 300) * 100, 100);
-        
-        // Animate coaster car up the lift hill
-        document.getElementById("liftBar").style.width = percentage + "%";
-        document.getElementById("coasterCar").style.left = `calc(${percentage}% - 28px)`;
-        
-        resultText.innerHTML = `✅ <strong>${match.display}</strong> climbed to <strong>${match.height} ft</strong> — <em>${match.tier}</em>`;
-        document.getElementById("historyList").innerHTML = `<strong>Your Rides:</strong> ${guessed.join(", ")}`;
-      }
-      input.value = "";
+        <!-- Right Vertical Lift Track (Ladder Ties) -->
+        <line x1="124" y1="55" x2="124" y2="385" stroke="#f43f5e" stroke-width="3.5"/>
+        <line x1="132" y1="55" x2="132" y2="385" stroke="#f43f5e" stroke-width="3.5"/>
+        <!-- Track Cross-ties (Rungs) -->
+        <line x1="124" y1="55" x2="124" y2="385" stroke="#f8fafc" stroke-width="8" stroke-dasharray="3, 9"/>
+
+        <!-- Station Roof at Bottom -->
+        <polygon points="15,385 65,360 115,385" fill="#334155"/>
+      </svg>
+    </div>
+    <div class="height-label" id="heightReadout">0 ft / 100 ft</div>
+  </div>
+</div>
+
+<script>
+  // =========================================================================
+  // 1. EASY QUESTION & DAY EDITOR
+  // Add as many days as you want! Each day has 10 questions.
+  // "height" is the score from 10 (very common) to 100 (rare Coastillion!).
+  // =========================================================================
+  const GAME_DAYS = [
+    {
+      dayNumber: 1,
+      title: "Day 1 — Opening Day",
+      questions: [
+        {
+          prompt: "Name a UK Theme Park",
+          answers: [
+            { names: ["alton towers"], display: "Alton Towers", height: 15 },
+            { names: ["thorpe park"], display: "Thorpe Park", height: 20 },
+            { names: ["chessington", "chessington world of adventures"], display: "Chessington", height: 30 },
+            { names: ["legoland", "legoland windsor"], display: "Legoland Windsor", height: 25 },
+            { names: ["blackpool", "blackpool pleasure beach"], display: "Blackpool Pleasure Beach", height: 45 },
+            { names: ["drayton manor"], display: "Drayton Manor", height: 60 },
+            { names: ["paultons", "paultons park"], display: "Paultons Park", height: 75 },
+            { names: ["flamingo land"], display: "Flamingo Land", height: 85 },
+            { names: ["lightwater valley"], display: "Lightwater Valley", height: 95 },
+            { names: ["oakwood", "oakwood theme park"], display: "Oakwood Theme Park", height: 100 }
+          ]
+        },
+        {
+          prompt: "Name a Roller Coaster at Thorpe Park",
+          answers: [
+            { names: ["stealth"], display: "Stealth", height: 20 },
+            { names: ["the swarm", "swarm"], display: "The Swarm", height: 25 },
+            { names: ["saw", "saw the ride", "saw - the ride"], display: "Saw - The Ride", height: 30 },
+            { names: ["nemesis inferno"], display: "Nemesis Inferno", height: 35 },
+            { names: ["colossus"], display: "Colossus", height: 30 },
+            { names: ["hyperia"], display: "Hyperia", height: 15 },
+            { names: ["walking dead", "the walking dead", "the walking dead the ride"], display: "The Walking Dead: The Ride", height: 65 },
+            { names: ["flying fish"], display: "Flying Fish", height: 85 },
+            { names: ["x", "x no way out"], display: "X / X:\\ No Way Out", height: 100 }
+          ]
+        },
+        {
+          prompt: "Name a Roller Coaster Manufacturer",
+          answers: [
+            { names: ["b&m", "bolliger & mabillard", "bolliger and mabillard"], display: "Bolliger & Mabillard (B&M)", height: 20 },
+            { names: ["intamin"], display: "Intamin", height: 20 },
+            { names: ["vekoma"], display: "Vekoma", height: 30 },
+            { names: ["rmc", "rocky mountain construction"], display: "Rocky Mountain Construction", height: 35 },
+            { names: ["mack", "mack rides"], display: "Mack Rides", height: 45 },
+            { names: ["gerstlauer"], display: "Gerstlauer", height: 60 },
+            { names: ["arrow", "arrow dynamics"], display: "Arrow Dynamics", height: 75 },
+            { names: ["schwarzkopf"], display: "Schwarzkopf", height: 90 },
+            { names: ["giovanola"], display: "Giovanola", height: 100 }
+          ]
+        },
+        {
+          prompt: "Name a Theme Park in Florida",
+          answers: [
+            { names: ["magic kingdom"], display: "Magic Kingdom", height: 10 },
+            { names: ["universal studios", "universal studios florida"], display: "Universal Studios Florida", height: 15 },
+            { names: ["islands of adventure"], display: "Islands of Adventure", height: 25 },
+            { names: ["epcot"], display: "EPCOT", height: 25 },
+            { names: ["animal kingdom"], display: "Disney's Animal Kingdom", height: 30 },
+            { names: ["hollywood studios"], display: "Disney's Hollywood Studios", height: 30 },
+            { names: ["busch gardens", "busch gardens tampa"], display: "Busch Gardens Tampa", height: 50 },
+            { names: ["seaworld", "seaworld orlando"], display: "SeaWorld Orlando", height: 55 },
+            { names: ["epic universe"], display: "Universal Epic Universe", height: 40 },
+            { names: ["fun spot", "fun spot america", "fun spot kissimmee"], display: "Fun Spot America", height: 95 }
+          ]
+        },
+        {
+          prompt: "Name a Roller Coaster at Alton Towers",
+          answers: [
+            { names: ["the smiler", "smiler"], display: "The Smiler", height: 15 },
+            { names: ["nemesis", "nemesis reborn"], display: "Nemesis / Nemesis Reborn", height: 15 },
+            { names: ["oblivion"], display: "Oblivion", height: 25 },
+            { names: ["wicker man", "wickerman"], display: "Wicker Man", height: 30 },
+            { names: ["rita"], display: "Rita", height: 40 },
+            { names: ["thirteen", "th13teen"], display: "TH13TEEN", height: 45 },
+            { names: ["galáctica", "galactica", "air"], display: "Galactica / Air", height: 55 },
+            { names: ["spinball whizzer"], display: "Spinball Whizzer", height: 75 },
+            { names: ["runaway mine train"], display: "Runaway Mine Train", height: 85 },
+            { names: ["octonauts", "octonauts rollercoaster adventure"], display: "Octonauts Rollercoaster", height: 100 }
+          ]
+        },
+        {
+          prompt: "Name a Theme Park in Europe (Outside the UK)",
+          answers: [
+            { names: ["disneyland paris"], display: "Disneyland Paris", height: 10 },
+            { names: ["europa park", "europa-park"], display: "Europa-Park", height: 30 },
+            { names: ["phantasialand"], display: "Phantasialand", height: 45 },
+            { names: ["efteling"], display: "Efteling", height: 50 },
+            { names: ["portaventura", "port aventura"], display: "PortAventura World", height: 40 },
+            { names: ["energylandia"], display: "Energylandia", height: 65 },
+            { names: ["walibi holland"], display: "Walibi Holland", height: 75 },
+            { names: ["liseberg"], display: "Liseberg", height: 85 },
+            { names: ["plopsaland", "plopsaland de panne"], display: "Plopsaland De Panne", height: 95 },
+            { names: ["hansa park", "hansa-park"], display: "Hansa-Park", height: 100 }
+          ]
+        },
+        {
+          prompt: "Name a Coaster Inversion (Loop Type)",
+          answers: [
+            { names: ["vertical loop", "loop"], display: "Vertical Loop", height: 15 },
+            { names: ["corkscrew"], display: "Corkscrew", height: 25 },
+            { names: ["cobra roll"], display: "Cobra Roll", height: 45 },
+            { names: ["zero-g roll", "zero g roll"], display: "Zero-G Roll", height: 50 },
+            { names: ["heartline roll", "inline twist"], display: "Heartline Roll", height: 65 },
+            { names: ["immelmann"], display: "Immelmann", height: 75 },
+            { names: ["dive loop"], display: "Dive Loop", height: 80 },
+            { names: ["batwing"], display: "Batwing", height: 95 },
+            { names: ["pretzel loop"], display: "Pretzel Loop", height: 90 },
+            { names: ["norwegian loop"], display: "Norwegian Loop", height: 100 }
+          ]
+        },
+        {
+          prompt: "Name a Cedar Fair / Six Flags Park in the US",
+          answers: [
+            { names: ["cedar point"], display: "Cedar Point", height: 15 },
+            { names: ["six flags magic mountain", "magic mountain"], display: "Six Flags Magic Mountain", height: 20 },
+            { names: ["kings island"], display: "Kings Island", height: 40 },
+            { names: ["six flags great adventure", "great adventure"], display: "Six Flags Great Adventure", height: 35 },
+            { names: ["carowinds"], display: "Carowinds", height: 55 },
+            { names: ["knotts berry farm", "knott's berry farm"], display: "Knott's Berry Farm", height: 50 },
+            { names: ["canadas wonderland", "canada's wonderland"], display: "Canada's Wonderland", height: 60 },
+            { names: ["kings dominion"], display: "Kings Dominion", height: 70 },
+            { names: ["dorney park"], display: "Dorney Park", height: 90 },
+            { names: ["michigans adventure", "michigan's adventure"], display: "Michigan's Adventure", height: 100 }
+          ]
+        },
+        {
+          prompt: "Name a Famous Wooden Roller Coaster",
+          answers: [
+            { names: ["the beast", "beast"], display: "The Beast", height: 30 },
+            { names: ["wicker man", "wickerman"], display: "Wicker Man", height: 25 },
+            { names: ["el toro"], display: "El Toro", height: 35 },
+            { names: ["the voyage", "voyage"], display: "The Voyage", height: 55 },
+            { names: ["grand national"], display: "Grand National", height: 65 },
+            { names: ["big dipper"], display: "Big Dipper", height: 60 },
+            { names: ["ghostrider"], display: "GhostRider", height: 75 },
+            { names: ["boulder dash"], display: "Boulder Dash", height: 90 },
+            { names: ["balder"], display: "Balder", height: 95 },
+            { names: ["megafobia"], display: "Megafobia", height: 100 }
+          ]
+        },
+        {
+          prompt: "Name a Defunct (Closed) Roller Coaster",
+          answers: [
+            { names: ["kingda ka"], display: "Kingda Ka", height: 20 },
+            { names: ["top thrill dragster"], display: "Top Thrill Dragster", height: 25 },
+            { names: ["dueling dragons", "dragon challenge"], display: "Dueling Dragons", height: 40 },
+            { names: ["corkscrew"], display: "Corkscrew (Alton Towers)", height: 50 },
+            { names: ["black hole", "the black hole"], display: "The Black Hole", height: 65 },
+            { names: ["son of beast"], display: "Son of Beast", height: 60 },
+            { names: ["vortex"], display: "Vortex", height: 75 },
+            { names: ["wild mouse"], display: "Wild Mouse (Blackpool)", height: 85 },
+            { names: ["knightmare"], display: "Knightmare", height: 95 },
+            { names: ["drachen fire"], display: "Drachen Fire", height: 100 }
+          ]
+        }
+      ]
+    },
+    {
+      dayNumber: 2,
+      title: "Day 2 — Thrill Seekers",
+      questions: [
+        {
+          prompt: "Name a Launch Roller Coaster",
+          answers: [
+            { names: ["stealth"], display: "Stealth", height: 20 },
+            { names: ["rita"], display: "Rita", height: 30 },
+            { names: ["velocicoaster", "jurassic world velocicoaster"], display: "VelociCoaster", height: 25 },
+            { names: ["maverick"], display: "Maverick", height: 40 },
+            { names: ["taron"], display: "Taron", height: 50 },
+            { names: ["icon"], display: "ICON", height: 55 },
+            { names: ["red force"], display: "Red Force", height: 65 },
+            { names: ["formula rossa"], display: "Formula Rossa", height: 45 },
+            { names: ["incredicoaster"], display: "Incredicoaster", height: 75 },
+            { names: ["do-dodonpa", "dodonpa"], display: "Do-Dodonpa", height: 100 }
+          ]
+        }
+        // Add 9 more questions here for Day 2!
+      ]
     }
-  </script>
+  ];
+
+  // =========================================================================
+  // 2. GAME STATE & CHAIN LIFT SOUND ENGINE
+  // =========================================================================
+  let currentDayIdx = 0; // Starts on Day 1 (Change this or let players switch!)
+  let currentQIdx = 0;
+  // Stores player scores: scores[dayIdx][qIdx] = { answer: "...", height: 85 }
+  let playerProgress = {};
+
+  // Web Audio Chain-Lift Sound Effect (No external files needed!)
+  function playChainLiftSound(targetHeight) {
+    try {
+      const AudioCtx = window.AudioContext || window.webkitAudioContext;
+      const ctx = new AudioCtx();
+      const clackCount = Math.max(5, Math.floor(targetHeight / 6));
+      const duration = 1.5; // Matches the 1.6s climb animation
+
+      for (let i = 0; i < clackCount; i++) {
+        const time = ctx.currentTime + (i / clackCount) * duration;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+
+        osc.type = "triangle";
+        // Pitch rises slightly as the coaster climbs higher!
+        osc.frequency.setValueAtTime(110 + (i * 4), time);
+        osc.frequency.exponentialRampToValueAtTime(55, time + 0.04);
+
+        gain.gain.setValueAtTime(0.25, time);
+        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.045);
+
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+
+        osc.start(time);
+        osc.stop(time + 0.05);
+      }
+    } catch (e) {
+      // Ignore if browser blocks audio before interaction
+    }
+  }
+
+  // =========================================================================
+  // 3. UI & NAVIGATION LOGIC
+  // =========================================================================
+  function renderScreen() {
+    const day = GAME_DAYS[currentDayIdx];
+    const q = day.questions[currentQIdx];
+    const saved = playerProgress[currentDayIdx]?.[currentQIdx];
+
+    document.getElementById("dayTitle").textContent = day.title;
+    document.getElementById("qCounter").textContent = `Question ${currentQIdx + 1} of ${day.questions.length}`;
+    document.getElementById("promptText").textContent = q.prompt;
+
+    // Enable/disable navigation buttons
+    document.getElementById("prevDayBtn").disabled = currentDayIdx === 0;
+    document.getElementById("nextDayBtn").disabled = currentDayIdx >= GAME_DAYS.length - 1;
+    document.getElementById("prevQBtn").disabled = currentQIdx === 0;
+    document.getElementById("nextQBtn").disabled = currentQIdx >= day.questions.length - 1;
+
+    // Calculate total day score
+    let totalScore = 0;
+    if (playerProgress[currentDayIdx]) {
+      Object.values(playerProgress[currentDayIdx]).forEach(entry => totalScore += entry.height);
+    }
+    const maxDayScore = day.questions.length * 100;
+    document.getElementById("dayScore").textContent = `Day Total: ${totalScore} / ${maxDayScore} ft`;
+
+    // Update car height & result box
+    const input = document.getElementById("guessInput");
+    if (saved) {
+      input.value = saved.answer;
+      input.disabled = true;
+      document.getElementById("resultText").innerHTML = `✅ Locked in: <strong>${saved.answer}</strong> — Climbed to <strong>${saved.height} ft</strong>!`;
+      moveCoasterCar(saved.height, false);
+    } else {
+      input.value = "";
+      input.disabled = false;
+      document.getElementById("resultText").textContent = "Enter a valid answer to start the chain lift!";
+      moveCoasterCar(0, false);
+    }
+  }
+
+  function moveCoasterCar(height, playSound) {
+    // Track bottom starts at 24px and top crest is at 332px (308px of travel)
+    const clamped = Math.min(Math.max(height, 0), 100);
+    const bottomPx = 24 + (clamped / 100) * 308;
+    const car = document.getElementById("coasterCar");
+
+    car.style.bottom = `${bottomPx}px`;
+    // At 100ft, tilt the car over the top crest!
+    car.style.transform = clamped >= 100 ? "rotate(-15deg)" : "rotate(-90deg)";
+    document.getElementById("heightReadout").textContent = `${clamped} ft / 100 ft`;
+
+    if (playSound && clamped > 0) {
+      playChainLiftSound(clamped);
+    }
+  }
+
+  function submitGuess() {
+    const input = document.getElementById("guessInput");
+    const raw = input.value.trim().toLowerCase();
+    if (!raw) return;
+
+    const day = GAME_DAYS[currentDayIdx];
+    const q = day.questions[currentQIdx];
+    const match = q.answers.find(a => a.names.includes(raw));
+
+    if (!match) {
+      document.getElementById("resultText").innerHTML = `❌ <strong>"${input.value}"</strong> isn't on our list for this prompt—try another!`;
+      return;
+    }
+
+    if (!playerProgress[currentDayIdx]) playerProgress[currentDayIdx] = {};
+    playerProgress[currentDayIdx][currentQIdx] = { answer: match.display, height: match.height };
+
+    moveCoasterCar(match.height, true);
+    renderScreen();
+  }
+
+  function changeQuestion(delta) {
+    const day = GAME_DAYS[currentDayIdx];
+    const next = currentQIdx + delta;
+    if (next >= 0 && next < day.questions.length) {
+      currentQIdx = next;
+      renderScreen();
+    }
+  }
+
+  function changeDay(delta) {
+    const next = currentDayIdx + delta;
+    if (next >= 0 && next < GAME_DAYS.length) {
+      currentDayIdx = next;
+      currentQIdx = 0;
+      renderScreen();
+    }
+  }
+
+  // Start the game!
+  renderScreen();
+</script>
 </body>
 </html>
