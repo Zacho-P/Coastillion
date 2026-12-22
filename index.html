@@ -5,11 +5,14 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Coastillion — Daily Theme Park Trivia</title>
   <style>
+    /* <--- HERE IS WHERE YOU CAN CHANGE COLORS & FONTS ---> */
     :root {
       --bg: #0b1120;
       --card: #1e293b;
       --accent: #f43f5e;
       --cyan: #38bdf8;
+      --gold: #fbbf24;
+      --green: #10b981;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
@@ -25,22 +28,22 @@
       min-height: 100vh;
     }
     .container {
-      max-width: 820px;
+      max-width: 840px;
       width: 100%;
       background: var(--card);
       border-radius: 16px;
       padding: 1.5rem 2rem;
       box-shadow: 0 15px 35px rgba(0,0,0,0.5);
       display: grid;
-      grid-template-columns: 1fr 220px;
+      grid-template-columns: 1fr 230px;
       gap: 2rem;
-      align-items: center;
+      align-items: start;
     }
-    @media (max-width: 700px) {
+    @media (max-width: 720px) {
       .container { grid-template-columns: 1fr; }
     }
-    h1 { margin: 0 0 0.25rem 0; color: var(--cyan); font-size: 2rem; letter-spacing: -0.5px; }
-    .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.25rem; }
+    h1 { margin: 0 0 0.2rem 0; color: var(--cyan); font-size: 2rem; letter-spacing: -0.5px; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.1rem; }
 
     /* Day & Question Navigation */
     .nav-bar {
@@ -51,18 +54,19 @@
       padding: 0.6rem 0.9rem;
       border-radius: 10px;
       margin-bottom: 1rem;
-      font-size: 0.9rem;
+      font-size: 0.95rem;
     }
     .nav-btn {
       background: #334155;
       color: white;
       border: none;
-      padding: 0.4rem 0.75rem;
+      padding: 0.45rem 0.8rem;
       border-radius: 6px;
       cursor: pointer;
       font-weight: 600;
+      transition: background 0.15s;
     }
-    .nav-btn:disabled { opacity: 0.35; cursor: not-allowed; }
+    .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
     .nav-btn:hover:not(:disabled) { background: #475569; }
 
     .q-header {
@@ -108,14 +112,73 @@
     .climb-btn:hover { background: #e11d48; }
 
     .result-box {
-      min-height: 3.4rem;
-      padding: 0.75rem;
+      min-height: 3.6rem;
+      padding: 0.8rem;
       background: #0f172a;
       border-radius: 8px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       margin-bottom: 1rem;
       border-left: 4px solid var(--cyan);
+      line-height: 1.4;
     }
+
+    /* <--- HERE IS WHERE THE END-OF-DAY SUMMARY CARD IS STYLED ---> */
+    .summary-card {
+      display: none;
+      background: #0f172a;
+      border: 2px solid var(--gold);
+      border-radius: 12px;
+      padding: 1.1rem;
+      margin-bottom: 1rem;
+      box-shadow: 0 0 20px rgba(251, 191, 36, 0.15);
+    }
+    .summary-card.visible {
+      display: block;
+      animation: popIn 0.35s ease-out;
+    }
+    @keyframes popIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .summary-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--gold);
+      margin-bottom: 0.4rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .summary-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 0.35rem 0.75rem;
+      font-size: 0.85rem;
+      margin: 0.75rem 0;
+      padding: 0.6rem;
+      background: #1e293b;
+      border-radius: 8px;
+    }
+    .summary-row {
+      display: flex;
+      justify-content: space-between;
+      color: #e2e8f0;
+    }
+    .copy-btn {
+      width: 100%;
+      padding: 0.75rem;
+      border-radius: 8px;
+      border: none;
+      background: var(--green);
+      color: #064e3b;
+      font-weight: 800;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.1s, background 0.15s;
+    }
+    .copy-btn:hover { background: #34d399; }
+    .copy-btn:active { transform: scale(0.98); }
+
     .q-controls {
       display: flex;
       justify-content: space-between;
@@ -126,43 +189,40 @@
     }
     .score-pill {
       background: #0f172a;
-      padding: 0.4rem 0.8rem;
+      padding: 0.4rem 0.85rem;
       border-radius: 20px;
       font-size: 0.85rem;
       color: var(--cyan);
       font-weight: bold;
     }
+    .credit {
+      margin-top: 1rem;
+      font-size: 0.75rem;
+      color: #64748b;
+      text-align: left;
+    }
 
-    /* Vertical Euro-Fighter Tower Visual (Inspired by Saw - The Ride) */
+    /* Vertical Euro-Fighter Tower Visual */
     .tower-wrapper {
       display: flex;
       flex-direction: column;
       align-items: center;
       background: #0f172a;
-      padding: 1rem;
+      padding: 0.9rem;
       border-radius: 12px;
       border: 1px solid #334155;
-    }
-    .tower-stage {
-      position: relative;
-      width: 180px;
-      height: 400px;
-    }
-    .coaster-car {
-      position: absolute;
-      right: 26px;
-      bottom: 24px; /* Starts at bottom of vertical track */
-      font-size: 1.5rem;
-      transform: rotate(-90deg);
-      transition: bottom 1.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s ease 1.2s;
-      filter: drop-shadow(0 2px 4px rgba(0,0,0,0.8));
-      z-index: 5;
+      position: sticky;
+      top: 1.5rem;
     }
     .height-label {
       margin-top: 0.5rem;
       font-weight: bold;
       color: var(--accent);
-      font-size: 1.1rem;
+      font-size: 1.05rem;
+    }
+    .krillion-banner {
+      color: var(--gold) !important;
+      text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
     }
   </style>
 </head>
@@ -174,10 +234,10 @@
     <h1>🎢 Coastillion</h1>
     <div class="subtitle">Climb the vertical lift hill with rarer answers (Max 100 ft per question)</div>
 
-    <!-- Day Selector -->
+    <!-- Day Selector (DD/MM/YY) -->
     <div class="nav-bar">
       <button class="nav-btn" id="prevDayBtn" onclick="changeDay(-1)">◀ Prev Day</button>
-      <span id="dayTitle" style="font-weight:bold;">Day 1</span>
+      <span id="dayTitle" style="font-weight:bold; letter-spacing: 0.5px;">22/12/26</span>
       <button class="nav-btn" id="nextDayBtn" onclick="changeDay(1)">Next Day ▶</button>
     </div>
 
@@ -196,254 +256,747 @@
 
     <div class="result-box" id="resultText">Enter a valid answer to start the chain lift!</div>
 
+    <!-- <--- HERE IS THE SHAREABLE END-OF-DAY SUMMARY CARD ---> -->
+    <div class="summary-card" id="summaryCard">
+      <div class="summary-title">
+        <span>🏁 Day Complete!</span>
+        <span id="summaryTotalBadge">0 / 1000 ft</span>
+      </div>
+      <div style="font-size: 0.85rem; color: #cbd5e1;" id="summarySubtext">
+        You completed all 10 lift hills! Share your spoiler-free scorecard below:
+      </div>
+      <div class="summary-grid" id="summaryBreakdown"></div>
+      <button class="copy-btn" id="copyShareBtn" onclick="copyShareText()">📋 Copy Score for Discord / WhatsApp</button>
+    </div>
+
     <!-- Next / Previous Question -->
     <div class="q-controls">
       <button class="nav-btn" id="prevQBtn" onclick="changeQuestion(-1)">← Prev Question</button>
       <button class="nav-btn" id="nextQBtn" onclick="changeQuestion(1)">Next Question →</button>
     </div>
+
+    <div class="credit">By ZachoThemParks</div>
   </div>
 
-  <!-- RIGHT SIDE: Tall Vertical Lift Tower (Saw - The Ride Style) -->
+  <!-- RIGHT SIDE: Tall Vertical Lift Tower with Extra Support Beams -->
   <div class="tower-wrapper">
-    <div class="tower-stage">
-      <!-- Coaster Car -->
-      <div class="coaster-car" id="coasterCar">🚃</div>
+    <svg id="towerSvg" viewBox="0 0 190 420" width="190" height="420">
+      <!-- <--- HERE IS WHERE THE EXTRA SUPPORT BEAMS & TRACK ARE DRAWN ---> -->
+      <!-- Main Vertical Tower Columns (3 Columns for Extra Strength) -->
+      <line x1="76" y1="55" x2="76" y2="400" stroke="#475569" stroke-width="3"/>
+      <line x1="94" y1="55" x2="94" y2="400" stroke="#334155" stroke-width="2"/>
+      <line x1="112" y1="55" x2="112" y2="400" stroke="#475569" stroke-width="3"/>
 
-      <!-- SVG Track & Support Lattice -->
-      <svg viewBox="0 0 180 400" width="180" height="400">
-        <!-- Central Support Tower Lattice -->
-        <line x1="78" y1="55" x2="78" y2="385" stroke="#475569" stroke-width="3"/>
-        <line x1="108" y1="55" x2="108" y2="385" stroke="#475569" stroke-width="3"/>
-        <!-- Cross Bracing -->
-        <path d="M78 70 L108 100 L78 130 L108 160 L78 190 L108 220 L78 250 L108 280 L78 310 L108 340 L78 370" fill="none" stroke="#334155" stroke-width="2"/>
-        <path d="M108 70 L78 100 L108 130 L78 160 L108 190 L78 220 L108 250 L78 280 L108 310 L78 340 L108 370" fill="none" stroke="#334155" stroke-width="2"/>
-        <!-- Horizontal Struts to Tracks -->
-        <line x1="48" y1="110" x2="132" y2="110" stroke="#475569" stroke-width="2.5"/>
-        <line x1="56" y1="200" x2="132" y2="200" stroke="#475569" stroke-width="2.5"/>
-        <line x1="62" y1="290" x2="132" y2="290" stroke="#475569" stroke-width="2.5"/>
+      <!-- Dense X-Bracing Lattice -->
+      <path d="M76 60 L112 90 L76 120 L112 150 L76 180 L112 210 L76 240 L112 270 L76 300 L112 330 L76 360 L112 390" fill="none" stroke="#334155" stroke-width="2"/>
+      <path d="M112 60 L76 90 L112 120 L76 150 L112 180 L76 210 L112 240 L76 270 L112 300 L76 330 L112 360 L76 390" fill="none" stroke="#334155" stroke-width="2"/>
 
-        <!-- Left Beyond-Vertical Drop Track -->
-        <path d="M 55 55 C 35 120, 68 240, 62 385" fill="none" stroke="#94a3b8" stroke-width="3"/>
-        <path d="M 63 55 C 43 120, 76 240, 70 385" fill="none" stroke="#94a3b8" stroke-width="3"/>
+      <!-- Heavy Horizontal Support Beams & Diagonal Struts to Both Tracks -->
+      <line x1="48" y1="90" x2="140" y2="90" stroke="#64748b" stroke-width="3"/>
+      <line x1="76" y1="115" x2="46" y2="90" stroke="#475569" stroke-width="2"/>
+      <line x1="112" y1="115" x2="140" y2="90" stroke="#475569" stroke-width="2"/>
 
-        <!-- Top Crest Loop -->
-        <path d="M 55 55 C 55 15, 132 15, 132 55" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
-        <path d="M 63 55 C 63 23, 124 23, 124 55" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
+      <line x1="44" y1="150" x2="140" y2="150" stroke="#64748b" stroke-width="3"/>
+      <line x1="76" y1="175" x2="44" y2="150" stroke="#475569" stroke-width="2"/>
+      <line x1="112" y1="175" x2="140" y2="150" stroke="#475569" stroke-width="2"/>
 
-        <!-- Right Vertical Lift Track (Ladder Ties) -->
-        <line x1="124" y1="55" x2="124" y2="385" stroke="#f43f5e" stroke-width="3.5"/>
-        <line x1="132" y1="55" x2="132" y2="385" stroke="#f43f5e" stroke-width="3.5"/>
-        <!-- Track Cross-ties (Rungs) -->
-        <line x1="124" y1="55" x2="124" y2="385" stroke="#f8fafc" stroke-width="8" stroke-dasharray="3, 9"/>
+      <line x1="50" y1="210" x2="140" y2="210" stroke="#64748b" stroke-width="3"/>
+      <line x1="76" y1="235" x2="50" y2="210" stroke="#475569" stroke-width="2"/>
+      <line x1="112" y1="235" x2="140" y2="210" stroke="#475569" stroke-width="2"/>
 
-        <!-- Station Roof at Bottom -->
-        <polygon points="15,385 65,360 115,385" fill="#334155"/>
-      </svg>
-    </div>
+      <line x1="58" y1="270" x2="140" y2="270" stroke="#64748b" stroke-width="3"/>
+      <line x1="76" y1="295" x2="58" y2="270" stroke="#475569" stroke-width="2"/>
+      <line x1="112" y1="295" x2="140" y2="270" stroke="#475569" stroke-width="2"/>
+
+      <line x1="63" y1="330" x2="140" y2="330" stroke="#64748b" stroke-width="3"/>
+      <line x1="76" y1="355" x2="63" y2="330" stroke="#475569" stroke-width="2"/>
+      <line x1="112" y1="355" x2="140" y2="330" stroke="#475569" stroke-width="2"/>
+
+      <!-- Left Beyond-Vertical Drop Track -->
+      <path d="M 54 62 C 30 130, 68 250, 62 400" fill="none" stroke="#94a3b8" stroke-width="3.5"/>
+      <path d="M 62 62 C 38 130, 76 250, 70 400" fill="none" stroke="#94a3b8" stroke-width="3.5"/>
+
+      <!-- Top Crest Loop -->
+      <path d="M 54 62 C 54 15, 140 15, 140 62" fill="none" stroke="#38bdf8" stroke-width="4"/>
+      <path d="M 62 62 C 62 23, 132 23, 132 62" fill="none" stroke="#38bdf8" stroke-width="4"/>
+
+      <!-- Right Vertical Lift Track (Ladder Ties) -->
+      <line x1="132" y1="62" x2="132" y2="400" stroke="#f43f5e" stroke-width="3.5"/>
+      <line x1="140" y1="62" x2="140" y2="400" stroke="#f43f5e" stroke-width="3.5"/>
+      <line x1="136" y1="62" x2="136" y2="400" stroke="#f8fafc" stroke-width="8" stroke-dasharray="3, 9"/>
+
+      <!-- Station Roof at Bottom -->
+      <polygon points="15,400 66,372 118,400" fill="#334155"/>
+
+      <!-- INVISIBLE GUIDE PATHS FOR SILKY-SMOOTH CAR ANIMATION -->
+      <path id="liftGuidePath" d="M 136 392 L 136 62" fill="none" stroke="none"/>
+      <path id="dropGuidePath" d="M 136 62 C 136 19, 58 19, 58 62 C 34 130, 72 250, 66 392" fill="none" stroke="none"/>
+
+      <!-- Custom Coaster Train Graphic -->
+      <g id="coasterTrain" transform="translate(136, 392) rotate(-90)">
+        <rect x="-14" y="-8" width="28" height="16" rx="4" fill="#fbbf24" stroke="#0f172a" stroke-width="2"/>
+        <rect x="-8" y="-5" width="7" height="10" rx="1.5" fill="#0f172a"/>
+        <rect x="2" y="-5" width="7" height="10" rx="1.5" fill="#0f172a"/>
+        <circle cx="-9" cy="9" r="2.5" fill="#f8fafc"/>
+        <circle cx="9" cy="9" r="2.5" fill="#f8fafc"/>
+      </g>
+    </svg>
     <div class="height-label" id="heightReadout">0 ft / 100 ft</div>
   </div>
 </div>
 
 <script>
   // =========================================================================
-  // 1. EASY QUESTION & DAY EDITOR
-  // Add as many days as you want! Each day has 10 questions.
-  // "height" is the score from 10 (very common) to 100 (rare Coastillion!).
+  // <--- HERE IS WHERE YOU ADD PREMADE DAYS & QUESTIONS --->
+  // Format for "date": "DD/MM/YY" (e.g. "22/12/26", "23/12/26", "24/12/26").
+  // IMPORTANT: Players CANNOT open days with dates in the future!
+  // Each answer is formatted as: ["main name", 50, "alias 1", "alias 2"]
   // =========================================================================
-  const GAME_DAYS = [
+  const RAW_DAYS = [
     {
-      dayNumber: 1,
-      title: "Day 1 — Opening Day",
+      date: "22/12/26",
       questions: [
         {
-          prompt: "Name a UK Theme Park",
-          answers: [
-            { names: ["alton towers"], display: "Alton Towers", height: 15 },
-            { names: ["thorpe park"], display: "Thorpe Park", height: 20 },
-            { names: ["chessington", "chessington world of adventures"], display: "Chessington", height: 30 },
-            { names: ["legoland", "legoland windsor"], display: "Legoland Windsor", height: 25 },
-            { names: ["blackpool", "blackpool pleasure beach"], display: "Blackpool Pleasure Beach", height: 45 },
-            { names: ["drayton manor"], display: "Drayton Manor", height: 60 },
-            { names: ["paultons", "paultons park"], display: "Paultons Park", height: 75 },
-            { names: ["flamingo land"], display: "Flamingo Land", height: 85 },
-            { names: ["lightwater valley"], display: "Lightwater Valley", height: 95 },
-            { names: ["oakwood", "oakwood theme park"], display: "Oakwood Theme Park", height: 100 }
+          prompt: "1. Name a UK Theme Park",
+          items: [
+            ["Alton Towers", 10, "alton", "at"],
+            ["Thorpe Park", 10, "thorpe", "tp"],
+            ["Chessington World of Adventures", 15, "chessington", "chessington woa", "cwoa"],
+            ["Legoland Windsor", 15, "legoland", "llw"],
+            ["Blackpool Pleasure Beach", 20, "blackpool", "pleasure beach", "bpb", "pleasure beach resort"],
+            ["Drayton Manor", 25, "drayton", "dmp"],
+            ["Paultons Park", 30, "paultons", "peppa pig world"],
+            ["Flamingo Land", 35, "flamingoland"],
+            ["Lightwater Valley", 40, "lightwater"],
+            ["Oakwood Theme Park", 45, "oakwood"],
+            ["Fantasy Island", 45],
+            ["Adventure Island", 50, "adventure island southend"],
+            ["Gulliver's Kingdom", 55, "gullivers kingdom", "gulliver's kingdom matlock bath"],
+            ["Gulliver's World", 55, "gullivers world", "gulliver's world warrington"],
+            ["Gulliver's Land", 60, "gullivers land", "gulliver's land milton keynes"],
+            ["Gulliver's Valley", 60, "gullivers valley", "gulliver's valley rotherham"],
+            ["Wicksteed Park", 65, "wicksteed"],
+            ["Crealy", 65, "crealy theme park", "crealy devon"],
+            ["Woodlands Family Theme Park", 70, "woodlands", "woodlands theme park"],
+            ["Twinlakes", 70, "twinlakes park"],
+            ["Wheelgate Park", 72, "wheelgate"],
+            ["Sundown Adventureland", 72, "sundown"],
+            ["Brean Theme Park", 74, "brean", "brean leisure park"],
+            ["Southport Pleasureland", 75, "pleasureland southport"],
+            ["Pleasurewood Hills", 76],
+            ["Great Yarmouth Pleasure Beach", 78, "great yarmouth"],
+            ["Pettitts Animal Adventure Park", 80, "pettitts"],
+            ["M&D's Scotland's Theme Park", 80, "m&ds", "m and ds", "mds"],
+            ["Landmark Forest Adventure Park", 80, "landmark"],
+            ["Codona's", 80, "codonas", "codona's amusement park"],
+            ["Clarence Pier", 85],
+            ["Brighton Palace Pier", 85, "brighton pier"],
+            ["Tir Prince Family Funfair", 88, "tir prince"],
+            ["Barry Island Pleasure Park", 88, "barry island"],
+            ["Harbour Park", 90, "harbour park littlehampton"],
+            ["Bottons Pleasure Beach", 90, "bottons"],
+            ["Billy Bird's Ferring Country Centre", 92, "billy birds", "ferring country centre"],
+            ["Diggerland", 92, "diggerland kent", "diggerland devon", "diggerland durham", "diggerland yorkshire"],
+            ["Roarr! Dinosaur Adventure", 94, "roarr", "dinosaur adventure"],
+            ["Folly Farm", 95, "folly farm adventure park"],
+            ["Blackgang Chine", 96],
+            ["Robin Hill", 98],
+            ["Camel Creek Family Theme Park", 100, "camel creek"],
+            ["Flambards", 100, "flambards theme park"],
+            ["Funland Hayling Island", 100, "funland"],
+            ["Joyland", 100, "joyland great yarmouth"],
+            ["Babbacombe Model Village", 100],
+            ["Metroland", 100]
           ]
         },
         {
-          prompt: "Name a Roller Coaster at Thorpe Park",
-          answers: [
-            { names: ["stealth"], display: "Stealth", height: 20 },
-            { names: ["the swarm", "swarm"], display: "The Swarm", height: 25 },
-            { names: ["saw", "saw the ride", "saw - the ride"], display: "Saw - The Ride", height: 30 },
-            { names: ["nemesis inferno"], display: "Nemesis Inferno", height: 35 },
-            { names: ["colossus"], display: "Colossus", height: 30 },
-            { names: ["hyperia"], display: "Hyperia", height: 15 },
-            { names: ["walking dead", "the walking dead", "the walking dead the ride"], display: "The Walking Dead: The Ride", height: 65 },
-            { names: ["flying fish"], display: "Flying Fish", height: 85 },
-            { names: ["x", "x no way out"], display: "X / X:\\ No Way Out", height: 100 }
+          prompt: "2. Name a Roller Coaster at Thorpe Park",
+          items: [
+            ["Hyperia", 10],
+            ["Stealth", 15],
+            ["The Swarm", 15, "swarm"],
+            ["Nemesis Inferno", 15, "inferno"],
+            ["Saw - The Ride", 15, "saw", "saw the ride"],
+            ["Colossus", 20],
+            ["The Walking Dead: The Ride", 20, "walking dead", "the walking dead", "walking dead the ride"],
+            ["Flying Fish", 20],
+            ["X:\\ No Way Out", 55, "x no way out", "x"],
+            ["Space Station Zero", 75],
+            ["Thunder Looper", 85],
+            ["Mr. Rabbit's Tropical Travels", 100, "mr rabbits tropical travels", "mr rabbit tropical travels"]
           ]
         },
         {
-          prompt: "Name a Roller Coaster Manufacturer",
-          answers: [
-            { names: ["b&m", "bolliger & mabillard", "bolliger and mabillard"], display: "Bolliger & Mabillard (B&M)", height: 20 },
-            { names: ["intamin"], display: "Intamin", height: 20 },
-            { names: ["vekoma"], display: "Vekoma", height: 30 },
-            { names: ["rmc", "rocky mountain construction"], display: "Rocky Mountain Construction", height: 35 },
-            { names: ["mack", "mack rides"], display: "Mack Rides", height: 45 },
-            { names: ["gerstlauer"], display: "Gerstlauer", height: 60 },
-            { names: ["arrow", "arrow dynamics"], display: "Arrow Dynamics", height: 75 },
-            { names: ["schwarzkopf"], display: "Schwarzkopf", height: 90 },
-            { names: ["giovanola"], display: "Giovanola", height: 100 }
+          prompt: "3. Name a Roller Coaster at Alton Towers",
+          items: [
+            ["Nemesis Reborn", 10, "nemesis"],
+            ["The Smiler", 10, "smiler"],
+            ["Wicker Man", 15, "wickerman"],
+            ["Oblivion", 15],
+            ["Rita", 15, "rita queen of speed"],
+            ["TH13TEEN", 15, "thirteen", "13"],
+            ["Galactica", 20],
+            ["Spinball Whizzer", 20],
+            ["Runaway Mine Train", 20],
+            ["Octonauts Rollercoaster Adventure", 20, "octonauts", "octonauts rollercoaster"],
+            ["Corkscrew", 45],
+            ["The Black Hole", 50, "black hole"],
+            ["Air", 55],
+            ["Sonic Spinball", 60],
+            ["Beastie", 85],
+            ["Thunder Looper", 90],
+            ["The Beast", 95, "new beast", "beast"],
+            ["4 Man Bob", 100, "four man bob"],
+            ["Alton Mouse", 100],
+            ["The Mini Apple", 100, "mini apple"]
           ]
         },
         {
-          prompt: "Name a Theme Park in Florida",
-          answers: [
-            { names: ["magic kingdom"], display: "Magic Kingdom", height: 10 },
-            { names: ["universal studios", "universal studios florida"], display: "Universal Studios Florida", height: 15 },
-            { names: ["islands of adventure"], display: "Islands of Adventure", height: 25 },
-            { names: ["epcot"], display: "EPCOT", height: 25 },
-            { names: ["animal kingdom"], display: "Disney's Animal Kingdom", height: 30 },
-            { names: ["hollywood studios"], display: "Disney's Hollywood Studios", height: 30 },
-            { names: ["busch gardens", "busch gardens tampa"], display: "Busch Gardens Tampa", height: 50 },
-            { names: ["seaworld", "seaworld orlando"], display: "SeaWorld Orlando", height: 55 },
-            { names: ["epic universe"], display: "Universal Epic Universe", height: 40 },
-            { names: ["fun spot", "fun spot america", "fun spot kissimmee"], display: "Fun Spot America", height: 95 }
+          prompt: "4. Name a Roller Coaster at Chessington World of Adventures",
+          items: [
+            ["Vampire", 10],
+            ["Dragon's Fury", 15, "dragons fury"],
+            ["Mandrill Mayhem", 15],
+            ["Rattlesnake", 20],
+            ["Scorpion Express", 20],
+            ["Runaway Train", 65],
+            ["Circus World Coaster", 100],
+            ["Cobra", 100]
           ]
         },
         {
-          prompt: "Name a Roller Coaster at Alton Towers",
-          answers: [
-            { names: ["the smiler", "smiler"], display: "The Smiler", height: 15 },
-            { names: ["nemesis", "nemesis reborn"], display: "Nemesis / Nemesis Reborn", height: 15 },
-            { names: ["oblivion"], display: "Oblivion", height: 25 },
-            { names: ["wicker man", "wickerman"], display: "Wicker Man", height: 30 },
-            { names: ["rita"], display: "Rita", height: 40 },
-            { names: ["thirteen", "th13teen"], display: "TH13TEEN", height: 45 },
-            { names: ["galáctica", "galactica", "air"], display: "Galactica / Air", height: 55 },
-            { names: ["spinball whizzer"], display: "Spinball Whizzer", height: 75 },
-            { names: ["runaway mine train"], display: "Runaway Mine Train", height: 85 },
-            { names: ["octonauts", "octonauts rollercoaster adventure"], display: "Octonauts Rollercoaster", height: 100 }
+          prompt: "5. Name a Roller Coaster at Blackpool Pleasure Beach",
+          items: [
+            ["The Big One", 10, "big one", "pepsi max big one"],
+            ["Icon", 15],
+            ["Infusion", 15],
+            ["Revolution", 15, "irn bru revolution"],
+            ["Big Dipper", 15],
+            ["Grand National", 20],
+            ["Nickelodeon Streak", 20, "rollercoaster", "roller coaster"],
+            ["Avalanche", 20],
+            ["Steeplechase", 20],
+            ["Blue Flyer", 20, "zipper dipper"],
+            ["Wild Mouse", 55],
+            ["Space Invader 2", 65, "space invader"],
+            ["TraumaTizer", 75],
+            ["Velvet Coaster", 88],
+            ["Virginia Reel", 90],
+            ["Texas Tornado", 94],
+            ["Scenic Railway", 96],
+            ["Switchback Railway", 100],
+            ["Tokaydo Express", 100],
+            ["Circus Clown", 100],
+            ["Vikingar", 100]
           ]
         },
         {
-          prompt: "Name a Theme Park in Europe (Outside the UK)",
-          answers: [
-            { names: ["disneyland paris"], display: "Disneyland Paris", height: 10 },
-            { names: ["europa park", "europa-park"], display: "Europa-Park", height: 30 },
-            { names: ["phantasialand"], display: "Phantasialand", height: 45 },
-            { names: ["efteling"], display: "Efteling", height: 50 },
-            { names: ["portaventura", "port aventura"], display: "PortAventura World", height: 40 },
-            { names: ["energylandia"], display: "Energylandia", height: 65 },
-            { names: ["walibi holland"], display: "Walibi Holland", height: 75 },
-            { names: ["liseberg"], display: "Liseberg", height: 85 },
-            { names: ["plopsaland", "plopsaland de panne"], display: "Plopsaland De Panne", height: 95 },
-            { names: ["hansa park", "hansa-park"], display: "Hansa-Park", height: 100 }
+          prompt: "6. Name a Roller Coaster Manufacturer",
+          items: [
+            ["Bolliger & Mabillard", 10, "b&m", "bm", "bolliger and mabillard"],
+            ["Intamin", 10],
+            ["Vekoma", 15],
+            ["Mack Rides", 15, "mack"],
+            ["Gerstlauer", 15],
+            ["Rocky Mountain Construction", 15, "rmc"],
+            ["Arrow Dynamics", 20, "arrow"],
+            ["Schwarzkopf", 20, "anton schwarzkopf"],
+            ["Great Coasters International", 20, "gci"],
+            ["S&S Worldwide", 20, "s&s", "s and s", "s&s sansei"],
+            ["Zamperla", 20],
+            ["Premier Rides", 20, "premier"],
+            ["Maurer Rides", 20, "maurer", "maurer sohne"],
+            ["Zierer", 20],
+            ["Pinfari", 20],
+            ["Gravity Group", 35, "the gravity group"],
+            ["Custom Coasters International", 40, "cci"],
+            ["Philadelphia Toboggan Coasters", 40, "ptc"],
+            ["D.H. Morgan", 45, "morgan"],
+            ["Giovanola", 48],
+            ["TOGO", 50],
+            ["Reverchon", 52],
+            ["Sartori", 55],
+            ["Wiegand", 55],
+            ["Golden Horse", 58, "jinma rides", "jinma"],
+            ["Skyline Attractions", 58, "skyline"],
+            ["ART Engineering", 60],
+            ["Fabbri", 60, "fabbri group"],
+            ["Chance Rides", 72, "chance", "chance morgan"],
+            ["O.D. Hopkins", 75, "hopkins"],
+            ["L&T Systems", 78, "l and t systems"],
+            ["Soquet", 80],
+            ["Cavazza Diego", 82],
+            ["Preston & Barbieri", 84, "preston and barbieri"],
+            ["Interpark", 85],
+            ["E&F Miler Industries", 86, "e&f miler", "miler"],
+            ["Allan Herschell", 88],
+            ["Wisdom Rides", 88],
+            ["Bradley & Kaye", 90, "bradley and kaye"],
+            ["Roller Coaster Corporation of America", 92, "rcca"],
+            ["Dinn Corporation", 93, "dinn"],
+            ["Charles Paige", 94, "summers"],
+            ["Caripro", 95],
+            ["PAX Company", 100, "pax"],
+            ["I.E. Park", 100, "ie park"],
+            ["Dalang", 100],
+            ["Hebei Zhongye", 100],
+            ["Sansei Yusoki", 100],
+            ["Meisho Amusement Machines", 100, "meisho"],
+            ["Okamoto Co.", 100, "okamoto"],
+            ["Senyo Kogyo", 100],
+            ["D.P.V. Rides", 100, "dpv rides"],
+            ["Barbisan", 100],
+            ["C.P. Huntington", 100, "cp huntington"],
+            ["Bisch-Rocco", 100, "bisch rocco"],
+            ["Molina & Son's", 100, "molina and sons", "molina"],
+            ["Pinnacle Production Group", 100],
+            ["Tivoli Manufacturing", 100, "tivoli"],
+            ["Seti", 100]
           ]
         },
         {
-          prompt: "Name a Coaster Inversion (Loop Type)",
-          answers: [
-            { names: ["vertical loop", "loop"], display: "Vertical Loop", height: 15 },
-            { names: ["corkscrew"], display: "Corkscrew", height: 25 },
-            { names: ["cobra roll"], display: "Cobra Roll", height: 45 },
-            { names: ["zero-g roll", "zero g roll"], display: "Zero-G Roll", height: 50 },
-            { names: ["heartline roll", "inline twist"], display: "Heartline Roll", height: 65 },
-            { names: ["immelmann"], display: "Immelmann", height: 75 },
-            { names: ["dive loop"], display: "Dive Loop", height: 80 },
-            { names: ["batwing"], display: "Batwing", height: 95 },
-            { names: ["pretzel loop"], display: "Pretzel Loop", height: 90 },
-            { names: ["norwegian loop"], display: "Norwegian Loop", height: 100 }
+          prompt: "7. Name a Theme Park in Europe (Outside the UK)",
+          items: [
+            ["Disneyland Paris", 10, "dlp", "disneyland park paris"],
+            ["Walt Disney Studios Park", 15, "disney adventure world"],
+            ["Europa-Park", 15, "europa park"],
+            ["Phantasialand", 15],
+            ["Efteling", 15],
+            ["PortAventura Park", 15, "portaventura", "port aventura"],
+            ["Ferrari Land", 20],
+            ["Gardaland", 20],
+            ["Energylandia", 20],
+            ["Liseberg", 20],
+            ["Tivoli Gardens", 20],
+            ["Heide Park", 20],
+            ["Movie Park Germany", 20],
+            ["Parc Astérix", 20, "parc asterix"],
+            ["Walibi Holland", 20],
+            ["Walibi Belgium", 20],
+            ["Plopsaland De Panne", 20, "plopsaland"],
+            ["Hansa-Park", 35, "hansa park"],
+            ["Tripsdrill", 38, "erlebnispark tripsdrill"],
+            ["Holiday Park", 40],
+            ["Bobbejaanland", 42],
+            ["Bellewaerde", 44],
+            ["Toverland", 45],
+            ["Mirabilandia", 46],
+            ["Movieland Park", 48],
+            ["Parque Warner Madrid", 50, "parque warner"],
+            ["Parque de Atracciones de Madrid", 52],
+            ["Terra Mítica", 54, "terra mitica"],
+            ["Isla Mágica", 55, "isla magica"],
+            ["Tibidabo", 56],
+            ["Gröna Lund", 56, "grona lund"],
+            ["Kolmården", 58, "kolmarden"],
+            ["Linnanmäki", 58, "linnanmaki"],
+            ["Särkänniemi", 60, "sarkanniemi"],
+            ["PowerPark", 60, "power park"],
+            ["Fårup Sommerland", 62, "farup sommerland"],
+            ["Djurs Sommerland", 62],
+            ["Bakken", 62],
+            ["Legoland Billund", 60],
+            ["Legoland Deutschland", 60],
+            ["Nigloland", 64],
+            ["Le PAL", 64],
+            ["Futuroscope", 65],
+            ["Puy du Fou", 65],
+            ["Legendia", 72],
+            ["Majaland Kownaty", 74],
+            ["Wiener Prater", 75, "prater"],
+            ["Familypark", 76],
+            ["Fantasiana", 78],
+            ["Erlebnispark Strasswalchen", 80],
+            ["Freizeitpark Plohn", 80, "plohn"],
+            ["Belantis", 82],
+            ["Bayern-Park", 82, "bayern park"],
+            ["Skyline Park", 84],
+            ["Schwaben Park", 85],
+            ["Fort Fun Abenteuerland", 85, "fort fun"],
+            ["Slagharen", 86, "attractiepark slagharen"],
+            ["Duinrell", 86],
+            ["Hellendoorn", 88, "avonturenpark hellendoorn"],
+            ["Drievliet", 88],
+            ["Julianatoren", 90, "koningin juliana toren"],
+            ["Cavallino Matto", 90],
+            ["Leolandia", 90],
+            ["Cinecittà World", 92, "cinecitta world"],
+            ["Rainbow MagicLand", 92, "magicland"],
+            ["Etnaland", 93],
+            ["Zoomarine", 93],
+            ["Parque de Atracciones de Zaragoza", 94],
+            ["Sendaviva", 94],
+            ["Tusenfryd", 95],
+            ["Kongeparken", 95],
+            ["Skara Sommarland", 95],
+            ["Taunus Wunderland", 100],
+            ["Churpfalzpark", 100],
+            ["Wunderland Kalkar", 100],
+            ["Rasti-Land", 100, "rasti land"],
+            ["Dennlys Parc", 100],
+            ["Papéa Parc", 100, "papea parc"],
+            ["Bagatelle", 100, "parc bagatelle"],
+            ["Fraispertuis City", 100],
+            ["Walygator Grand Est", 100, "walygator", "walygator sud-ouest"],
+            ["OK Corral", 100],
+            ["Cigoland", 100],
+            ["Didi'Land", 100, "didiland"],
+            ["Festyland", 100],
+            ["Plopsa Coo", 100],
+            ["BillyBird Park Hemelrijk", 100],
+            ["Oud Valkeveen", 100],
+            ["Mondo Verde", 100],
+            ["Fiabilandia", 100],
+            ["Cowboyland", 100],
+            ["FasanoLandia", 100],
+            ["Oltremare", 100],
+            ["Pola Park", 100],
+            ["Monte Igueldo", 100],
+            ["Divo Ostrov", 100],
+            ["Sochi Park", 100],
+            ["Dream Island", 100],
+            ["Ankapark", 100, "wonderland eurasia"],
+            ["Vialand", 100, "isfanbul"],
+            ["Land of Legends", 100],
+            ["Allou! Fun Park", 100, "allou fun park"],
+            ["Dalmaland", 100]
           ]
         },
         {
-          prompt: "Name a Cedar Fair / Six Flags Park in the US",
-          answers: [
-            { names: ["cedar point"], display: "Cedar Point", height: 15 },
-            { names: ["six flags magic mountain", "magic mountain"], display: "Six Flags Magic Mountain", height: 20 },
-            { names: ["kings island"], display: "Kings Island", height: 40 },
-            { names: ["six flags great adventure", "great adventure"], display: "Six Flags Great Adventure", height: 35 },
-            { names: ["carowinds"], display: "Carowinds", height: 55 },
-            { names: ["knotts berry farm", "knott's berry farm"], display: "Knott's Berry Farm", height: 50 },
-            { names: ["canadas wonderland", "canada's wonderland"], display: "Canada's Wonderland", height: 60 },
-            { names: ["kings dominion"], display: "Kings Dominion", height: 70 },
-            { names: ["dorney park"], display: "Dorney Park", height: 90 },
-            { names: ["michigans adventure", "michigan's adventure"], display: "Michigan's Adventure", height: 100 }
+          prompt: "8. Name a Theme Park in Florida",
+          items: [
+            ["Magic Kingdom", 10, "mk"],
+            ["EPCOT", 10],
+            ["Disney's Hollywood Studios", 15, "hollywood studios", "dhs"],
+            ["Disney's Animal Kingdom", 15, "animal kingdom", "dak"],
+            ["Universal Studios Florida", 15, "universal studios", "usf"],
+            ["Universal Islands of Adventure", 15, "islands of adventure", "ioa"],
+            ["Universal Epic Universe", 15, "epic universe"],
+            ["Busch Gardens Tampa Bay", 20, "busch gardens tampa", "busch gardens", "bgt"],
+            ["SeaWorld Orlando", 20, "seaworld"],
+            ["Legoland Florida", 20],
+            ["Typhoon Lagoon", 35, "disney's typhoon lagoon"],
+            ["Blizzard Beach", 35, "disney's blizzard beach"],
+            ["Volcano Bay", 40, "universal's volcano bay"],
+            ["Aquatica Orlando", 45, "aquatica"],
+            ["Discovery Cove", 50],
+            ["Adventure Island", 55, "adventure island tampa"],
+            ["Island H2O", 60, "island h2o water park"],
+            ["Fun Spot America Orlando", 60, "fun spot", "fun spot america"],
+            ["Fun Spot America Kissimmee", 62, "fun spot kissimmee"],
+            ["Gatorland", 65],
+            ["Peppa Pig Theme Park", 65],
+            ["Kennedy Space Center Visitor Complex", 75, "kennedy space center"],
+            ["Lion Country Safari", 78],
+            ["Weeki Wachee Springs", 80],
+            ["Silver Springs", 82],
+            ["Old Town Kissimmee", 84, "old town"],
+            ["Daytona Lagoon", 85],
+            ["Adventure Landing", 86],
+            ["Boomers Boca Raton", 88, "boomers"],
+            ["Uncle Bernie's Theme Park", 90, "uncle bernies"],
+            ["Santa's Enchanted Forest", 90],
+            ["Rapids Water Park", 92],
+            ["Shipwreck Island", 93],
+            ["Gulf World", 94],
+            ["Marineland Dolphin Adventure", 95, "marineland"],
+            ["St. Augustine Alligator Farm", 95],
+            ["Miracle Strip at Pier Park", 100, "miracle strip"],
+            ["Race City PCB", 100, "race city"],
+            ["Coconut Cove", 100],
+            ["Xtreme Action Park", 100],
+            ["Dezerland Park", 100],
+            ["ICON Park", 100],
+            ["Magical Midway", 100],
+            ["Boardwalk Amusements", 100],
+            ["Screamer's Park", 100],
+            ["Jungle Adventures", 100],
+            ["Cypress Gardens", 100],
+            ["Splendid China", 100],
+            ["Six Gun Territory", 100],
+            ["River Country", 100, "disney's river country"],
+            ["Boardwalk and Baseball", 100],
+            ["Circus World", 100]
           ]
         },
         {
-          prompt: "Name a Famous Wooden Roller Coaster",
-          answers: [
-            { names: ["the beast", "beast"], display: "The Beast", height: 30 },
-            { names: ["wicker man", "wickerman"], display: "Wicker Man", height: 25 },
-            { names: ["el toro"], display: "El Toro", height: 35 },
-            { names: ["the voyage", "voyage"], display: "The Voyage", height: 55 },
-            { names: ["grand national"], display: "Grand National", height: 65 },
-            { names: ["big dipper"], display: "Big Dipper", height: 60 },
-            { names: ["ghostrider"], display: "GhostRider", height: 75 },
-            { names: ["boulder dash"], display: "Boulder Dash", height: 90 },
-            { names: ["balder"], display: "Balder", height: 95 },
-            { names: ["megafobia"], display: "Megafobia", height: 100 }
+          prompt: "9. Name a Launch Roller Coaster (Anywhere in the World)",
+          items: [
+            ["Kingda Ka", 10],
+            ["Top Thrill Dragster", 10, "top thrill 2", "ttd", "tt2"],
+            ["VelociCoaster", 15, "jurassic world velocicoaster"],
+            ["Hagrid's Magical Creatures Motorbike Adventure", 15, "hagrids", "hagrid's"],
+            ["Maverick", 15],
+            ["Taron", 15],
+            ["Stealth", 15],
+            ["Red Force", 15],
+            ["Formula Rossa", 15],
+            ["TRON Lightcycle / Run", 20, "tron", "tron lightcycle power run"],
+            ["Guardians of the Galaxy: Cosmic Rewind", 20, "cosmic rewind"],
+            ["Rock 'n' Roller Coaster", 20, "rock n roller coaster"],
+            ["Incredicoaster", 20, "california screamin"],
+            ["Cheetah Hunt", 20],
+            ["Pantheon", 20],
+            ["Toutatis", 20],
+            ["The Ride to Happiness", 20, "ride to happiness"],
+            ["F.L.Y.", 20, "fly"],
+            ["Blue Fire", 20, "blue fire megacoaster"],
+            ["Helix", 20],
+            ["Taiga", 20],
+            ["Rita", 20],
+            ["Icon", 20],
+            ["Batman & Robin: The Chiller", 35, "the chiller"],
+            ["Volcano: The Blast Coaster", 35, "volcano"],
+            ["Superman: Escape from Krypton", 35],
+            ["Xcelerator", 35],
+            ["Montezooma's Revenge", 40],
+            ["Flight of Fear", 40],
+            ["Joker's Jinx", 42],
+            ["Poltergeist", 42],
+            ["Mr. Freeze", 42, "mr freeze reverse blast"],
+            ["Tempesto", 45],
+            ["Tigris", 45],
+            ["Electric Eel", 45],
+            ["Phobia Phear Coaster", 48],
+            ["Full Throttle", 45],
+            ["West Coast Racers", 48],
+            ["Copperhead Strike", 45],
+            ["Time Traveler", 48],
+            ["Powder Keg", 50],
+            ["Storm Runner", 45],
+            ["iSpeed", 50],
+            ["Kanonen", 52],
+            ["Speed Monster", 52],
+            ["Desert Race", 50],
+            ["Karacho", 55],
+            ["Flucht von Novgorod", 55, "fluch von novgorod"],
+            ["Star Trek: Operation Enterprise", 55],
+            ["Juvelen", 58],
+            ["Abyssus", 55],
+            ["Formuła", 58, "formula"],
+            ["Matugani", 60],
+            ["Anubis The Ride", 58],
+            ["Fury", 58],
+            ["Pulsar", 58],
+            ["Gold Rush", 60],
+            ["Do-Dodonpa", 50, "dodonpa"],
+            ["Takabisha", 50],
+            ["Bullet Coaster", 62],
+            ["Soaring with Dragon", 62],
+            ["Battlestar Galactica", 60],
+            ["Revenge of the Mummy", 45],
+            ["Superman Escape", 60],
+            ["Tower of Terror II", 62, "tower of terror"],
+            ["Slinky Dog Dash", 40],
+            ["Manta", 55],
+            ["Pipeline: The Surf Coaster", 55, "pipeline"],
+            ["Penguin Trek", 55],
+            ["Hypersonic XLC", 75, "thrust air 2000"],
+            ["GaleForce", 75],
+            ["Sandy's Blasting Bronco", 78],
+            ["TMNT Shellraiser", 72],
+            ["Maxx Force", 70],
+            ["Ice Breaker", 72],
+            ["Arctic Rescue", 75],
+            ["Wave Breaker: The Rescue Coaster", 78, "wave breaker"],
+            ["DarKoaster", 78],
+            ["Big Bear Mountain", 76],
+            ["Lightning Rod", 72],
+            ["Wicked", 80],
+            ["Freischütz", 82, "freischutz"],
+            ["Booster Bike", 80],
+            ["Mick Doohan's Motocoaster", 84],
+            ["Jet Rescue", 84],
+            ["Sky Scream", 82],
+            ["Zombie Ride", 86],
+            ["Psyké Underground", 85, "sirocco", "turbine"],
+            ["Cascabel 2.0", 88],
+            ["Junker", 88],
+            ["Pitts Special", 90],
+            ["Avatar Airbender", 88],
+            ["RC Racer", 85],
+            ["Surfrider", 90],
+            ["Wicked Twister", 75],
+            ["V2: Vertical Velocity", 78, "vertical velocity"],
+            ["Steel Venom", 82],
+            ["Possessed", 82],
+            ["Pony Express", 84],
+            ["Thundervolt", 92],
+            ["Speed - The Ride", 85, "speed the ride"],
+            ["Ring°Racer", 100, "ring racer", "ringracer"],
+            ["Orphan Rocker", 100],
+            ["Moonsault Scramble", 100],
+            ["White Lightnin'", 100, "white lightnin"],
+            ["Golden Loop", 100],
+            ["Shuttle Loop", 100],
+            ["Twist Coaster Robin", 100],
+            ["Vertigorama", 100],
+            ["Space Mountain: De la Terre à la Lune", 100, "de la terre a la lune"]
           ]
         },
         {
-          prompt: "Name a Defunct (Closed) Roller Coaster",
-          answers: [
-            { names: ["kingda ka"], display: "Kingda Ka", height: 20 },
-            { names: ["top thrill dragster"], display: "Top Thrill Dragster", height: 25 },
-            { names: ["dueling dragons", "dragon challenge"], display: "Dueling Dragons", height: 40 },
-            { names: ["corkscrew"], display: "Corkscrew (Alton Towers)", height: 50 },
-            { names: ["black hole", "the black hole"], display: "The Black Hole", height: 65 },
-            { names: ["son of beast"], display: "Son of Beast", height: 60 },
-            { names: ["vortex"], display: "Vortex", height: 75 },
-            { names: ["wild mouse"], display: "Wild Mouse (Blackpool)", height: 85 },
-            { names: ["knightmare"], display: "Knightmare", height: 95 },
-            { names: ["drachen fire"], display: "Drachen Fire", height: 100 }
+          prompt: "10. Name a Defunct / Closed UK Roller Coaster",
+          items: [
+            ["Corkscrew", 10],
+            ["The Black Hole", 10, "black hole"],
+            ["Nemesis", 15, "nemesis 1994"],
+            ["Wild Mouse", 15],
+            ["Knightmare", 15],
+            ["The Ultimate", 15, "ultimate"],
+            ["Thunder Looper", 15],
+            ["TraumaTizer", 20],
+            ["Cyclone", 20],
+            ["Magnum Force", 20],
+            ["Bullet", 20],
+            ["Megafobia", 20],
+            ["Speed: No Limits", 20, "speed no limits"],
+            ["Shockwave", 20],
+            ["G-Force", 20, "g force"],
+            ["Klondike Gold Mine", 20],
+            ["Jungle Coaster", 20],
+            ["Runaway Train", 20],
+            ["Looping Star", 35],
+            ["Bembom Brothers White Knuckle Speedway", 45, "mary rose"],
+            ["Ladybird", 45],
+            ["Sewer Rat", 40],
+            ["Viper", 45],
+            ["Twister", 45],
+            ["Raptor Attack", 40],
+            ["Batflyer", 50],
+            ["Grizzly Bear", 50],
+            ["Soopa Loopa", 50],
+            ["Crazy Loop", 50],
+            ["Magic Dragon", 52],
+            ["Terror Rack", 55],
+            ["Boomerang", 50],
+            ["Mini Mine Train", 55],
+            ["Cannonball Express", 50],
+            ["Enigma", 52],
+            ["Rattlesnake", 50],
+            ["Fireball", 55],
+            ["Flying Dragon", 55],
+            ["Triple Loop Coaster", 55],
+            ["New Beast", 55, "the beast"],
+            ["Beastie", 50],
+            ["4 Man Bob", 60, "four man bob"],
+            ["Alton Mouse", 60],
+            ["Mini Apple", 60, "the mini apple"],
+            ["Space Invader 2", 45, "space invader"],
+            ["Vikingar", 55],
+            ["Virginia Reel", 50],
+            ["Velvet Coaster", 55],
+            ["Texas Tornado", 55],
+            ["Tokaydo Express", 60],
+            ["Circus Clown", 60],
+            ["King Solomon's Mines", 55],
+            ["Wildcat", 58],
+            ["Caterpillar", 60],
+            ["Mad Mouse", 60],
+            ["Tsunami", 45],
+            ["Tornado", 45],
+            ["Big Apple", 55],
+            ["Space Coaster", 58],
+            ["Screamer", 58],
+            ["Blackbeard's Treasure", 60],
+            ["Fantasy Mouse", 60],
+            ["Rhombus Rocket", 62],
+            ["Super Dragon", 62],
+            ["Python", 62],
+            ["Jumbo Jet", 62],
+            ["Tower of Terror", 75],
+            ["Dragon Flyer", 75],
+            ["Gauntlet", 75],
+            ["Caterpillar Capers", 78],
+            ["Venom", 78],
+            ["Junior Coaster", 78],
+            ["Sorcerer", 80],
+            ["Excalibur 2", 75],
+            ["Xtreme", 80],
+            ["Turbo", 78],
+            ["Crazy Mouse", 78],
+            ["Fantasia", 82],
+            ["Stella's Revenge", 82],
+            ["Whirlwind", 80],
+            ["Go Gator", 82],
+            ["Sea Storm", 84],
+            ["Looping Coaster", 82],
+            ["Dragon Coaster", 84],
+            ["Super Bowl", 85],
+            ["Skyways", 86],
+            ["Satellite", 88, "satelite"],
+            ["Stampede", 88],
+            ["Rattler", 88],
+            ["Missile", 75],
+            ["Twin Looper", 80],
+            ["Buffalo Stampede", 85],
+            ["Iron Wolf", 88],
+            ["Mini Mine Rush", 90],
+            ["Bobs", 100, "belle vue bobs"],
+            ["Switchback Railway", 100],
+            ["Flip Flap Railway", 100],
+            ["Mountain Scenic Railway", 100],
+            ["Figure Eight", 100],
+            ["Tickler", 100],
+            ["Derby Racer", 100],
+            ["Circus World Coaster", 100],
+            ["Mr. Rabbit's Tropical Travels", 100, "mr rabbits tropical travels"]
           ]
         }
       ]
     },
+    // <--- HERE IS WHERE YOU CAN PREMAKE FUTURE DAYS (e.g. "23/12/26", "24/12/26") --->
+    // Players won't see future dates until that real calendar day arrives!
     {
-      dayNumber: 2,
-      title: "Day 2 — Thrill Seekers",
+      date: "23/12/26",
       questions: [
         {
-          prompt: "Name a Launch Roller Coaster",
-          answers: [
-            { names: ["stealth"], display: "Stealth", height: 20 },
-            { names: ["rita"], display: "Rita", height: 30 },
-            { names: ["velocicoaster", "jurassic world velocicoaster"], display: "VelociCoaster", height: 25 },
-            { names: ["maverick"], display: "Maverick", height: 40 },
-            { names: ["taron"], display: "Taron", height: 50 },
-            { names: ["icon"], display: "ICON", height: 55 },
-            { names: ["red force"], display: "Red Force", height: 65 },
-            { names: ["formula rossa"], display: "Formula Rossa", height: 45 },
-            { names: ["incredicoaster"], display: "Incredicoaster", height: 75 },
-            { names: ["do-dodonpa", "dodonpa"], display: "Do-Dodonpa", height: 100 }
+          prompt: "1. Name a UK Theme Park (Sample Future Day)",
+          items: [
+            ["Alton Towers", 10],
+            ["Thorpe Park", 10],
+            ["Camel Creek Family Theme Park", 100, "camel creek"]
           ]
         }
-        // Add 9 more questions here for Day 2!
       ]
     }
   ];
 
   // =========================================================================
-  // 2. GAME STATE & CHAIN LIFT SOUND ENGINE
+  // <--- HERE IS WHERE THE DATE FILTER & SMART ANSWER MATCHING WORKS --->
   // =========================================================================
-  let currentDayIdx = 0; // Starts on Day 1 (Change this or let players switch!)
-  let currentQIdx = 0;
-  // Stores player scores: scores[dayIdx][qIdx] = { answer: "...", height: 85 }
-  let playerProgress = {};
+  function parseUKDate(ddmmyy) {
+    const [d, m, y] = ddmmyy.split("/").map(Number);
+    return new Date(2000 + y, m - 1, d, 0, 0, 0, 0);
+  }
 
-  // Web Audio Chain-Lift Sound Effect (No external files needed!)
+  function cleanText(str) {
+    return str
+      .toLowerCase()
+      .replace(/[^a-z0-9\s]/g, "")
+      .replace(/\s+/g, " ")
+      .trim();
+  }
+
+  const todayMidnight = new Date();
+  todayMidnight.setHours(0, 0, 0, 0);
+
+  const AVAILABLE_DAYS = RAW_DAYS.filter(day => parseUKDate(day.date) <= todayMidnight);
+  if (AVAILABLE_DAYS.length === 0) AVAILABLE_DAYS.push(RAW_DAYS[0]);
+
+  let currentDayIdx = AVAILABLE_DAYS.length - 1;
+  let currentQIdx = 0;
+  let playerProgress = {};
+  let activeAnimId = null;
+
+  // =========================================================================
+  // <--- HERE IS WHERE THE CHAIN-LIFT SOUND EFFECT IS GENERATED --->
+  // =========================================================================
   function playChainLiftSound(targetHeight) {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
       const ctx = new AudioCtx();
-      const clackCount = Math.max(5, Math.floor(targetHeight / 6));
-      const duration = 1.5; // Matches the 1.6s climb animation
+      const clackCount = Math.max(6, Math.floor(targetHeight / 5));
+      const duration = targetHeight >= 100 ? 1.4 : 1.3;
 
       for (let i = 0; i < clackCount; i++) {
         const time = ctx.currentTime + (i / clackCount) * duration;
@@ -451,11 +1004,10 @@
         const gain = ctx.createGain();
 
         osc.type = "triangle";
-        // Pitch rises slightly as the coaster climbs higher!
-        osc.frequency.setValueAtTime(110 + (i * 4), time);
+        osc.frequency.setValueAtTime(115 + (i * 3.5), time);
         osc.frequency.exponentialRampToValueAtTime(55, time + 0.04);
 
-        gain.gain.setValueAtTime(0.25, time);
+        gain.gain.setValueAtTime(0.22, time);
         gain.gain.exponentialRampToValueAtTime(0.001, time + 0.045);
 
         osc.connect(gain);
@@ -464,109 +1016,220 @@
         osc.start(time);
         osc.stop(time + 0.05);
       }
-    } catch (e) {
-      // Ignore if browser blocks audio before interaction
-    }
+
+      if (targetHeight >= 100) {
+        const dropTime = ctx.currentTime + 1.45;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(340, dropTime);
+        osc.frequency.exponentialRampToValueAtTime(75, dropTime + 0.9);
+        gain.gain.setValueAtTime(0.25, dropTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, dropTime + 0.95);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(dropTime);
+        osc.stop(dropTime + 1.0);
+      }
+    } catch (e) {}
   }
 
   // =========================================================================
-  // 3. UI & NAVIGATION LOGIC
+  // <--- HERE IS WHERE THE SILKY-SMOOTH LIFT & 100FT DROP ANIMATION RUNS --->
   // =========================================================================
-  function renderScreen() {
-    const day = GAME_DAYS[currentDayIdx];
+  function setTrainOnPath(pathEl, progress0to1) {
+    const totalLen = pathEl.getTotalLength();
+    const dist = Math.min(Math.max(progress0to1, 0), 1) * totalLen;
+    const pt = pathEl.getPointAtLength(dist);
+    const ptAhead = pathEl.getPointAtLength(Math.min(dist + 2, totalLen));
+    const ptBehind = pathEl.getPointAtLength(Math.max(dist - 2, 0));
+    const angleDeg = Math.atan2(ptAhead.y - ptBehind.y, ptAhead.x - ptBehind.x) * (180 / Math.PI);
+
+    const train = document.getElementById("coasterTrain");
+    train.setAttribute("transform", `translate(${pt.x}, ${pt.y}) rotate(${angleDeg})`);
+  }
+
+  function animateCoaster(targetHeight, instant = false) {
+    if (activeAnimId) cancelAnimationFrame(activeAnimId);
+    const liftPath = document.getElementById("liftGuidePath");
+    const dropPath = document.getElementById("dropGuidePath");
+    const readout = document.getElementById("heightReadout");
+    const clamped = Math.min(Math.max(targetHeight, 0), 100);
+
+    readout.classList.toggle("krillion-banner", clamped >= 100);
+
+    if (instant || clamped === 0) {
+      if (clamped >= 100) {
+        setTrainOnPath(dropPath, 1);
+        readout.textContent = "🏆 100 ft — COASTILLION!";
+      } else {
+        setTrainOnPath(liftPath, clamped / 100);
+        readout.textContent = `${clamped} ft / 100 ft`;
+      }
+      return;
+    }
+
+    const startTime = performance.now();
+    const liftDuration = 1400;
+    const dropDuration = 1000;
+
+    function step(now) {
+      const elapsed = now - startTime;
+
+      if (elapsed <= liftDuration) {
+        const t = elapsed / liftDuration;
+        const eased = 1 - Math.pow(1 - t, 2);
+        const currentProgress = (clamped / 100) * eased;
+        setTrainOnPath(liftPath, currentProgress);
+        readout.textContent = `${Math.round(clamped * eased)} ft / 100 ft`;
+        activeAnimId = requestAnimationFrame(step);
+      } else if (clamped >= 100 && elapsed <= liftDuration + dropDuration) {
+        const tDrop = (elapsed - liftDuration) / dropDuration;
+        const easedDrop = tDrop * tDrop;
+        setTrainOnPath(dropPath, easedDrop);
+        readout.textContent = "🏆 100 ft — COASTILLION!";
+        activeAnimId = requestAnimationFrame(step);
+      } else {
+        if (clamped >= 100) {
+          setTrainOnPath(dropPath, 1);
+          readout.textContent = "🏆 100 ft — COASTILLION!";
+        } else {
+          setTrainOnPath(liftPath, clamped / 100);
+          readout.textContent = `${clamped} ft / 100 ft`;
+        }
+      }
+    }
+
+    activeAnimId = requestAnimationFrame(step);
+  }
+
+  // =========================================================================
+  // <--- HERE IS WHERE THE END-OF-DAY SUMMARY CARD & COPY BUTTON WORK --->
+  // =========================================================================
+  function updateSummaryCard() {
+    const day = AVAILABLE_DAYS[currentDayIdx];
+    const progress = playerProgress[currentDayIdx] || {};
+    const answeredCount = Object.keys(progress).length;
+    const summaryCard = document.getElementById("summaryCard");
+
+    // Show summary card when on the final question AND all questions are answered
+    const isLastQuestion = currentQIdx === day.questions.length - 1;
+    if (isLastQuestion && answeredCount === day.questions.length) {
+      let totalScore = 0;
+      let coastillionHits = 0;
+      let gridHTML = "";
+
+      day.questions.forEach((q, idx) => {
+        const entry = progress[idx];
+        totalScore += entry.height;
+        if (entry.height >= 100) coastillionHits++;
+        const icon = entry.height >= 100 ? "🏆" : entry.height >= 70 ? "🔥" : "🎢";
+        gridHTML += `
+          <div class="summary-row">
+            <span>Q${idx + 1}:</span>
+            <strong>${icon} ${entry.height} ft</strong>
+          </div>
+        `;
+      });
+
+      const maxScore = day.questions.length * 100;
+      document.getElementById("summaryTotalBadge").textContent = `${totalScore} / ${maxScore} ft`;
+      document.getElementById("summarySubtext").textContent =
+        `You hit ${coastillionHits} One-in-a-Coastillion (100 ft) peak${coastillionHits === 1 ? "" : "s"}!`;
+      document.getElementById("summaryBreakdown").innerHTML = gridHTML;
+      summaryCard.classList.add("visible");
+    } else {
+      summaryCard.classList.remove("visible");
+    }
+  }
+
+  function copyShareText() {
+    const day = AVAILABLE_DAYS[currentDayIdx];
+    const progress = playerProgress[currentDayIdx] || {};
+    let totalScore = 0;
+    let lines = [];
+
+    day.questions.forEach((q, idx) => {
+      const entry = progress[idx];
+      if (entry) {
+        totalScore += entry.height;
+        const icon = entry.height >= 100 ? "🏆" : entry.height >= 70 ? "🔥" : "🎢";
+        lines.push(`Q${idx + 1}: ${icon} ${entry.height} ft`);
+      }
+    });
+
+    const maxScore = day.questions.length * 100;
+    const shareMessage = [
+      `🎢 Coastillion — ${day.date}`,
+      `Total Height: ${totalScore} / ${maxScore} ft`,
+      ``,
+      ...lines,
+      ``,
+      `Play at: ${window.location.href}`
+    ].join("\n");
+
+    navigator.clipboard.writeText(shareMessage).then(() => {
+      const btn = document.getElementById("copyShareBtn");
+      btn.textContent = "✅ Copied to Clipboard!";
+      setTimeout(() => {
+        btn.textContent = "📋 Copy Score for Discord / WhatsApp";
+      }, 2500);
+    });
+  }
+
+  // =========================================================================
+  // <--- HERE IS WHERE QUESTIONS & SCORES ARE DISPLAYED --->
+  // =========================================================================
+  function renderScreen(instantCar = true) {
+    const day = AVAILABLE_DAYS[currentDayIdx];
     const q = day.questions[currentQIdx];
     const saved = playerProgress[currentDayIdx]?.[currentQIdx];
 
-    document.getElementById("dayTitle").textContent = day.title;
+    document.getElementById("dayTitle").textContent = day.date;
     document.getElementById("qCounter").textContent = `Question ${currentQIdx + 1} of ${day.questions.length}`;
     document.getElementById("promptText").textContent = q.prompt;
 
-    // Enable/disable navigation buttons
     document.getElementById("prevDayBtn").disabled = currentDayIdx === 0;
-    document.getElementById("nextDayBtn").disabled = currentDayIdx >= GAME_DAYS.length - 1;
+    document.getElementById("nextDayBtn").disabled = currentDayIdx >= AVAILABLE_DAYS.length - 1;
     document.getElementById("prevQBtn").disabled = currentQIdx === 0;
     document.getElementById("nextQBtn").disabled = currentQIdx >= day.questions.length - 1;
 
-    // Calculate total day score
     let totalScore = 0;
     if (playerProgress[currentDayIdx]) {
       Object.values(playerProgress[currentDayIdx]).forEach(entry => totalScore += entry.height);
     }
-    const maxDayScore = day.questions.length * 100;
-    document.getElementById("dayScore").textContent = `Day Total: ${totalScore} / ${maxDayScore} ft`;
+    document.getElementById("dayScore").textContent = `Day Total: ${totalScore} / ${day.questions.length * 100} ft`;
 
-    // Update car height & result box
     const input = document.getElementById("guessInput");
     if (saved) {
       input.value = saved.answer;
       input.disabled = true;
-      document.getElementById("resultText").innerHTML = `✅ Locked in: <strong>${saved.answer}</strong> — Climbed to <strong>${saved.height} ft</strong>!`;
-      moveCoasterCar(saved.height, false);
+      const badge = saved.height >= 100 ? "🏆 ONE IN A COASTILLION! Over the top!" : `Climbed to <strong>${saved.height} ft</strong>!`;
+      document.getElementById("resultText").innerHTML = `✅ Locked in: <strong>${saved.answer}</strong> — ${badge}`;
+      if (instantCar) animateCoaster(saved.height, true);
     } else {
       input.value = "";
       input.disabled = false;
       document.getElementById("resultText").textContent = "Enter a valid answer to start the chain lift!";
-      moveCoasterCar(0, false);
+      animateCoaster(0, true);
     }
-  }
 
-  function moveCoasterCar(height, playSound) {
-    // Track bottom starts at 24px and top crest is at 332px (308px of travel)
-    const clamped = Math.min(Math.max(height, 0), 100);
-    const bottomPx = 24 + (clamped / 100) * 308;
-    const car = document.getElementById("coasterCar");
-
-    car.style.bottom = `${bottomPx}px`;
-    // At 100ft, tilt the car over the top crest!
-    car.style.transform = clamped >= 100 ? "rotate(-15deg)" : "rotate(-90deg)";
-    document.getElementById("heightReadout").textContent = `${clamped} ft / 100 ft`;
-
-    if (playSound && clamped > 0) {
-      playChainLiftSound(clamped);
-    }
+    updateSummaryCard();
   }
 
   function submitGuess() {
     const input = document.getElementById("guessInput");
-    const raw = input.value.trim().toLowerCase();
-    if (!raw) return;
+    const cleanedGuess = cleanText(input.value);
+    if (!cleanedGuess) return;
 
-    const day = GAME_DAYS[currentDayIdx];
+    const day = AVAILABLE_DAYS[currentDayIdx];
     const q = day.questions[currentQIdx];
-    const match = q.answers.find(a => a.names.includes(raw));
+
+    const match = q.items.find(item => {
+      const [display, height, ...aliases] = item;
+      const allValid = [display, ...aliases].map(cleanText);
+      return allValid.includes(cleanedGuess);
+    });
 
     if (!match) {
-      document.getElementById("resultText").innerHTML = `❌ <strong>"${input.value}"</strong> isn't on our list for this prompt—try another!`;
-      return;
-    }
-
-    if (!playerProgress[currentDayIdx]) playerProgress[currentDayIdx] = {};
-    playerProgress[currentDayIdx][currentQIdx] = { answer: match.display, height: match.height };
-
-    moveCoasterCar(match.height, true);
-    renderScreen();
-  }
-
-  function changeQuestion(delta) {
-    const day = GAME_DAYS[currentDayIdx];
-    const next = currentQIdx + delta;
-    if (next >= 0 && next < day.questions.length) {
-      currentQIdx = next;
-      renderScreen();
-    }
-  }
-
-  function changeDay(delta) {
-    const next = currentDayIdx + delta;
-    if (next >= 0 && next < GAME_DAYS.length) {
-      currentDayIdx = next;
-      currentQIdx = 0;
-      renderScreen();
-    }
-  }
-
-  // Start the game!
-  renderScreen();
-</script>
-</body>
-</html>
+      document.getElementById("resultText").innerHTML = `❌ <strong>"${input.value}"</strong> isn't on our list for this
