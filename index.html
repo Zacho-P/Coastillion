@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Coastillion v1.1 - Daily Theme Park Trivia</title>
+  <title>Coastillion v1.2 - Daily Theme Park Trivia</title>
   <style>
     :root {
       --bg: #0b1120;
@@ -70,8 +70,25 @@
       color: var(--cyan);
       font-weight: bold;
       font-size: 0.9rem;
-      gap: 0.5rem;
+      gap: 0.4rem;
+      flex-wrap: wrap;
     }
+    .badges-right {
+      display: flex;
+      gap: 0.4rem;
+      align-items: center;
+    }
+    .timer-pill {
+      background: #0f172a;
+      padding: 0.35rem 0.7rem;
+      border-radius: 20px;
+      font-size: 0.82rem;
+      color: #f8fafc;
+      font-weight: bold;
+      border: 1px solid #334155;
+    }
+    .timer-pill.warn { color: var(--gold); border-color: var(--gold); }
+    .timer-pill.danger { color: var(--accent); border-color: var(--accent); }
     .prompt-box {
       font-size: 1.2rem;
       font-weight: 700;
@@ -223,7 +240,7 @@
 <div class="container">
   <div>
     <h1>🎢 Coastillion</h1>
-    <div class="subtitle">Climb the vertical lift hill with rarer answers (Max 100 ft per question)</div>
+    <div class="subtitle">Climb the vertical lift hill with rarer answers (50s per question)</div>
 
     <div class="nav-bar">
       <button class="nav-btn" id="prevDayBtn" onclick="changeDay(-1)">◀ Prev Day</button>
@@ -233,7 +250,10 @@
 
     <div class="q-header">
       <span id="qCounter">Question 1 of 10</span>
-      <span class="score-pill" id="dayScore">Day Total: 0 / 1000 ft</span>
+      <div class="badges-right">
+        <span class="timer-pill" id="timerBadge">⏱️ 50s</span>
+        <span class="score-pill" id="dayScore">Total: 0 / 1000 ft</span>
+      </div>
     </div>
 
     <div class="prompt-box" id="promptText">Loading...</div>
@@ -262,7 +282,7 @@
 
     <div class="credit">
       <span>By ZachoThemParks</span>
-      <span>Version 1.1</span>
+      <span>Version 1.2</span>
     </div>
   </div>
 
@@ -370,6 +390,8 @@
   let playerProgress = {};
   let activeAnimId = null;
   let autoAdvanceTimer = null;
+  let questionTimerInterval = null;
+  let timeRemaining = 50;
 
   function playChainLiftSound(targetHeight) {
     try {
@@ -406,6 +428,20 @@
         gain.connect(ctx.destination);
         osc.start(dropTime);
         osc.stop(dropTime + 1.0);
+      } else if (targetHeight > 0) {
+        // Smooth rollback whine after peaking under 100ft
+        const backTime = ctx.currentTime + 1.75;
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(220, backTime);
+        osc.frequency.exponentialRampToValueAtTime(80, backTime + 0.75);
+        gain.gain.setValueAtTime(0.18, backTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, backTime + 0.8);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(backTime);
+        osc.stop(backTime + 0.85);
       }
     } catch (e) {}
   }
@@ -439,31 +475,56 @@
         setTrainOnPath(dropPath, 1);
         readout.textContent = "🏆 100 ft - COASTILLION!";
       } else if (clamped === 0) {
-        setTrainOnPath(liftPath, 0);
-        readout.textContent = "0 ft / 100 ft";
-        const rollStart = performance.now();
-        function rollOut(now) {
-          const t = Math.min((now - rollStart) / 450, 1);
-          const eased = 1 - Math.pow(1 - t, 2);
-          setTrainOnPath(liftPath, eased * 0.095);
-          if (t < 1) activeAnimId = requestAnimationFrame(rollOut);
+        // Check if already answered 0 (timed out -> tucked inside portal) vs new round (roll out)
+        const saved = playerProgress[currentDayIdx]?.[currentQIdx];
+        if (saved) {
+          setTrainOnPath(liftPath, 0);
+          readout.textContent = "0 ft / 100 ft";
+        } else {
+          setTrainOnPath(liftPath, 0);
+          readout.textContent = "0 ft / 100 ft";
+          const rollStart = performance.now();
+          function rollOut(now) {
+            const t = Math.min((now - rollStart) / 450, 1);
+            const eased = 1 - Math.pow(1 - t, 2);
+            setTrainOnPath(liftPath, eased * 0.095);
+            if (t < 1) activeAnimId = requestAnimationFrame(rollOut);
+          }
+          activeAnimId = requestAnimationFrame(rollOut);
         }
-        activeAnimId = requestAnimationFrame(rollOut);
       } else {
-        setTrainOnPath(liftPath, getLiftProgressForHeight(clamped));
+        // Under 100ft completed state rests tucked back behind the right station portal
+        setTrainOnPath(liftPath, 0);
         readout.textContent = `${clamped} ft / 100 ft`;
       }
       return;
     }
 
+    // Timeout rollback from ready position (0.095) into the right grey portal (0)
+    if (clamped === 0) {
+      const backStart = performance.now();
+      function rollBackZero(now) {
+        const t = Math.min((now - backStart) / 500, 1);
+        const eased = t * t;
+        setTrainOnPath(liftPath, 0.095 * (1 - eased));
+        readout.textContent = "0 ft / 100 ft";
+        if (t < 1) activeAnimId = requestAnimationFrame(rollBackZero);
+      }
+      activeAnimId = requestAnimationFrame(rollBackZero);
+      return;
+    }
+
     const startTime = performance.now();
-    const liftDuration = 1400;
+    const liftDuration = 1350;
+    const pauseDuration = 350;
+    const rollbackDuration = 800;
     const dropDuration = 1050;
     const startProg = 0.095;
     const targetProg = getLiftProgressForHeight(clamped);
 
     function step(now) {
       const elapsed = now - startTime;
+
       if (elapsed <= liftDuration) {
         const t = elapsed / liftDuration;
         const eased = 1 - Math.pow(1 - t, 2);
@@ -471,23 +532,93 @@
         setTrainOnPath(liftPath, currentProg);
         readout.textContent = `${Math.round(clamped * eased)} ft / 100 ft`;
         activeAnimId = requestAnimationFrame(step);
-      } else if (clamped >= 100 && elapsed <= liftDuration + dropDuration) {
-        const tDrop = (elapsed - liftDuration) / dropDuration;
-        const easedDrop = tDrop * tDrop;
-        setTrainOnPath(dropPath, easedDrop);
-        readout.textContent = "🏆 100 ft - COASTILLION!";
-        activeAnimId = requestAnimationFrame(step);
-      } else {
-        if (clamped >= 100) {
+      } else if (clamped >= 100) {
+        // Over the top & down the left drop!
+        const dropElapsed = elapsed - liftDuration;
+        if (dropElapsed <= dropDuration) {
+          const tDrop = dropElapsed / dropDuration;
+          const easedDrop = tDrop * tDrop;
+          setTrainOnPath(dropPath, easedDrop);
+          readout.textContent = "🏆 100 ft - COASTILLION!";
+          activeAnimId = requestAnimationFrame(step);
+        } else {
           setTrainOnPath(dropPath, 1);
           readout.textContent = "🏆 100 ft - COASTILLION!";
-        } else {
+        }
+      } else {
+        // Under 100ft: brief peak pause, then fall smoothly backward into the right grey portal!
+        const afterLift = elapsed - liftDuration;
+        if (afterLift <= pauseDuration) {
           setTrainOnPath(liftPath, targetProg);
+          readout.textContent = `${clamped} ft / 100 ft`;
+          activeAnimId = requestAnimationFrame(step);
+        } else if (afterLift <= pauseDuration + rollbackDuration) {
+          const tBack = (afterLift - pauseDuration) / rollbackDuration;
+          const easedBack = tBack * tBack;
+          setTrainOnPath(liftPath, targetProg * (1 - easedBack));
+          readout.textContent = `${clamped} ft / 100 ft`;
+          activeAnimId = requestAnimationFrame(step);
+        } else {
+          setTrainOnPath(liftPath, 0);
           readout.textContent = `${clamped} ft / 100 ft`;
         }
       }
     }
     activeAnimId = requestAnimationFrame(step);
+  }
+
+  function stopQuestionTimer() {
+    if (questionTimerInterval) {
+      clearInterval(questionTimerInterval);
+      questionTimerInterval = null;
+    }
+  }
+
+  function updateTimerBadge(seconds, locked = false) {
+    const badge = document.getElementById("timerBadge");
+    badge.classList.remove("warn", "danger");
+    if (locked) {
+      badge.textContent = "⏱️ Done";
+      return;
+    }
+    badge.textContent = `⏱️ ${seconds}s`;
+    if (seconds <= 5) badge.classList.add("danger");
+    else if (seconds <= 15) badge.classList.add("warn");
+  }
+
+  function startQuestionTimer() {
+    stopQuestionTimer();
+    timeRemaining = 50;
+    updateTimerBadge(timeRemaining, false);
+
+    questionTimerInterval = setInterval(() => {
+      timeRemaining--;
+      updateTimerBadge(timeRemaining, false);
+
+      if (timeRemaining <= 0) {
+        stopQuestionTimer();
+        handleTimeOut();
+      }
+    }, 1000);
+  }
+
+  function handleTimeOut() {
+    const day = AVAILABLE_DAYS[currentDayIdx];
+    if (playerProgress[currentDayIdx]?.[currentQIdx]) return;
+
+    if (!playerProgress[currentDayIdx]) playerProgress[currentDayIdx] = {};
+    playerProgress[currentDayIdx][currentQIdx] = { answer: "Time's Up!", height: 0, timedOut: true };
+
+    animateCoaster(0, false);
+    renderScreen(false);
+
+    if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+    if (currentQIdx < day.questions.length - 1) {
+      autoAdvanceTimer = setTimeout(() => {
+        currentQIdx++;
+        renderScreen(true);
+      }, 1500);
+    }
   }
 
   function getActiveDateLabel() {
@@ -513,7 +644,7 @@
         const entry = progress[idx];
         totalScore += entry.height;
         if (entry.height >= 100) coastillionHits++;
-        const icon = entry.height >= 100 ? "🏆" : entry.height >= 70 ? "🔥" : "🎢";
+        const icon = entry.height >= 100 ? "🏆" : entry.height >= 70 ? "🔥" : entry.height === 0 ? "⏱️" : "🎢";
         gridHTML += `<div class="summary-row"><span>Q${idx + 1}:</span><strong>${icon} ${entry.height} ft</strong></div>`;
       });
 
@@ -537,7 +668,7 @@
       const entry = progress[idx];
       if (entry) {
         totalScore += entry.height;
-        const icon = entry.height >= 100 ? "🏆" : entry.height >= 70 ? "🔥" : "🎢";
+        const icon = entry.height >= 100 ? "🏆" : entry.height >= 70 ? "🔥" : entry.height === 0 ? "⏱️" : "🎢";
         lines.push(`Q${idx + 1}: ${icon} ${entry.height} ft`);
       }
     });
@@ -573,24 +704,32 @@
     if (playerProgress[currentDayIdx]) {
       Object.values(playerProgress[currentDayIdx]).forEach(entry => totalScore += entry.height);
     }
-    document.getElementById("dayScore").textContent = `Day Total: ${totalScore} / ${day.questions.length * 100} ft`;
+    document.getElementById("dayScore").textContent = `Total: ${totalScore} / ${day.questions.length * 100} ft`;
 
     const input = document.getElementById("guessInput");
     const climbBtn = document.getElementById("climbBtn");
 
     if (saved) {
-      input.value = saved.answer;
+      stopQuestionTimer();
+      updateTimerBadge(0, true);
+      input.value = saved.timedOut ? "" : saved.answer;
       input.disabled = true;
       climbBtn.disabled = true;
-      const badge = saved.height >= 100 ? "🏆 ONE IN A COASTILLION! Over the top!" : `Climbed to <strong>${saved.height} ft</strong>!`;
-      document.getElementById("resultText").innerHTML = `✅ Locked in: <strong>${saved.answer}</strong> - ${badge}`;
+
+      if (saved.timedOut) {
+        document.getElementById("resultText").innerHTML = `⏱️ <strong>Time's up!</strong> 0 ft scored for this question.`;
+      } else {
+        const badge = saved.height >= 100 ? "🏆 ONE IN A COASTILLION! Over the top!" : `Climbed to <strong>${saved.height} ft</strong> and rolled back!`;
+        document.getElementById("resultText").innerHTML = `✅ Locked in: <strong>${saved.answer}</strong> - ${badge}`;
+      }
       if (instantCar) animateCoaster(saved.height, true);
     } else {
       input.value = "";
       input.disabled = false;
       climbBtn.disabled = false;
-      document.getElementById("resultText").textContent = "Enter a valid answer to start the chain lift!";
+      document.getElementById("resultText").textContent = "Enter a valid answer before the 50s timer runs out!";
       animateCoaster(0, true);
+      startQuestionTimer();
       input.focus();
     }
     updateSummaryCard();
@@ -615,10 +754,11 @@
     });
 
     if (!match) {
-      document.getElementById("resultText").innerHTML = `❌ <strong>"${input.value}"</strong> isn't on our list for this prompt - try another!`;
+      document.getElementById("resultText").innerHTML = `❌ <strong>"${input.value}"</strong> isn't on our list - keep trying before time runs out!`;
       return;
     }
 
+    stopQuestionTimer();
     climbBtn.disabled = true;
     input.disabled = true;
 
@@ -632,7 +772,7 @@
 
     if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
     if (currentQIdx < day.questions.length - 1) {
-      const waitTime = heightScore >= 100 ? 2750 : 1850;
+      const waitTime = heightScore >= 100 ? 2750 : 2750;
       autoAdvanceTimer = setTimeout(() => {
         currentQIdx++;
         renderScreen(true);
