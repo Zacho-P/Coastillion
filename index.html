@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coaster Climb Trivia</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #0f172a; color: #f8fafc; display: flex; justify-content: center; padding: 2rem; }
+    .game-box { max-width: 500px; width: 100%; background: #1e293b; padding: 2rem; border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.4); }
+    h1 { margin-top: 0; color: #38bdf8; }
+    .prompt { font-size: 1.2rem; margin-bottom: 1rem; font-weight: bold; }
+    input { width: 70%; padding: 0.75rem; border-radius: 6px; border: none; font-size: 1rem; }
+    button { width: 26%; padding: 0.75rem; border-radius: 6px; border: none; background: #f43f5e; color: white; font-weight: bold; font-size: 1rem; cursor: pointer; }
+    button:hover { background: #e11d48; }
+    /* Lift Hill Visual */
+    .track-container { margin: 2rem 0; background: #334155; height: 30px; border-radius: 15px; position: relative; overflow: hidden; }
+    .lift-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #f43f5e); transition: width 0.6s ease-out; }
+    .coaster-car { position: absolute; top: 3px; left: 5px; font-size: 1.2rem; transition: left 0.6s ease-out; }
+    .result { margin-top: 1rem; font-size: 1.1rem; min-height: 3rem; }
+    .history { margin-top: 1.5rem; border-top: 1px solid #334155; padding-top: 1rem; font-size: 0.9rem; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="game-box">
+    <h1>🎢 Coaster Climb</h1>
+    <div class="prompt">Prompt: Name a UK Theme Park</div>
+    <div>
+      <input type="text" id="guessInput" placeholder="e.g., Alton Towers..." onkeypress="if(event.key==='Enter') checkGuess()">
+      <button onclick="checkGuess()">Climb!</button>
+    </div>
+
+    <div class="track-container">
+      <div class="lift-bar" id="liftBar"></div>
+      <div class="coaster-car" id="coasterCar">🚃</div>
+    </div>
+
+    <div class="result" id="resultText">Enter a park to start climbing the lift hill!</div>
+    <div class="history" id="historyList"><strong>Your Rides:</strong> None yet</div>
+  </div>
+
+  <script>
+    // 1. Your Theme Park Database (Height = Rarity Score out of 300ft)
+    const parks = [
+      { names: ["alton towers"], display: "Alton Towers", height: 30, tier: "Kiddie Coaster (Too Famous!)" },
+      { names: ["thorpe park"], display: "Thorpe Park", height: 40, tier: "Kiddie Coaster" },
+      { names: ["chessington", "chessington world of adventures"], display: "Chessington World of Adventures", height: 60, tier: "Family Coaster" },
+      { names: ["legoland", "legoland windsor"], display: "Legoland Windsor", height: 50, tier: "Family Coaster" },
+      { names: ["blackpool", "blackpool pleasure beach", "pleasure beach"], display: "Blackpool Pleasure Beach", height: 110, tier: "Classic Woodie" },
+      { names: ["drayton manor"], display: "Drayton Manor", height: 140, tier: "Looping Coaster" },
+      { names: ["paultons", "paultons park"], display: "Paultons Park", height: 190, tier: "Hyper Coaster" },
+      { names: ["flamingo land"], display: "Flamingo Land", height: 220, tier: "Hyper Coaster" },
+      { names: ["lightwater valley"], display: "Lightwater Valley", height: 260, tier: "Strata Contender" },
+      { names: ["oakwood", "oakwood theme park"], display: "Oakwood Theme Park", height: 290, tier: "Giga Coaster Peak!" },
+      { names: ["fantasy island"], display: "Fantasy Island", height: 300, tier: "🏆 300ft GIGA PEAK!" }
+    ];
+
+    let guessed = [];
+
+    function checkGuess() {
+      const input = document.getElementById("guessInput");
+      const rawGuess = input.value.trim().toLowerCase();
+      const resultText = document.getElementById("resultText");
+      if (!rawGuess) return;
+
+      const match = parks.find(p => p.names.includes(rawGuess));
+
+      if (!match) {
+        resultText.innerHTML = `❌ <strong>"${input.value}"</strong> isn't in our park database (or check your spelling!).`;
+      } else if (guessed.includes(match.display)) {
+        resultText.innerHTML = `⚠️ You already rode <strong>${match.display}</strong>! Try another park.`;
+      } else {
+        guessed.push(match.display);
+        const percentage = Math.min((match.height / 300) * 100, 100);
+        
+        // Animate coaster car up the lift hill
+        document.getElementById("liftBar").style.width = percentage + "%";
+        document.getElementById("coasterCar").style.left = `calc(${percentage}% - 28px)`;
+        
+        resultText.innerHTML = `✅ <strong>${match.display}</strong> climbed to <strong>${match.height} ft</strong> — <em>${match.tier}</em>`;
+        document.getElementById("historyList").innerHTML = `<strong>Your Rides:</strong> ${guessed.join(", ")}`;
+      }
+      input.value = "";
+    }
+  </script>
+</body>
+</html>
