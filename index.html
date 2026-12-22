@@ -3,9 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Coastillion — Daily Theme Park Trivia</title>
+  <title>Coastillion v1.0 — Daily Theme Park Trivia</title>
   <style>
-    /* <--- HERE IS WHERE YOU CAN CHANGE COLORS & FONTS ---> */
     :root {
       --bg: #0b1120;
       --card: #1e293b;
@@ -44,8 +43,6 @@
     }
     h1 { margin: 0 0 0.2rem 0; color: var(--cyan); font-size: 2rem; letter-spacing: -0.5px; }
     .subtitle { color: var(--muted); font-size: 0.9rem; margin-bottom: 1.1rem; }
-
-    /* Day & Question Navigation */
     .nav-bar {
       display: flex;
       justify-content: space-between;
@@ -64,11 +61,9 @@
       border-radius: 6px;
       cursor: pointer;
       font-weight: 600;
-      transition: background 0.15s;
     }
     .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
     .nav-btn:hover:not(:disabled) { background: #475569; }
-
     .q-header {
       display: flex;
       justify-content: space-between;
@@ -110,7 +105,6 @@
       cursor: pointer;
     }
     .climb-btn:hover { background: #e11d48; }
-
     .result-box {
       min-height: 3.6rem;
       padding: 0.8rem;
@@ -121,8 +115,6 @@
       border-left: 4px solid var(--cyan);
       line-height: 1.4;
     }
-
-    /* <--- HERE IS WHERE THE END-OF-DAY SUMMARY CARD IS STYLED ---> */
     .summary-card {
       display: none;
       background: #0f172a;
@@ -130,16 +122,8 @@
       border-radius: 12px;
       padding: 1.1rem;
       margin-bottom: 1rem;
-      box-shadow: 0 0 20px rgba(251, 191, 36, 0.15);
     }
-    .summary-card.visible {
-      display: block;
-      animation: popIn 0.35s ease-out;
-    }
-    @keyframes popIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
+    .summary-card.visible { display: block; }
     .summary-title {
       font-size: 1.15rem;
       font-weight: 800;
@@ -147,7 +131,6 @@
       margin-bottom: 0.4rem;
       display: flex;
       justify-content: space-between;
-      align-items: center;
     }
     .summary-grid {
       display: grid;
@@ -174,11 +157,8 @@
       font-weight: 800;
       font-size: 0.95rem;
       cursor: pointer;
-      transition: transform 0.1s, background 0.15s;
     }
     .copy-btn:hover { background: #34d399; }
-    .copy-btn:active { transform: scale(0.98); }
-
     .q-controls {
       display: flex;
       justify-content: space-between;
@@ -199,10 +179,9 @@
       margin-top: 1rem;
       font-size: 0.75rem;
       color: #64748b;
-      text-align: left;
+      display: flex;
+      justify-content: space-between;
     }
-
-    /* Vertical Euro-Fighter Tower Visual */
     .tower-wrapper {
       display: flex;
       flex-direction: column;
@@ -211,8 +190,6 @@
       padding: 0.9rem;
       border-radius: 12px;
       border: 1px solid #334155;
-      position: sticky;
-      top: 1.5rem;
     }
     .height-label {
       margin-top: 0.5rem;
@@ -229,19 +206,16 @@
 <body>
 
 <div class="container">
-  <!-- LEFT SIDE: Controls & Questions -->
   <div>
     <h1>🎢 Coastillion</h1>
     <div class="subtitle">Climb the vertical lift hill with rarer answers (Max 100 ft per question)</div>
 
-    <!-- Day Selector (DD/MM/YY) -->
     <div class="nav-bar">
       <button class="nav-btn" id="prevDayBtn" onclick="changeDay(-1)">◀ Prev Day</button>
-      <span id="dayTitle" style="font-weight:bold; letter-spacing: 0.5px;">22/12/26</span>
+      <span id="dayTitle" style="font-weight:bold;">22/12/26</span>
       <button class="nav-btn" id="nextDayBtn" onclick="changeDay(1)">Next Day ▶</button>
     </div>
 
-    <!-- Question Progress -->
     <div class="q-header">
       <span id="qCounter">Question 1 of 10</span>
       <span class="score-pill" id="dayScore">Day Total: 0 / 1000 ft</span>
@@ -256,83 +230,71 @@
 
     <div class="result-box" id="resultText">Enter a valid answer to start the chain lift!</div>
 
-    <!-- <--- HERE IS THE SHAREABLE END-OF-DAY SUMMARY CARD ---> -->
     <div class="summary-card" id="summaryCard">
       <div class="summary-title">
         <span>🏁 Day Complete!</span>
         <span id="summaryTotalBadge">0 / 1000 ft</span>
       </div>
-      <div style="font-size: 0.85rem; color: #cbd5e1;" id="summarySubtext">
-        You completed all 10 lift hills! Share your spoiler-free scorecard below:
-      </div>
+      <div style="font-size: 0.85rem; color: #cbd5e1;" id="summarySubtext"></div>
       <div class="summary-grid" id="summaryBreakdown"></div>
       <button class="copy-btn" id="copyShareBtn" onclick="copyShareText()">📋 Copy Score for Discord / WhatsApp</button>
     </div>
 
-    <!-- Next / Previous Question -->
     <div class="q-controls">
       <button class="nav-btn" id="prevQBtn" onclick="changeQuestion(-1)">← Prev Question</button>
       <button class="nav-btn" id="nextQBtn" onclick="changeQuestion(1)">Next Question →</button>
     </div>
 
-    <div class="credit">By ZachoThemParks</div>
+    <div class="credit">
+      <span>By ZachoThemParks</span>
+      <span>Version 1.0</span>
+    </div>
   </div>
 
-  <!-- RIGHT SIDE: Tall Vertical Lift Tower with Extra Support Beams -->
   <div class="tower-wrapper">
     <svg id="towerSvg" viewBox="0 0 190 420" width="190" height="420">
-      <!-- <--- HERE IS WHERE THE EXTRA SUPPORT BEAMS & TRACK ARE DRAWN ---> -->
-      <!-- Main Vertical Tower Columns (3 Columns for Extra Strength) -->
-      <line x1="76" y1="55" x2="76" y2="400" stroke="#475569" stroke-width="3"/>
-      <line x1="94" y1="55" x2="94" y2="400" stroke="#334155" stroke-width="2"/>
-      <line x1="112" y1="55" x2="112" y2="400" stroke="#475569" stroke-width="3"/>
+      <line x1="76" y1="68" x2="76" y2="400" stroke="#475569" stroke-width="3"/>
+      <line x1="94" y1="68" x2="94" y2="400" stroke="#334155" stroke-width="2"/>
+      <line x1="112" y1="68" x2="112" y2="400" stroke="#475569" stroke-width="3"/>
 
-      <!-- Dense X-Bracing Lattice -->
-      <path d="M76 60 L112 90 L76 120 L112 150 L76 180 L112 210 L76 240 L112 270 L76 300 L112 330 L76 360 L112 390" fill="none" stroke="#334155" stroke-width="2"/>
-      <path d="M112 60 L76 90 L112 120 L76 150 L112 180 L76 210 L112 240 L76 270 L112 300 L76 330 L112 360 L76 390" fill="none" stroke="#334155" stroke-width="2"/>
+      <path d="M76 70 L112 100 L76 130 L112 160 L76 190 L112 220 L76 250 L112 280 L76 310 L112 340 L76 370 L112 400" fill="none" stroke="#334155" stroke-width="2"/>
+      <path d="M112 70 L76 100 L112 130 L76 160 L112 190 L76 220 L112 250 L76 280 L112 310 L76 340 L112 370 L76 400" fill="none" stroke="#334155" stroke-width="2"/>
 
-      <!-- Heavy Horizontal Support Beams & Diagonal Struts to Both Tracks -->
-      <line x1="48" y1="90" x2="140" y2="90" stroke="#64748b" stroke-width="3"/>
-      <line x1="76" y1="115" x2="46" y2="90" stroke="#475569" stroke-width="2"/>
-      <line x1="112" y1="115" x2="140" y2="90" stroke="#475569" stroke-width="2"/>
+      <line x1="56" y1="95" x2="136" y2="95" stroke="#64748b" stroke-width="3"/>
+      <line x1="76" y1="120" x2="54" y2="95" stroke="#475569" stroke-width="2"/>
+      <line x1="112" y1="120" x2="136" y2="95" stroke="#475569" stroke-width="2"/>
 
-      <line x1="44" y1="150" x2="140" y2="150" stroke="#64748b" stroke-width="3"/>
-      <line x1="76" y1="175" x2="44" y2="150" stroke="#475569" stroke-width="2"/>
-      <line x1="112" y1="175" x2="140" y2="150" stroke="#475569" stroke-width="2"/>
+      <line x1="48" y1="155" x2="136" y2="155" stroke="#64748b" stroke-width="3"/>
+      <line x1="76" y1="180" x2="48" y2="155" stroke="#475569" stroke-width="2"/>
+      <line x1="112" y1="180" x2="136" y2="155" stroke="#475569" stroke-width="2"/>
 
-      <line x1="50" y1="210" x2="140" y2="210" stroke="#64748b" stroke-width="3"/>
-      <line x1="76" y1="235" x2="50" y2="210" stroke="#475569" stroke-width="2"/>
-      <line x1="112" y1="235" x2="140" y2="210" stroke="#475569" stroke-width="2"/>
+      <line x1="52" y1="215" x2="136" y2="215" stroke="#64748b" stroke-width="3"/>
+      <line x1="76" y1="240" x2="52" y2="215" stroke="#475569" stroke-width="2"/>
+      <line x1="112" y1="240" x2="136" y2="215" stroke="#475569" stroke-width="2"/>
 
-      <line x1="58" y1="270" x2="140" y2="270" stroke="#64748b" stroke-width="3"/>
-      <line x1="76" y1="295" x2="58" y2="270" stroke="#475569" stroke-width="2"/>
-      <line x1="112" y1="295" x2="140" y2="270" stroke="#475569" stroke-width="2"/>
+      <line x1="60" y1="275" x2="136" y2="275" stroke="#64748b" stroke-width="3"/>
+      <line x1="76" y1="300" x2="60" y2="275" stroke="#475569" stroke-width="2"/>
+      <line x1="112" y1="300" x2="136" y2="275" stroke="#475569" stroke-width="2"/>
 
-      <line x1="63" y1="330" x2="140" y2="330" stroke="#64748b" stroke-width="3"/>
-      <line x1="76" y1="355" x2="63" y2="330" stroke="#475569" stroke-width="2"/>
-      <line x1="112" y1="355" x2="140" y2="330" stroke="#475569" stroke-width="2"/>
+      <line x1="64" y1="335" x2="136" y2="335" stroke="#64748b" stroke-width="3"/>
+      <line x1="76" y1="360" x2="64" y2="335" stroke="#475569" stroke-width="2"/>
+      <line x1="112" y1="360" x2="136" y2="335" stroke="#475569" stroke-width="2"/>
 
-      <!-- Left Beyond-Vertical Drop Track -->
-      <path d="M 54 62 C 30 130, 68 250, 62 400" fill="none" stroke="#94a3b8" stroke-width="3.5"/>
-      <path d="M 62 62 C 38 130, 76 250, 70 400" fill="none" stroke="#94a3b8" stroke-width="3.5"/>
+      <path d="M 52 68 C 36 135, 68 255, 64 400" fill="none" stroke="#94a3b8" stroke-width="3.5"/>
+      <path d="M 60 68 C 44 135, 76 255, 72 400" fill="none" stroke="#94a3b8" stroke-width="3.5"/>
 
-      <!-- Top Crest Loop -->
-      <path d="M 54 62 C 54 15, 140 15, 140 62" fill="none" stroke="#38bdf8" stroke-width="4"/>
-      <path d="M 62 62 C 62 23, 132 23, 132 62" fill="none" stroke="#38bdf8" stroke-width="4"/>
+      <path d="M 52 68 A 44 44 0 0 1 140 68" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
+      <path d="M 60 68 A 36 36 0 0 1 132 68" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
 
-      <!-- Right Vertical Lift Track (Ladder Ties) -->
-      <line x1="132" y1="62" x2="132" y2="400" stroke="#f43f5e" stroke-width="3.5"/>
-      <line x1="140" y1="62" x2="140" y2="400" stroke="#f43f5e" stroke-width="3.5"/>
-      <line x1="136" y1="62" x2="136" y2="400" stroke="#f8fafc" stroke-width="8" stroke-dasharray="3, 9"/>
+      <line x1="132" y1="68" x2="132" y2="400" stroke="#f43f5e" stroke-width="3.5"/>
+      <line x1="140" y1="68" x2="140" y2="400" stroke="#f43f5e" stroke-width="3.5"/>
+      <line x1="136" y1="68" x2="136" y2="400" stroke="#f8fafc" stroke-width="8" stroke-dasharray="3, 9"/>
 
-      <!-- Station Roof at Bottom -->
       <polygon points="15,400 66,372 118,400" fill="#334155"/>
 
-      <!-- INVISIBLE GUIDE PATHS FOR SILKY-SMOOTH CAR ANIMATION -->
-      <path id="liftGuidePath" d="M 136 392 L 136 62" fill="none" stroke="none"/>
-      <path id="dropGuidePath" d="M 136 62 C 136 19, 58 19, 58 62 C 34 130, 72 250, 66 392" fill="none" stroke="none"/>
+      <path id="liftGuidePath" d="M 136 392 L 136 68" fill="none" stroke="none"/>
+      <path id="dropGuidePath" d="M 136 68 A 40 40 0 0 0 56 68 C 40 135, 72 255, 68 392" fill="none" stroke="none"/>
 
-      <!-- Custom Coaster Train Graphic -->
       <g id="coasterTrain" transform="translate(136, 392) rotate(-90)">
         <rect x="-14" y="-8" width="28" height="16" rx="4" fill="#fbbf24" stroke="#0f172a" stroke-width="2"/>
         <rect x="-8" y="-5" width="7" height="10" rx="1.5" fill="#0f172a"/>
@@ -346,12 +308,8 @@
 </div>
 
 <script>
-  // =========================================================================
-  // <--- HERE IS WHERE YOU ADD PREMADE DAYS & QUESTIONS --->
-  // Format for "date": "DD/MM/YY" (e.g. "22/12/26", "23/12/26", "24/12/26").
-  // IMPORTANT: Players CANNOT open days with dates in the future!
-  // Each answer is formatted as: ["main name", 50, "alias 1", "alias 2"]
-  // =========================================================================
+  // HERE IS WHERE YOU ADD PREMADE DAYS & QUESTIONS (DD/MM/YY)
+  // Future dates are hidden automatically until that real day arrives!
   const RAW_DAYS = [
     {
       date: "22/12/26",
@@ -420,7 +378,7 @@
             ["Colossus", 20],
             ["The Walking Dead: The Ride", 20, "walking dead", "the walking dead", "walking dead the ride"],
             ["Flying Fish", 20],
-            ["X:\\ No Way Out", 55, "x no way out", "x"],
+            ["X:\\\\ No Way Out", 55, "x no way out", "x"],
             ["Space Station Zero", 75],
             ["Thunder Looper", 85],
             ["Mr. Rabbit's Tropical Travels", 100, "mr rabbits tropical travels", "mr rabbit tropical travels"]
@@ -944,8 +902,6 @@
         }
       ]
     },
-    // <--- HERE IS WHERE YOU CAN PREMAKE FUTURE DAYS (e.g. "23/12/26", "24/12/26") --->
-    // Players won't see future dates until that real calendar day arrives!
     {
       date: "23/12/26",
       questions: [
@@ -961,9 +917,6 @@
     }
   ];
 
-  // =========================================================================
-  // <--- HERE IS WHERE THE DATE FILTER & SMART ANSWER MATCHING WORKS --->
-  // =========================================================================
   function parseUKDate(ddmmyy) {
     const [d, m, y] = ddmmyy.split("/").map(Number);
     return new Date(2000 + y, m - 1, d, 0, 0, 0, 0);
@@ -988,9 +941,6 @@
   let playerProgress = {};
   let activeAnimId = null;
 
-  // =========================================================================
-  // <--- HERE IS WHERE THE CHAIN-LIFT SOUND EFFECT IS GENERATED --->
-  // =========================================================================
   function playChainLiftSound(targetHeight) {
     try {
       const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -1034,9 +984,6 @@
     } catch (e) {}
   }
 
-  // =========================================================================
-  // <--- HERE IS WHERE THE SILKY-SMOOTH LIFT & 100FT DROP ANIMATION RUNS --->
-  // =========================================================================
   function setTrainOnPath(pathEl, progress0to1) {
     const totalLen = pathEl.getTotalLength();
     const dist = Math.min(Math.max(progress0to1, 0), 1) * totalLen;
@@ -1103,16 +1050,12 @@
     activeAnimId = requestAnimationFrame(step);
   }
 
-  // =========================================================================
-  // <--- HERE IS WHERE THE END-OF-DAY SUMMARY CARD & COPY BUTTON WORK --->
-  // =========================================================================
   function updateSummaryCard() {
     const day = AVAILABLE_DAYS[currentDayIdx];
     const progress = playerProgress[currentDayIdx] || {};
     const answeredCount = Object.keys(progress).length;
     const summaryCard = document.getElementById("summaryCard");
 
-    // Show summary card when on the final question AND all questions are answered
     const isLastQuestion = currentQIdx === day.questions.length - 1;
     if (isLastQuestion && answeredCount === day.questions.length) {
       let totalScore = 0;
@@ -1124,18 +1067,12 @@
         totalScore += entry.height;
         if (entry.height >= 100) coastillionHits++;
         const icon = entry.height >= 100 ? "🏆" : entry.height >= 70 ? "🔥" : "🎢";
-        gridHTML += `
-          <div class="summary-row">
-            <span>Q${idx + 1}:</span>
-            <strong>${icon} ${entry.height} ft</strong>
-          </div>
-        `;
+        gridHTML += `<div class="summary-row"><span>Q${idx + 1}:</span><strong>${icon} ${entry.height} ft</strong></div>`;
       });
 
       const maxScore = day.questions.length * 100;
       document.getElementById("summaryTotalBadge").textContent = `${totalScore} / ${maxScore} ft`;
-      document.getElementById("summarySubtext").textContent =
-        `You hit ${coastillionHits} One-in-a-Coastillion (100 ft) peak${coastillionHits === 1 ? "" : "s"}!`;
+      document.getElementById("summarySubtext").textContent = `You hit ${coastillionHits} One-in-a-Coastillion (100 ft) peak${coastillionHits === 1 ? "" : "s"}!`;
       document.getElementById("summaryBreakdown").innerHTML = gridHTML;
       summaryCard.classList.add("visible");
     } else {
@@ -1177,9 +1114,6 @@
     });
   }
 
-  // =========================================================================
-  // <--- HERE IS WHERE QUESTIONS & SCORES ARE DISPLAYED --->
-  // =========================================================================
   function renderScreen(instantCar = true) {
     const day = AVAILABLE_DAYS[currentDayIdx];
     const q = day.questions[currentQIdx];
@@ -1232,4 +1166,38 @@
     });
 
     if (!match) {
-      document.getElementById("resultText").innerHTML = `❌ <strong>"${input.value}"</strong> isn't on our list for this
+      document.getElementById("resultText").innerHTML = `❌ <strong>"${input.value}"</strong> isn't on our list for this prompt—try another!`;
+      return;
+    }
+
+    const [displayName, heightScore] = match;
+    if (!playerProgress[currentDayIdx]) playerProgress[currentDayIdx] = {};
+    playerProgress[currentDayIdx][currentQIdx] = { answer: displayName, height: heightScore };
+
+    playChainLiftSound(heightScore);
+    animateCoaster(heightScore, false);
+    renderScreen(false);
+  }
+
+  function changeQuestion(delta) {
+    const day = AVAILABLE_DAYS[currentDayIdx];
+    const next = currentQIdx + delta;
+    if (next >= 0 && next < day.questions.length) {
+      currentQIdx = next;
+      renderScreen(true);
+    }
+  }
+
+  function changeDay(delta) {
+    const next = currentDayIdx + delta;
+    if (next >= 0 && next < AVAILABLE_DAYS.length) {
+      currentDayIdx = next;
+      currentQIdx = 0;
+      renderScreen(true);
+    }
+  }
+
+  renderScreen(true);
+</script>
+</body>
+</html>
