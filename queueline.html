@@ -3,37 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Queue Line v2.1 - ZachoThemeParks</title>
+  <title>Queue Line v2.2 - ZachoThemeParks</title>
   <style>
-    :root { --bg:#0b1120; --card:#1e293b; --panel:#0f172a; --border:#334155; --accent:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --green:#22c55e; --text:#f8fafc; --muted:#94a3b8; }
+    :root { --bg:#0b1120; --card:#1e293b; --panel:#0f172a; --border:#334155; --accent:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --text:#f8fafc; --muted:#94a3b8; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); overflow:hidden; height:100vh; user-select:none; }
-    .top-bar { position:fixed; top:0; left:0; right:0; padding:.7rem 1rem; display:flex; justify-content:space-between; align-items:center; z-index:100; pointer-events:none; gap:.4rem; flex-wrap:wrap; }
-    .top-group { display:flex; gap:.45rem; pointer-events:auto; flex-wrap:wrap; align-items:center; }
-    .pill { background:rgba(30,41,59,.92); backdrop-filter:blur(6px); color:var(--text); border:1px solid var(--border); padding:.42rem .85rem; border-radius:999px; font-weight:700; font-size:.82rem; cursor:pointer; text-decoration:none; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#14532d; color:var(--text); overflow:hidden; height:100vh; width:100vw; user-select:none; cursor:none; }
+    .top-bar { position:fixed; top:0; left:0; right:0; padding:.7rem 1rem; display:flex; justify-content:space-between; align-items:center; z-index:120; pointer-events:none; gap:.4rem; flex-wrap:wrap; }
+    .top-group { display:flex; gap:.45rem; pointer-events:auto; flex-wrap:wrap; align-items:center; cursor:auto; }
+    .pill { background:rgba(15,23,42,.92); backdrop-filter:blur(6px); color:var(--text); border:1px solid var(--border); padding:.42rem .85rem; border-radius:999px; font-weight:700; font-size:.82rem; cursor:pointer; text-decoration:none; }
     .pill-gold { border-color:var(--gold); color:var(--gold); }
     .pill-cyan { border-color:var(--cyan); color:var(--cyan); }
-    #parkCanvas { position:relative; width:100vw; height:100vh; background:radial-gradient(circle at 50% 45%, #162238 0%, #0b1120 85%); overflow:hidden; cursor:crosshair; }
-    .zone-box { position:absolute; border:2px dashed rgba(148,163,184,.25); border-radius:22px; padding:.75rem 1rem; background:rgba(15,23,42,.55); pointer-events:none; }
-    .zone-title { font-weight:800; font-size:.85rem; color:var(--cyan); letter-spacing:.4px; }
-    .zone-sub { font-size:.75rem; color:var(--muted); margin-top:.15rem; }
-    .station-zone { top:14%; left:50%; transform:translateX(-50%); width:340px; height:150px; border-color:rgba(244,63,94,.45); text-align:center; }
-    .snack-zone { bottom:16%; left:10%; width:230px; height:120px; border-color:rgba(251,191,36,.35); }
-    .photo-zone { bottom:16%; right:10%; width:230px; height:120px; border-color:rgba(56,189,248,.35); }
-    .dispatch-btn { pointer-events:auto; margin-top:.55rem; background:var(--accent); color:#fff; border:none; padding:.45rem .95rem; border-radius:999px; font-weight:800; font-size:.8rem; cursor:pointer; }
-    .dispatch-btn:disabled { opacity:.4; cursor:not-allowed; }
-    .coaster-track-svg { position:absolute; top:6%; left:50%; transform:translateX(-50%); width:560px; height:210px; pointer-events:none; opacity:.7; }
-    .remote-cursor { position:absolute; pointer-events:none; transform:translate(-4px,-4px); transition:left .12s linear, top .12s linear; z-index:40; }
-    .cursor-icon { font-size:1.35rem; filter:drop-shadow(0 3px 6px rgba(0,0,0,.65)); }
-    .cursor-tag { background:rgba(15,23,42,.9); border:1px solid var(--border); color:#fff; padding:.18rem .5rem; border-radius:999px; font-size:.72rem; font-weight:800; white-space:nowrap; margin-top:2px; display:inline-block; }
+    #viewport { position:fixed; inset:0; overflow:hidden; cursor:none; }
+    #world { position:absolute; width:2800px; height:1575px; left:0; top:0; background:#228b3b url('parkmap.png') center/100% 100% no-repeat; transform-origin:0 0; }
+    .ride-svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
+    .red-dispatch-btn { position:absolute; left:88.5%; top:39.5%; transform:translate(-50%,-50%); background:radial-gradient(circle at 35% 30%, #ff5e78, #dc2626 70%, #991b1b); color:#fff; border:4px solid #fff; border-radius:50%; width:86px; height:86px; font-weight:900; font-size:.78rem; letter-spacing:.5px; cursor:pointer; box-shadow:0 8px 0 #7f1d1d, 0 14px 25px rgba(0,0,0,.55); display:flex; flex-direction:column; align-items:center; justify-content:center; z-index:30; transition:transform .08s, box-shadow .08s; }
+    .red-dispatch-btn:active { transform:translate(-50%,-44%); box-shadow:0 3px 0 #7f1d1d, 0 6px 12px rgba(0,0,0,.5); }
+    .red-dispatch-btn:disabled { filter:grayscale(.6); cursor:not-allowed; }
+    .dispatch-banner { position:fixed; top:3.6rem; left:50%; transform:translateX(-50%); background:rgba(15,23,42,.92); border:1.5px solid var(--gold); color:var(--gold); padding:.35rem .95rem; border-radius:999px; font-size:.82rem; font-weight:800; z-index:115; display:none; }
+    .cursor-node { position:absolute; pointer-events:none; z-index:60; transform:translate(-6px,-6px); }
+    .cursor-node.remote { transition:left .11s linear, top .11s linear; z-index:50; }
+    .cursor-icon { font-size:1.75rem; line-height:1; filter:drop-shadow(0 4px 6px rgba(0,0,0,.7)); }
+    .cursor-tag { background:rgba(15,23,42,.92); border:1.5px solid var(--border); color:#fff; padding:.2rem .55rem; border-radius:999px; font-size:.76rem; font-weight:800; white-space:nowrap; margin-top:3px; display:inline-block; box-shadow:0 3px 8px rgba(0,0,0,.45); }
     .cursor-tag.me { border-color:var(--cyan); color:var(--cyan); }
-    .cursor-emote { position:absolute; top:-26px; left:6px; font-size:1.35rem; animation:popFloat 1.6s ease forwards; }
-    @keyframes popFloat { 0%{opacity:0;transform:translateY(6px) scale(.6);} 20%{opacity:1;transform:translateY(0) scale(1.15);} 100%{opacity:0;transform:translateY(-22px) scale(.9);} }
-    .emote-dock { position:fixed; bottom:1rem; left:50%; transform:translateX(-50%); background:rgba(30,41,59,.92); border:1px solid var(--border); padding:.45rem .75rem; border-radius:999px; display:flex; gap:.45rem; z-index:100; }
-    .emote-btn { background:var(--panel); border:1px solid var(--border); border-radius:50%; width:38px; height:38px; font-size:1.15rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
-    .emote-btn:hover { transform:scale(1.15); border-color:var(--cyan); }
-    .credit-tag { position:fixed; bottom:.45rem; right:.8rem; font-size:.72rem; color:var(--muted); z-index:90; }
-    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:200; align-items:center; justify-content:center; padding:1rem; }
+    .cursor-emote { position:absolute; top:-34px; left:6px; font-size:1.65rem; animation:popFloat 1.6s ease forwards; }
+    @keyframes popFloat { 0%{opacity:0;transform:translateY(8px) scale(.5);} 20%{opacity:1;transform:translateY(0) scale(1.2);} 100%{opacity:0;transform:translateY(-28px) scale(.9);} }
+    .emote-dock { position:fixed; bottom:1rem; left:50%; transform:translateX(-50%); background:rgba(15,23,42,.92); backdrop-filter:blur(6px); border:1.5px solid var(--border); padding:.45rem .8rem; border-radius:999px; display:flex; gap:.5rem; z-index:120; cursor:auto; }
+    .emote-btn { position:relative; background:var(--card); border:1.5px solid var(--border); border-radius:50%; width:44px; height:44px; font-size:1.25rem; cursor:pointer; display:flex; align-items:center; justify-content:center; color:#fff; }
+    .emote-btn:hover { transform:scale(1.14); border-color:var(--cyan); }
+    .key-hint { position:absolute; bottom:-3px; right:-3px; background:var(--accent); color:#fff; font-size:.62rem; font-weight:900; width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
+    .credit-tag { position:fixed; bottom:.45rem; right:.8rem; font-size:.72rem; color:rgba(255,255,255,.8); text-shadow:0 1px 3px #000; z-index:90; pointer-events:none; }
+    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:200; align-items:center; justify-content:center; padding:1rem; cursor:auto; }
     .modal-backdrop.open { display:flex; }
     .modal-box { background:var(--card); border:1.5px solid var(--border); border-radius:16px; max-width:420px; width:100%; padding:1.25rem; }
     .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.65rem; }
@@ -59,6 +58,8 @@
   </div>
 </div>
 
+<div class="dispatch-banner" id="dispatchBanner">🚦 Train Dispatched!</div>
+
 <div class="modal-backdrop" id="shopModal" onclick="if(event.target===this) this.classList.remove('open')">
   <div class="modal-box">
     <div class="modal-header">
@@ -70,48 +71,45 @@
   </div>
 </div>
 
-<div id="parkCanvas">
-  <svg class="coaster-track-svg" viewBox="0 0 560 210">
-    <path id="miniTrack" d="M 110 155 L 250 155 C 290 155, 310 35, 355 35 C 400 35, 420 155, 470 155 C 520 155, 520 75, 470 75 L 110 75 C 60 75, 60 155, 110 155 Z" fill="none" stroke="#f43f5e" stroke-width="5" stroke-dasharray="8,6"/>
-    <circle id="miniTrain" cx="110" cy="155" r="8" fill="#fbbf24" stroke="#0f172a" stroke-width="2.5"/>
-  </svg>
+<div id="viewport">
+  <div id="world">
+    <svg class="ride-svg" viewBox="0 0 1000 562.5" preserveAspectRatio="none">
+      <path id="coasterCircuit" d="M 885 242 L 982 242 L 966 78 C 950 78, 922 145, 892 145 C 860 145, 835 112, 800 112 C 765 112, 745 142, 718 142 C 690 142, 672 100, 642 100 C 605 100, 588 160, 605 205 C 620 238, 720 242, 885 242 Z" fill="none" stroke="transparent"/>
+      <g id="parkCoasterTrain" transform="translate(885,242)">
+        <rect x="-15" y="-6" width="30" height="12" rx="4" fill="#fbbf24" stroke="#0f172a" stroke-width="2"/>
+        <circle cx="-8" cy="0" r="3" fill="#0f172a"/>
+        <circle cx="8" cy="0" r="3" fill="#0f172a"/>
+      </g>
+    </svg>
 
-  <div class="zone-box station-zone">
-    <div class="zone-title">🎢 COASTER STATION</div>
-    <div class="zone-sub" id="stationStatus">Move cursor here &amp; dispatch the train!</div>
-    <button class="dispatch-btn" id="dispatchBtn" onclick="triggerDispatch()">🚦 Dispatch Train</button>
-  </div>
-
-  <div class="zone-box snack-zone">
-    <div class="zone-title">🍿 CHURRO &amp; POPCORN CART</div>
-    <div class="zone-sub">Grab snacks while waiting in line</div>
-  </div>
-
-  <div class="zone-box photo-zone">
-    <div class="zone-title">📸 ON-RIDE PHOTO BOOTH</div>
-    <div class="zone-sub">Strike a pose for the camera!</div>
+    <button class="red-dispatch-btn" id="dispatchBtn" onclick="triggerDispatch()">
+      <span>🔴</span>
+      <span>DISPATCH</span>
+    </button>
   </div>
 </div>
 
 <div class="emote-dock">
-  <button class="emote-btn" onclick="sendEmote('🎢')">🎢</button>
-  <button class="emote-btn" onclick="sendEmote('😱')">😱</button>
-  <button class="emote-btn" onclick="sendEmote('🍿')">🍿</button>
-  <button class="emote-btn" onclick="sendEmote('🙌')">🙌</button>
-  <button class="emote-btn" onclick="sendEmote('📸')">📸</button>
+  <button class="emote-btn" onclick="sendEmote('🎢')">🎢<span class="key-hint">1</span></button>
+  <button class="emote-btn" onclick="sendEmote('😱')">😱<span class="key-hint">2</span></button>
+  <button class="emote-btn" onclick="sendEmote('🍿')">🍿<span class="key-hint">3</span></button>
+  <button class="emote-btn" onclick="sendEmote('🙌')">🙌<span class="key-hint">4</span></button>
+  <button class="emote-btn" onclick="sendEmote('📸')">📸<span class="key-hint">5</span></button>
 </div>
 
-<div class="credit-tag">By ZachoThemeParks &bull; Version 2.1</div>
+<div class="credit-tag">By ZachoThemeParks &bull; Version 2.2</div>
 
 <script>
   const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
+  const WORLD_W = 2800, WORLD_H = 1575;
   const CURSORS = [
-    { id: "arrow", icon: "↖️", name: "Standard Pointer", mins: 0 },
+    { id: "arrow", icon: "🖱️", name: "Standard Pointer", mins: 0 },
     { id: "popcorn", icon: "🍿", name: "Popcorn Bucket", mins: 5 },
     { id: "ticket", icon: "🎟️", name: "FastTrack Pass", mins: 10 },
     { id: "coaster", icon: "🎢", name: "Coaster Train", mins: 20 },
     { id: "crown", icon: "👑", name: "Golden Enthusiast Crown", mins: 30 }
   ];
+  const EMOTE_KEYS = { "1": "🎢", "2": "😱", "3": "🍿", "4": "🙌", "5": "📸" };
 
   let deviceId = localStorage.getItem("coastillion_device_id");
   if (!deviceId) { deviceId = "dev_" + Math.random().toString(36).slice(2) + Date.now(); localStorage.setItem("coastillion_device_id", deviceId); }
@@ -119,11 +117,19 @@
 
   let totalSeconds = Number(localStorage.getItem("queueline_seconds") || "0");
   let equippedId = localStorage.getItem("queueline_cursor") || "arrow";
-  let myX = 50, myY = 55, myEmote = "", emoteTs = 0, lastPush = 0, lastDispatchSeen = 0;
+
+  // Start camera & cursor centered right on your coaster & queue line on the right side
+  let camX = Math.max(0, Math.min(WORLD_W - window.innerWidth, WORLD_W * 0.82 - window.innerWidth / 2));
+  let camY = Math.max(0, Math.min(WORLD_H - window.innerHeight, WORLD_H * 0.38 - window.innerHeight / 2));
+  let screenMouseX = window.innerWidth / 2, screenMouseY = window.innerHeight / 2;
+  let myWorldX = camX + screenMouseX, myWorldY = camY + screenMouseY;
+  let myEmote = "", emoteTs = 0, lastPush = 0, lastDispatchSeen = 0;
+
+  const worldEl = document.getElementById("world");
 
   function getEquippedIcon() {
-    const found = CURSORS.find(c => c.id === equippedId);
-    return found ? found.icon : "↖️";
+    const f = CURSORS.find(c => c.id === equippedId);
+    return f ? f.icon : "🖱️";
   }
 
   function updateTimeUI() {
@@ -157,49 +163,95 @@
     equippedId = id;
     localStorage.setItem("queueline_cursor", id);
     openShop();
+    renderLocalCursor();
     pushPresence(true);
   }
 
   function sendEmote(emoji) {
     myEmote = emoji;
     emoteTs = Date.now();
+    renderLocalCursor();
     pushPresence(true);
   }
 
-  async function pushPresence(force = false) {
-    const now = Date.now();
-    if (!force && now - lastPush < 180) return;
-    lastPush = now;
-    try {
-      await fetch(`${FIREBASE_DB_URL}/queueline/players/${deviceId}.json`, {
-        method: "PUT",
-        body: JSON.stringify({ id: deviceId, name: playerName, x: myX, y: myY, icon: getEquippedIcon(), emote: myEmote, emoteTs, ts: now })
-      });
-    } catch (e) {}
-  }
+  window.addEventListener("keydown", e => {
+    if (EMOTE_KEYS[e.key]) sendEmote(EMOTE_KEYS[e.key]);
+  });
 
-  const canvas = document.getElementById("parkCanvas");
-  function handleMove(clientX, clientY) {
-    myX = Math.max(2, Math.min(96, +(clientX / window.innerWidth * 100).toFixed(2)));
-    myY = Math.max(8, Math.min(94, +(clientY / window.innerHeight * 100).toFixed(2)));
+  // Smooth edge-panning camera when moving mouse near screen borders
+  window.addEventListener("mousemove", e => {
+    screenMouseX = e.clientX;
+    screenMouseY = e.clientY;
+  });
+
+  let touchStartX = 0, touchStartY = 0;
+  window.addEventListener("touchstart", e => {
+    if (e.touches[0]) {
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      screenMouseX = touchStartX;
+      screenMouseY = touchStartY;
+    }
+  }, { passive: true });
+
+  window.addEventListener("touchmove", e => {
+    if (e.touches[0]) {
+      const dx = touchStartX - e.touches[0].clientX;
+      const dy = touchStartY - e.touches[0].clientY;
+      touchStartX = e.touches[0].clientX;
+      touchStartY = e.touches[0].clientY;
+      screenMouseX = touchStartX;
+      screenMouseY = touchStartY;
+      camX = Math.max(0, Math.min(WORLD_W - window.innerWidth, camX + dx * 1.4));
+      camY = Math.max(0, Math.min(WORLD_H - window.innerHeight, camY + dy * 1.4));
+    }
+  }, { passive: true });
+
+  function cameraLoop() {
+    const edge = 130, speed = 14;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    if (screenMouseX < edge) camX -= speed * (1 - screenMouseX / edge);
+    else if (screenMouseX > vw - edge) camX += speed * (1 - (vw - screenMouseX) / edge);
+    if (screenMouseY < edge) camY -= speed * (1 - screenMouseY / edge);
+    else if (screenMouseY > vh - edge) camY += speed * (1 - (vh - screenMouseY) / edge);
+
+    camX = Math.max(0, Math.min(Math.max(0, WORLD_W - vw), camX));
+    camY = Math.max(0, Math.min(Math.max(0, WORLD_H - vh), camY));
+    worldEl.style.transform = `translate3d(${-camX}px, ${-camY}px, 0)`;
+
+    myWorldX = Math.max(10, Math.min(WORLD_W - 20, camX + screenMouseX));
+    myWorldY = Math.max(10, Math.min(WORLD_H - 20, camY + screenMouseY));
     renderLocalCursor();
     pushPresence(false);
+    requestAnimationFrame(cameraLoop);
   }
-  canvas.addEventListener("mousemove", e => handleMove(e.clientX, e.clientY));
-  canvas.addEventListener("touchmove", e => { if (e.touches[0]) handleMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
 
   function renderLocalCursor() {
     let el = document.getElementById("cur_" + deviceId);
     if (!el) {
       el = document.createElement("div");
       el.id = "cur_" + deviceId;
-      el.className = "remote-cursor";
-      canvas.appendChild(el);
+      el.className = "cursor-node";
+      worldEl.appendChild(el);
     }
-    el.style.left = myX + "%";
-    el.style.top = myY + "%";
+    el.style.left = myWorldX + "px";
+    el.style.top = myWorldY + "px";
     const showEmote = myEmote && (Date.now() - emoteTs < 1700);
     el.innerHTML = `${showEmote ? `<div class="cursor-emote">${myEmote}</div>` : ""}<div class="cursor-icon">${getEquippedIcon()}</div><div class="cursor-tag me">${playerName}</div>`;
+  }
+
+  async function pushPresence(force = false) {
+    const now = Date.now();
+    if (!force && now - lastPush < 160) return;
+    lastPush = now;
+    const pctX = +(myWorldX / WORLD_W * 100).toFixed(2);
+    const pctY = +(myWorldY / WORLD_H * 100).toFixed(2);
+    try {
+      await fetch(`${FIREBASE_DB_URL}/queueline/players/${deviceId}.json`, {
+        method: "PUT",
+        body: JSON.stringify({ id: deviceId, name: playerName, x: pctX, y: pctY, icon: getEquippedIcon(), emote: myEmote, emoteTs, ts: now })
+      });
+    } catch (e) {}
   }
 
   async function triggerDispatch() {
@@ -208,19 +260,24 @@
     try {
       await fetch(`${FIREBASE_DB_URL}/queueline/dispatch.json`, { method: "PUT", body: JSON.stringify({ by: playerName, ts: Date.now() }) });
     } catch (e) {}
-    setTimeout(() => { btn.disabled = false; }, 3500);
+    setTimeout(() => { btn.disabled = false; }, 5200);
   }
 
-  function runMiniTrainAnimation() {
-    const path = document.getElementById("miniTrack");
-    const train = document.getElementById("miniTrain");
+  function runCoasterCircuit() {
+    const path = document.getElementById("coasterCircuit");
+    const train = document.getElementById("parkCoasterTrain");
     const len = path.getTotalLength();
     const start = performance.now();
     function step(now) {
-      const t = Math.min((now - start) / 2800, 1);
-      const pt = path.getPointAtLength(t * len);
-      train.setAttribute("cx", pt.x);
-      train.setAttribute("cy", pt.y);
+      const t = Math.min((now - start) / 4800, 1);
+      // Slower up the lift hill (first 28%), fast through the airtime hills!
+      const eased = t < 0.28 ? (t / 0.28) * 0.22 : 0.22 + ((t - 0.28) / 0.72) * 0.78;
+      const d = eased * len;
+      const pt = path.getPointAtLength(d);
+      const a = path.getPointAtLength(Math.min(d + 2, len));
+      const b = path.getPointAtLength(Math.max(d - 2, 0));
+      const deg = Math.atan2(a.y - b.y, a.x - b.x) * (180 / Math.PI);
+      train.setAttribute("transform", `translate(${pt.x},${pt.y}) rotate(${deg})`);
       if (t < 1) requestAnimationFrame(step);
     }
     requestAnimationFrame(step);
@@ -236,7 +293,7 @@
 
       const activeIds = new Set(active.map(p => p.id));
       activeIds.add(deviceId);
-      document.querySelectorAll(".remote-cursor").forEach(node => {
+      document.querySelectorAll(".cursor-node").forEach(node => {
         if (!activeIds.has(node.id.replace("cur_", ""))) node.remove();
       });
 
@@ -246,27 +303,30 @@
         if (!el) {
           el = document.createElement("div");
           el.id = "cur_" + p.id;
-          el.className = "remote-cursor";
-          canvas.appendChild(el);
+          el.className = "cursor-node remote";
+          worldEl.appendChild(el);
         }
-        el.style.left = p.x + "%";
-        el.style.top = p.y + "%";
+        el.style.left = (p.x / 100 * WORLD_W) + "px";
+        el.style.top = (p.y / 100 * WORLD_H) + "px";
         const showEmote = p.emote && (now - p.emoteTs < 1700);
-        el.innerHTML = `${showEmote ? `<div class="cursor-emote">${p.emote}</div>` : ""}<div class="cursor-icon">${p.icon || "↖️"}</div><div class="cursor-tag">${p.name}</div>`;
+        el.innerHTML = `${showEmote ? `<div class="cursor-emote">${p.emote}</div>` : ""}<div class="cursor-icon">${p.icon || "🖱️"}</div><div class="cursor-tag">${p.name}</div>`;
       });
 
-      if (data && data.dispatch && data.dispatch.ts > lastDispatchSeen && now - data.dispatch.ts < 5000) {
+      if (data && data.dispatch && data.dispatch.ts > lastDispatchSeen && now - data.dispatch.ts < 5500) {
         lastDispatchSeen = data.dispatch.ts;
-        document.getElementById("stationStatus").textContent = `🚦 Dispatched by ${data.dispatch.by}!`;
-        runMiniTrainAnimation();
+        const banner = document.getElementById("dispatchBanner");
+        banner.textContent = `🚦 Train Dispatched by ${data.dispatch.by}!`;
+        banner.style.display = "block";
+        setTimeout(() => { banner.style.display = "none"; }, 4800);
+        runCoasterCircuit();
       }
     } catch (e) {}
   }
 
-  renderLocalCursor();
+  requestAnimationFrame(cameraLoop);
   pushPresence(true);
   setInterval(() => pushPresence(true), 4000);
-  setInterval(syncWorld, 450);
+  setInterval(syncWorld, 400);
 </script>
 </body>
 </html>
