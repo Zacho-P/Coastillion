@@ -5,291 +5,69 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ZachoThemeParks - Coaster &amp; Theme Park Games</title>
   <style>
-    :root {
-      --bg: #f8fafc;
-      --card: #ffffff;
-      --card-hover: #f1f5f9;
-      --panel: #e2e8f0;
-      --border: #e2e8f0;
-      --text: #0f172a;
-      --muted: #64748b;
-      --cyan: #0284c7;
-      --accent: #f43f5e;
-      --shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
-      --shadow-hover: 0 18px 35px rgba(0, 0, 0, 0.12);
-    }
-    body.dark {
-      --bg: #0b1120;
-      --card: #1e293b;
-      --card-hover: #263349;
-      --panel: #0f172a;
-      --border: #334155;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-      --cyan: #38bdf8;
-      --accent: #f43f5e;
-      --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
-      --shadow-hover: 0 18px 35px rgba(0, 0, 0, 0.55);
-    }
-    * { box-sizing: border-box; }
-    body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      margin: 0;
-      padding: 0;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transition: background-color 0.3s ease, color 0.3s ease;
-    }
-    .top-bar {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      padding: 0.85rem 1rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      z-index: 100;
-      pointer-events: none;
-    }
-    .pill-btn {
-      pointer-events: auto;
-      background: var(--card);
-      color: var(--text);
-      border: 1.5px solid var(--border);
-      padding: 0.5rem 0.9rem;
-      border-radius: 999px;
-      font-weight: 700;
-      font-size: 0.85rem;
-      cursor: pointer;
-      box-shadow: var(--shadow);
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s ease;
-    }
-    .pill-btn:hover { transform: scale(1.05); }
-    .pill-btn:active { transform: scale(0.95); }
-
-    header {
-      text-align: center;
-      margin-top: 4.5rem;
-      margin-bottom: 2.5rem;
-      padding: 0 1rem;
-      max-width: 90%;
-      animation: fadeDown 0.6s ease-out;
-    }
-    @keyframes fadeDown {
-      from { opacity: 0; transform: translateY(-14px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-    .site-logo {
-      font-size: clamp(1.35rem, 3.8vw, 2.3rem);
-      font-weight: 900;
-      letter-spacing: -0.8px;
-      margin: 0;
-      word-break: break-word;
-    }
-    .tagline {
-      margin-top: 0.45rem;
-      color: var(--muted);
-      font-size: 0.98rem;
-      font-weight: 500;
-    }
-
-    .games-grid {
-      width: 100%;
-      max-width: 920px;
-      padding: 0 1.25rem;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-      gap: 1.5rem;
-      margin-bottom: 4rem;
-    }
-    .game-card {
-      background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 18px;
-      overflow: hidden;
-      text-decoration: none;
-      color: var(--text);
-      box-shadow: var(--shadow);
-      display: flex;
-      flex-direction: column;
-      opacity: 0;
-      animation: cardPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
-      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, background-color 0.25s ease;
-    }
-    .game-card:nth-child(1) { animation-delay: 0.08s; }
-    .game-card:nth-child(2) { animation-delay: 0.16s; }
-    .game-card:nth-child(3) { animation-delay: 0.24s; }
-    @keyframes cardPop {
-      from { opacity: 0; transform: translateY(18px) scale(0.97); }
-      to { opacity: 1; transform: translateY(0) scale(1); }
-    }
-    .game-card:hover:not(.coming-soon) {
-      transform: translateY(-7px) scale(1.015);
-      box-shadow: var(--shadow-hover);
-      background: var(--card-hover);
-    }
-    .game-card:hover .card-art svg { transform: scale(1.08) rotate(-2deg); }
-
-    .card-art {
-      height: 155px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      position: relative;
-      overflow: hidden;
-    }
-    .card-art svg { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
-    .art-coastillion { background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #f43f5e 160%); }
-    .art-soon-1 { background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%); }
-    .art-soon-2 { background: linear-gradient(135deg, #7c3aed 0%, #c084fc 100%); }
-
-    .card-body {
-      padding: 1.15rem 1.25rem 1.3rem 1.25rem;
-      display: flex;
-      flex-direction: column;
-      flex: 1;
-    }
-    .card-title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      margin: 0 0 0.35rem 0;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .badge-new {
-      background: var(--accent);
-      color: white;
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 0.2rem 0.55rem;
-      border-radius: 999px;
-      text-transform: uppercase;
-      letter-spacing: 0.5px;
-    }
-    .card-desc {
-      margin: 0 0 1rem 0;
-      font-size: 0.9rem;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-    .play-pill {
-      margin-top: auto;
-      display: inline-block;
-      text-align: center;
-      background: var(--accent);
-      color: white;
-      font-weight: 800;
-      font-size: 0.9rem;
-      padding: 0.6rem 1rem;
-      border-radius: 10px;
-    }
-    .coming-soon { opacity: 0.72; cursor: default; }
-
-    /* Site-Wide Username Modal */
-    .modal-backdrop {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      z-index: 200;
-      align-items: center;
-      justify-content: center;
-      padding: 1rem;
-    }
-    .modal-backdrop.open { display: flex; }
-    .modal-box {
-      background: var(--card);
-      color: var(--text);
-      border: 1.5px solid var(--border);
-      border-radius: 16px;
-      max-width: 420px;
-      width: 100%;
-      padding: 1.35rem;
-      box-shadow: 0 20px 45px rgba(0,0,0,0.45);
-    }
-    .modal-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.65rem;
-    }
-    .modal-header h2 { margin: 0; font-size: 1.25rem; color: var(--cyan); }
-    .close-modal {
-      background: var(--panel);
-      border: 1px solid var(--border);
-      color: var(--text);
-      border-radius: 8px;
-      padding: 0.3rem 0.65rem;
-      font-weight: bold;
-      cursor: pointer;
-    }
-    .input-row { display: flex; gap: 0.5rem; }
-    input[type="text"] {
-      flex: 1;
-      padding: 0.7rem 0.85rem;
-      border-radius: 8px;
-      border: 2px solid var(--border);
-      background: var(--panel);
-      color: var(--text);
-      font-size: 1rem;
-    }
-    .save-btn {
-      padding: 0.7rem 1.1rem;
-      border-radius: 8px;
-      border: none;
-      background: var(--accent);
-      color: white;
-      font-weight: 800;
-      cursor: pointer;
-    }
-    .status-msg { font-size: 0.84rem; margin-top: 0.55rem; min-height: 1.2rem; font-weight: 600; }
-
-    footer {
-      margin-top: auto;
-      padding: 1.5rem;
-      font-size: 0.82rem;
-      color: var(--muted);
-      text-align: center;
-    }
+    :root { --bg:#f8fafc; --card:#fff; --card-hover:#f1f5f9; --border:#e2e8f0; --text:#0f172a; --muted:#64748b; --accent:#f43f5e; --cyan:#0284c7; --gold:#d97706; --panel:#e2e8f0; --shadow:0 10px 25px rgba(0,0,0,.06); --shadow-hover:0 18px 35px rgba(0,0,0,.12); }
+    body.dark { --bg:#0b1120; --card:#1e293b; --card-hover:#263349; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --panel:#0f172a; --shadow:0 10px 25px rgba(0,0,0,.35); --shadow-hover:0 18px 35px rgba(0,0,0,.55); }
+    * { box-sizing:border-box; }
+    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; transition:background-color .25s,color .25s; }
+    .top-bar { position:fixed; top:0; left:0; right:0; padding:.85rem 1rem; display:flex; justify-content:space-between; align-items:center; z-index:100; pointer-events:none; gap:.5rem; }
+    .pill-btn { pointer-events:auto; background:var(--card); color:var(--text); border:1.5px solid var(--border); padding:.48rem .9rem; border-radius:999px; font-weight:700; font-size:.84rem; cursor:pointer; box-shadow:var(--shadow); display:inline-flex; align-items:center; gap:.35rem; transition:transform .2s; }
+    .pill-btn:hover { transform:scale(1.05); }
+    header { text-align:center; margin-top:4.6rem; margin-bottom:2.4rem; padding:0 1rem; max-width:92%; }
+    .site-logo { font-size:clamp(1.35rem,3.8vw,2.3rem); font-weight:900; letter-spacing:-.8px; margin:0; word-break:break-word; }
+    .tagline { margin-top:.4rem; color:var(--muted); font-size:.98rem; font-weight:500; }
+    .global-home-pill { display:inline-block; margin-top:.7rem; background:var(--card); border:1px solid var(--border); padding:.35rem .85rem; border-radius:999px; font-size:.82rem; font-weight:700; color:var(--cyan); box-shadow:var(--shadow); }
+    .games-grid { width:100%; max-width:920px; padding:0 1.25rem; display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:1.5rem; margin-bottom:4rem; }
+    .game-card { background:var(--card); border:1.5px solid var(--border); border-radius:18px; overflow:hidden; text-decoration:none; color:var(--text); box-shadow:var(--shadow); display:flex; flex-direction:column; transition:transform .25s,box-shadow .25s,background-color .25s; }
+    .game-card:hover:not(.coming-soon) { transform:translateY(-6px) scale(1.015); box-shadow:var(--shadow-hover); background:var(--card-hover); }
+    .card-art { height:155px; display:flex; align-items:center; justify-content:center; }
+    .art-coastillion { background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#f43f5e 160%); }
+    .art-soon-1 { background:linear-gradient(135deg,#0284c7 0%,#38bdf8 100%); }
+    .art-soon-2 { background:linear-gradient(135deg,#7c3aed 0%,#c084fc 100%); }
+    .card-body { padding:1.15rem 1.25rem 1.3rem; display:flex; flex-direction:column; flex:1; }
+    .card-title { font-size:1.25rem; font-weight:800; margin:0 0 .35rem; display:flex; align-items:center; justify-content:space-between; }
+    .badge-new { background:#f43f5e; color:#fff; font-size:.7rem; font-weight:800; padding:.2rem .55rem; border-radius:999px; text-transform:uppercase; }
+    .card-desc { margin:0 0 1rem; font-size:.9rem; color:var(--muted); line-height:1.4; }
+    .play-pill { margin-top:auto; text-align:center; background:#f43f5e; color:#fff; font-weight:800; font-size:.9rem; padding:.6rem 1rem; border-radius:10px; }
+    .coming-soon { opacity:.72; cursor:default; }
+    footer { margin-top:auto; padding:1.5rem; font-size:.82rem; color:var(--muted); text-align:center; }
+    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:200; align-items:center; justify-content:center; padding:1rem; }
+    .modal-backdrop.open { display:flex; }
+    .modal-box { background:var(--card); color:var(--text); border:1.5px solid var(--border); border-radius:16px; max-width:420px; width:100%; padding:1.25rem; box-shadow:0 20px 45px rgba(0,0,0,.45); }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.65rem; }
+    .modal-header h2 { margin:0; font-size:1.2rem; color:var(--gold); }
+    .close-modal { background:var(--panel); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.28rem .6rem; font-weight:700; cursor:pointer; }
+    .input-row { display:flex; gap:.45rem; }
+    input[type="text"] { flex:1; min-width:0; padding:.7rem .85rem; border-radius:8px; border:2px solid var(--border); background:var(--panel); color:var(--text); font-size:1rem; }
+    .save-btn { padding:.7rem 1.1rem; border-radius:8px; border:none; background:var(--accent); color:#fff; font-weight:700; cursor:pointer; }
+    .name-err { color:var(--accent); font-size:.82rem; font-weight:700; margin-top:.45rem; min-height:1.1rem; }
   </style>
 </head>
 <body>
 
   <div class="top-bar">
     <button class="pill-btn" id="themeToggle" onclick="toggleTheme()">🌙 Night Mode</button>
-    <button class="pill-btn" id="hubUserBtn" onclick="openUsernameModal()">👤 Set Username</button>
+    <button class="pill-btn" id="userBadgeBtn" onclick="openUsernameModal()">👤 Set Name</button>
   </div>
 
-  <!-- Site-Wide Unique Username Modal -->
   <div class="modal-backdrop" id="usernameModal">
     <div class="modal-box">
       <div class="modal-header">
-        <h2>🎢 Choose Your Site Username</h2>
-        <button class="close-modal" onclick="closeModal()">✕</button>
+        <h2>🎢 Unique Player Name</h2>
+        <button class="close-modal" onclick="closeModal('usernameModal')">✕</button>
       </div>
-      <p style="font-size: 0.88rem; color: var(--muted); margin: 0 0 0.85rem 0;">
-        Your username works across every game on the site and cannot be claimed by anyone else!
-      </p>
+      <p style="font-size:.86rem;color:var(--muted);margin:0 0 .75rem;">Choose a unique username for all games &amp; leaderboards (cannot match another player or contain inappropriate words):</p>
       <div class="input-row">
-        <input type="text" id="usernameInput" maxlength="20" placeholder="e.g. CoasterKing" onkeypress="if(event.key==='Enter') claimSiteUsername()">
-        <button class="save-btn" onclick="claimSiteUsername()">Claim</button>
+        <input type="text" id="usernameInput" maxlength="20" placeholder="e.g. CoasterKing" onkeypress="if(event.key==='Enter') saveUsername()">
+        <button class="save-btn" onclick="saveUsername()">Save</button>
       </div>
-      <div class="status-msg" id="nameStatusMsg"></div>
+      <div class="name-err" id="nameErrorMsg"></div>
     </div>
   </div>
 
   <header>
     <h1 class="site-logo" id="liveUrlTitle">zacho-p.github.io</h1>
     <div class="tagline">Theme park games &amp; coaster challenges by ZachoThemeParks</div>
+    <div class="global-home-pill" id="globalRoundsHome">🌍 Global Coastillion Rounds Played: ...</div>
   </header>
 
   <main class="games-grid">
@@ -302,17 +80,14 @@
         </svg>
       </div>
       <div class="card-body">
-        <h2 class="card-title">
-          <span>🎢 Coastillion</span>
-          <span class="badge-new">Daily</span>
-        </h2>
+        <h2 class="card-title"><span>🎢 Coastillion</span><span class="badge-new">Daily</span></h2>
         <p class="card-desc">Climb the vertical lift hill with rarer theme park answers. Hit 100 ft to plunge over the top!</p>
         <div class="play-pill">Play Coastillion →</div>
       </div>
     </a>
 
     <div class="game-card coming-soon">
-      <div class="card-art art-soon-1"><span style="font-size: 3.2rem;">🗺️</span></div>
+      <div class="card-art art-soon-1"><span style="font-size:3.2rem;">🗺️</span></div>
       <div class="card-body">
         <h2 class="card-title"><span>Park Guesser</span></h2>
         <p class="card-desc">Coming soon - guess the theme park from aerial track layouts.</p>
@@ -320,7 +95,7 @@
     </div>
 
     <div class="game-card coming-soon">
-      <div class="card-art art-soon-2"><span style="font-size: 3.2rem;">⚡</span></div>
+      <div class="card-art art-soon-2"><span style="font-size:3.2rem;">⚡</span></div>
       <div class="card-body">
         <h2 class="card-title"><span>Coaster Higher/Lower</span></h2>
         <p class="card-desc">Coming soon - compare coaster speeds, heights, and inversions.</p>
@@ -328,114 +103,73 @@
     </div>
   </main>
 
-  <footer>
-    By ZachoThemeParks &bull; Version 1.7
-  </footer>
+  <footer>By ZachoThemeParks &bull; Version 1.8</footer>
 
   <script>
-    const FIREBASE_DB_URL = "";
+    const FIREBASE_DB_URL = "https://firebaseio.com";
+    const BAD_WORDS = ["fuck","shit","bitch","cunt","dick","cock","pussy","nigger","nigga","faggot","fag","retard","slut","whore","twat","wanker","bollocks","bastard","asshole","rape","rapist","nazi","hitler","porn","sex","penis","vagina","boob","tits","cum","jizz","dildo","anus","kike","chink","spic","paki","nonce","pedo","pedophile"];
 
-    const cleanUrl = (window.location.host + window.location.pathname).replace(/\/index\.html$/, "").replace(/\/$/, "");
-    if (cleanUrl) {
-      document.getElementById("liveUrlTitle").textContent = cleanUrl;
-      document.title = cleanUrl + " - Theme Park Games";
+    function containsProfanity(raw) {
+      const map = {"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","8":"b","@":"a","$":"s","!":"i","+":"t"};
+      const leet = raw.toLowerCase().split("").map(c => map[c] || c).join("");
+      const stripped = leet.replace(/[^a-z]/g, "");
+      const collapsed = stripped.replace(/(.)\1+/g, "$1");
+      return BAD_WORDS.some(w => stripped.includes(w) || collapsed.includes(w));
     }
 
+    const cleanUrl = (window.location.host + window.location.pathname).replace(/\/index\.html$/, "").replace(/\/$/, "");
+    if (cleanUrl) { document.getElementById("liveUrlTitle").textContent = cleanUrl; document.title = cleanUrl + " - ZachoThemeParks"; }
+
     function applyTheme() {
-      const saved = localStorage.getItem("airtime_theme") || "light";
-      const isDark = saved === "dark";
+      const isDark = (localStorage.getItem("airtime_theme") || "dark") === "dark";
       document.body.classList.toggle("dark", isDark);
       document.getElementById("themeToggle").textContent = isDark ? "☀️ Light Mode" : "🌙 Night Mode";
     }
-    function toggleTheme() {
-      localStorage.setItem("airtime_theme", document.body.classList.contains("dark") ? "light" : "dark");
-      applyTheme();
-    }
+    function toggleTheme() { localStorage.setItem("airtime_theme", document.body.classList.contains("dark") ? "light" : "dark"); applyTheme(); }
     applyTheme();
 
-    // Site-Wide Device ID + Unique Username Registry
-    let deviceId = localStorage.getItem("ztp_device_id");
-    if (!deviceId) {
-      deviceId = "dev_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
-      localStorage.setItem("ztp_device_id", deviceId);
-    }
+    let deviceId = localStorage.getItem("coastillion_device_id");
+    if (!deviceId) { deviceId = "dev_" + Math.random().toString(36).slice(2) + Date.now(); localStorage.setItem("coastillion_device_id", deviceId); }
+    let playerUsername = localStorage.getItem("coastillion_username") || "";
 
-    let siteUsername = localStorage.getItem("ztp_username") || localStorage.getItem("coastillion_username") || "";
-    if (siteUsername) {
-      localStorage.setItem("ztp_username", siteUsername);
-      localStorage.setItem("coastillion_username", siteUsername);
-    }
+    function updateUsernameBadge() { document.getElementById("userBadgeBtn").textContent = playerUsername ? `👤 ${playerUsername}` : "👤 Set Name"; }
+    function openUsernameModal() { document.getElementById("nameErrorMsg").textContent = ""; document.getElementById("usernameInput").value = playerUsername; document.getElementById("usernameModal").classList.add("open"); setTimeout(() => document.getElementById("usernameInput").focus(), 50); }
+    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-    function updateUserBadge() {
-      document.getElementById("hubUserBtn").textContent = siteUsername ? `👤 ${siteUsername}` : "👤 Set Username";
-    }
-    function openUsernameModal() {
-      document.getElementById("usernameInput").value = siteUsername;
-      document.getElementById("nameStatusMsg").textContent = "";
-      document.getElementById("usernameModal").classList.add("open");
-      setTimeout(() => document.getElementById("usernameInput").focus(), 50);
-    }
-    function closeModal() { document.getElementById("usernameModal").classList.remove("open"); }
-
-    async function claimSiteUsername() {
+    async function saveUsername() {
       const raw = document.getElementById("usernameInput").value.trim().slice(0, 20);
-      const statusEl = document.getElementById("nameStatusMsg");
-      if (!raw) return;
+      const errEl = document.getElementById("nameErrorMsg");
+      if (raw.length < 2) { errEl.textContent = "Name must be at least 2 characters."; return; }
+      if (containsProfanity(raw)) { errEl.textContent = "That name contains inappropriate language. Please choose another."; return; }
+      const norm = raw.toLowerCase().replace(/[^a-z0-9_]/g, "");
+      if (!norm) { errEl.textContent = "Use letters or numbers in your username."; return; }
 
-      const key = raw.toLowerCase().replace(/[^a-z0-9_]/g, "");
-      if (!key) {
-        statusEl.style.color = "#f43f5e";
-        statusEl.textContent = "❌ Please use letters or numbers.";
-        return;
-      }
+      errEl.textContent = "Checking availability...";
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/usernames/${encodeURIComponent(norm)}.json`);
+        const owner = await res.json();
+        if (owner && owner !== deviceId) { errEl.textContent = "That username is already taken by another player!"; return; }
+        await fetch(`${FIREBASE_DB_URL}/usernames/${encodeURIComponent(norm)}.json`, { method: "PUT", body: JSON.stringify(deviceId) });
+      } catch (e) {}
 
-      statusEl.style.color = "var(--muted)";
-      statusEl.textContent = "Checking availability...";
-
-      // Check local registry
-      const localRegistry = JSON.parse(localStorage.getItem("ztp_claimed_names") || "{}");
-      if (localRegistry[key] && localRegistry[key] !== deviceId) {
-        statusEl.style.color = "#f43f5e";
-        statusEl.textContent = `❌ "${raw}" is already taken! Pick another.`;
-        return;
-      }
-
-      // Check global Firebase registry if connected
-      if (FIREBASE_DB_URL) {
-        try {
-          const res = await fetch(`${FIREBASE_DB_URL}/usernames/${key}.json`);
-          const owner = await res.json();
-          if (owner && owner !== deviceId) {
-            statusEl.style.color = "#f43f5e";
-            statusEl.textContent = `❌ "${raw}" is already taken! Pick another.`;
-            return;
-          }
-          await fetch(`${FIREBASE_DB_URL}/usernames/${key}.json`, {
-            method: "PUT",
-            body: JSON.stringify(deviceId)
-          });
-        } catch (e) {}
-      }
-
-      // Release old name if changing
-      if (siteUsername) {
-        const oldKey = siteUsername.toLowerCase().replace(/[^a-z0-9_]/g, "");
-        if (oldKey && oldKey !== key && localRegistry[oldKey] === deviceId) {
-          delete localRegistry[oldKey];
-        }
-      }
-
-      localRegistry[key] = deviceId;
-      localStorage.setItem("ztp_claimed_names", JSON.stringify(localRegistry));
-      siteUsername = raw;
-      localStorage.setItem("ztp_username", siteUsername);
-      localStorage.setItem("coastillion_username", siteUsername);
-      updateUserBadge();
-      closeModal();
+      playerUsername = raw;
+      localStorage.setItem("coastillion_username", playerUsername);
+      updateUsernameBadge();
+      closeModal("usernameModal");
     }
 
-    updateUserBadge();
-    if (!siteUsername) openUsernameModal();
+    async function loadGlobalRounds() {
+      try {
+        const v = await (await fetch(`${FIREBASE_DB_URL}/globalRounds.json`)).json();
+        document.getElementById("globalRoundsHome").textContent = `🌍 Global Coastillion Rounds Played: ${(typeof v === "number" ? v : 0).toLocaleString()}`;
+      } catch (e) {
+        document.getElementById("globalRoundsHome").textContent = "🌍 Global Coastillion Rounds Played: 0";
+      }
+    }
+
+    updateUsernameBadge();
+    if (!playerUsername) openUsernameModal();
+    loadGlobalRounds();
   </script>
 </body>
 </html>
