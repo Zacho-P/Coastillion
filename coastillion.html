@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Coastillion v1.4 - airtimefun.com</title>
+  <title>Coastillion v1.6 - airtimefun.com</title>
   <style>
     :root {
       --bg: #f1f5f9;
@@ -35,7 +35,7 @@
       background: var(--bg);
       color: var(--text);
       margin: 0;
-      padding: 4rem 1rem 1.5rem 1rem;
+      padding: 4.2rem 1rem 1.5rem 1rem;
       display: flex;
       justify-content: center;
       min-height: 100vh;
@@ -45,22 +45,24 @@
       top: 0;
       left: 0;
       right: 0;
-      padding: 0.75rem 1.25rem;
+      padding: 0.7rem 1rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       z-index: 50;
       pointer-events: none;
+      gap: 0.5rem;
+      flex-wrap: wrap;
     }
-    .top-left-group { display: flex; gap: 0.5rem; pointer-events: auto; }
+    .top-group { display: flex; gap: 0.45rem; pointer-events: auto; flex-wrap: wrap; }
     .pill-btn {
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 0.45rem 0.85rem;
+      padding: 0.42rem 0.8rem;
       border-radius: 999px;
       font-weight: 700;
-      font-size: 0.85rem;
+      font-size: 0.82rem;
       cursor: pointer;
       text-decoration: none;
       box-shadow: 0 2px 8px rgba(0,0,0,0.08);
@@ -69,6 +71,7 @@
       gap: 0.35rem;
     }
     .pill-btn:hover { transform: translateY(-1px); }
+    .pill-gold { border-color: var(--gold); color: var(--gold); }
     .container {
       max-width: 840px;
       width: 100%;
@@ -82,8 +85,24 @@
       gap: 1.75rem;
       align-items: start;
     }
-    h1 { margin: 0 0 0.2rem 0; color: var(--cyan); font-size: 1.9rem; letter-spacing: -0.5px; }
-    .subtitle { color: var(--muted); font-size: 0.88rem; margin-bottom: 1rem; }
+    .title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    h1 { margin: 0; color: var(--cyan); font-size: 1.9rem; letter-spacing: -0.5px; }
+    .global-pill {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 0.3rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+    .subtitle { color: var(--muted); font-size: 0.88rem; margin: 0.25rem 0 1rem 0; }
     .nav-bar {
       display: flex;
       justify-content: space-between;
@@ -129,8 +148,8 @@
     .timer-pill.warn { color: var(--gold); border-color: var(--gold); }
     .timer-pill.danger { color: var(--accent); border-color: var(--accent); }
     .prompt-box { font-size: 1.2rem; font-weight: 700; margin-bottom: 0.9rem; line-height: 1.35; }
-    .input-row { display: flex; gap: 0.5rem; margin-bottom: 0.9rem; }
-    input {
+    .input-row { display: flex; gap: 0.45rem; margin-bottom: 0.9rem; }
+    input[type="text"] {
       flex: 1;
       min-width: 0;
       padding: 0.75rem 0.9rem;
@@ -140,19 +159,32 @@
       color: var(--text);
       font-size: 1rem;
     }
-    input:focus { outline: none; border-color: var(--cyan); }
+    input[type="text"]:focus { outline: none; border-color: var(--cyan); }
     .climb-btn {
-      padding: 0.75rem 1.25rem;
+      padding: 0.75rem 1.15rem;
       border-radius: 8px;
       border: none;
       background: var(--accent);
       color: white;
       font-weight: bold;
-      font-size: 1rem;
+      font-size: 0.98rem;
       cursor: pointer;
       white-space: nowrap;
     }
     .climb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .giveup-btn {
+      padding: 0.75rem 0.85rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .giveup-btn:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+    .giveup-btn:disabled { opacity: 0.35; cursor: not-allowed; }
     .result-box {
       min-height: 3.4rem;
       padding: 0.75rem;
@@ -202,6 +234,7 @@
       border-radius: 8px;
     }
     .summary-row { display: flex; justify-content: space-between; }
+    .summary-actions { display: flex; flex-direction: column; gap: 0.5rem; }
     .whatsapp-btn {
       width: 100%;
       padding: 0.8rem;
@@ -214,6 +247,17 @@
       cursor: pointer;
     }
     .whatsapp-btn:hover { filter: brightness(1.06); }
+    .lb-inline-btn {
+      width: 100%;
+      padding: 0.65rem;
+      border-radius: 8px;
+      border: 1.5px solid var(--gold);
+      background: var(--card);
+      color: var(--gold);
+      font-weight: 800;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
     .q-controls {
       display: flex;
       justify-content: space-between;
@@ -250,34 +294,136 @@
     }
     .height-label { margin-top: 0.45rem; font-weight: bold; color: var(--accent); font-size: 1.02rem; }
     .krillion-banner { color: #fbbf24 !important; }
+
+    /* Modal Styles (Username & Top 25 Leaderboard) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--card);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      max-width: 440px;
+      width: 100%;
+      padding: 1.35rem;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.45);
+      max-height: 85vh;
+      display: flex;
+      flex-direction: column;
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .modal-header h2 { margin: 0; font-size: 1.25rem; color: var(--gold); }
+    .close-modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.3rem 0.65rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .lb-list {
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      padding-right: 0.25rem;
+    }
+    .lb-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel);
+      padding: 0.55rem 0.8rem;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .lb-row.me { border: 1.5px solid var(--cyan); }
+    .lb-rank { font-weight: 800; width: 2.1rem; color: var(--gold); }
+    .lb-name { flex: 1; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .lb-score { font-weight: 800; color: var(--cyan); }
+
     @media (max-width: 720px) {
-      body { padding: 3.6rem 0.65rem 1rem 0.65rem; }
+      body { padding: 4.6rem 0.65rem 1rem 0.65rem; }
       .container { grid-template-columns: 1fr; padding: 1.1rem; gap: 1.1rem; }
       .tower-wrapper { order: -1; padding: 0.6rem; }
       #towerSvg { width: 150px; height: 310px; }
       h1 { font-size: 1.65rem; }
       .prompt-box { font-size: 1.1rem; }
-      .input-row { flex-direction: column; }
-      .climb-btn { width: 100%; padding: 0.8rem; }
+      .input-row { flex-wrap: wrap; }
+      .input-row input[type="text"] { flex: 1 1 100%; }
+      .climb-btn, .giveup-btn { flex: 1; padding: 0.75rem; }
     }
   </style>
 </head>
 <body class="dark">
 <div class="top-bar">
-  <div class="top-left-group">
+  <div class="top-group">
     <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">☀️ Light</button>
-    <a class="pill-btn" href="index.html">← airtimefun.com</a>
+    <a class="pill-btn" href="index.html">← Hub</a>
+  </div>
+  <div class="top-group">
+    <button class="pill-btn" id="userBadgeBtn" onclick="openUsernameModal()">👤 Set Name</button>
+    <button class="pill-btn pill-gold" onclick="openLeaderboardModal()">🏆 Top 25</button>
+  </div>
+</div>
+
+<!-- Username Modal -->
+<div class="modal-backdrop" id="usernameModal">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>🎢 Player Name</h2>
+      <button class="close-modal" onclick="closeModal('usernameModal')">✕</button>
+    </div>
+    <p style="font-size: 0.88rem; color: var(--muted); margin: 0 0 0.85rem 0;">
+      Pick a username for the daily Top 25 leaderboard (saved automatically on your device):
+    </p>
+    <div class="input-row" style="margin-bottom: 0;">
+      <input type="text" id="usernameInput" maxlength="20" placeholder="e.g. CoasterKing" onkeypress="if(event.key==='Enter') saveUsername()">
+      <button class="climb-btn" onclick="saveUsername()">Save</button>
+    </div>
+  </div>
+</div>
+
+<!-- Top 25 Leaderboard Modal -->
+<div class="modal-backdrop" id="leaderboardModal" onclick="if(event.target===this) closeModal('leaderboardModal')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2 id="lbModalTitle">🏆 Top 25 - 23/12/26</h2>
+      <button class="close-modal" onclick="closeModal('leaderboardModal')">✕</button>
+    </div>
+    <div style="font-size: 0.82rem; color: var(--muted); margin-bottom: 0.65rem;" id="lbModalSub">
+      One attempt per day. Highest total height wins!
+    </div>
+    <div class="lb-list" id="lbListContainer"></div>
   </div>
 </div>
 
 <div class="container">
   <div>
-    <h1>🎢 Coastillion</h1>
-    <div class="subtitle">Climb the vertical lift hill with rarer answers (50s per question)</div>
+    <div class="title-row">
+      <h1>🎢 Coastillion</h1>
+      <span class="global-pill" id="globalRoundsBadge">🌍 Rounds Played: 1</span>
+    </div>
+    <div class="subtitle">Once per day challenge - rarer answers climb higher (50s per question)</div>
 
     <div class="nav-bar">
       <button class="nav-btn" id="prevDayBtn" onclick="changeDay(-1)">◀ Prev Day</button>
-      <span id="dayTitle" style="font-weight:bold;">22/12/26</span>
+      <span id="dayTitle" style="font-weight:bold;">23/12/26</span>
       <button class="nav-btn" id="nextDayBtn" onclick="changeDay(1)">Next Day ▶</button>
     </div>
 
@@ -294,19 +440,23 @@
     <div class="input-row">
       <input type="text" id="guessInput" placeholder="Type your answer..." onkeypress="if(event.key==='Enter') submitGuess()">
       <button class="climb-btn" id="climbBtn" onclick="submitGuess()">Climb!</button>
+      <button class="giveup-btn" id="giveUpBtn" onclick="giveUpQuestion()">🏳️ Give Up</button>
     </div>
 
-    <div class="result-box" id="resultText">Enter a valid answer to start the chain lift!</div>
+    <div class="result-box" id="resultText">Enter a valid answer before the 50s timer runs out!</div>
 
     <div class="summary-card" id="summaryCard">
       <div class="summary-title">
-        <span>🏁 Well Done!</span>
+        <span>🏁 Day Locked In!</span>
         <span id="summaryTotalBadge">0 / 1000 ft</span>
       </div>
       <div class="height-milestone" id="heightMilestoneBox"></div>
       <div style="font-size: 0.85rem; color: var(--muted);" id="summarySubtext"></div>
       <div class="summary-grid" id="summaryBreakdown"></div>
-      <button class="whatsapp-btn" onclick="shareToWhatsApp()">📲 Share Score on WhatsApp</button>
+      <div class="summary-actions">
+        <button class="whatsapp-btn" onclick="shareToWhatsApp()">📲 Share Score on WhatsApp</button>
+        <button class="lb-inline-btn" onclick="openLeaderboardModal()">🏆 View Top 25 Daily Leaderboard</button>
+      </div>
     </div>
 
     <div class="q-controls">
@@ -316,7 +466,7 @@
 
     <div class="credit">
       <span>By ZachoThemParks</span>
-      <span>Version 1.4</span>
+      <span>Version 1.6</span>
     </div>
   </div>
 
@@ -334,7 +484,7 @@
       <line x1="76" y1="68" x2="56" y2="56" stroke="#475569" stroke-width="2"/>
       <line x1="112" y1="68" x2="134" y2="56" stroke="#475569" stroke-width="2"/>
       <path d="M76 54 L112 86 L76 118 L112 150 L76 182 L112 214 L76 246 L112 278 L76 310 L112 342 L76 374 L112 406" fill="none" stroke="#334155" stroke-width="2"/>
-      <path d="M112 54 L76 86 L112 118 L76 150 L112 182 L76 214 L112 246 L76 278 L112 310 L76 342 L112 374 L76 406" fill="none" stroke="#334155" stroke-width="2"/>
+      <path d="M112 54 L76 86 L112 118 L76 150 L112 182 L76 214 L112 246 L76 278 L112 310 L76 342 L112 374 L112 406" fill="none" stroke="#334155" stroke-width="2"/>
       <line x1="54" y1="95" x2="136" y2="95" stroke="#64748b" stroke-width="3"/>
       <line x1="76" y1="120" x2="52" y2="95" stroke="#475569" stroke-width="2"/>
       <line x1="112" y1="120" x2="136" y2="95" stroke="#475569" stroke-width="2"/>
@@ -377,6 +527,9 @@
 
 <script src="questions.js"></script>
 <script>
+  // OPTIONAL: Paste a free Firebase Realtime Database URL here later to sync scores globally!
+  const FIREBASE_DB_URL = "";
+
   const COASTER_MILESTONES = [
     { h: 11, name: "Wacky Worm", park: "various theme parks" },
     { h: 21, name: "Octonauts Rollercoaster Adventure", park: "Alton Towers" },
@@ -434,6 +587,107 @@
   }
   applySavedTheme();
 
+  // Username & Persistent Daily Storage (Enforces Once-Per-Day Play)
+  let playerUsername = localStorage.getItem("coastillion_username") || "";
+  let playerProgress = JSON.parse(localStorage.getItem("coastillion_progress_v1") || "{}");
+
+  function updateUsernameBadge() {
+    document.getElementById("userBadgeBtn").textContent = playerUsername ? `👤 ${playerUsername}` : "👤 Set Name";
+  }
+  function openUsernameModal() {
+    document.getElementById("usernameInput").value = playerUsername;
+    document.getElementById("usernameModal").classList.add("open");
+    setTimeout(() => document.getElementById("usernameInput").focus(), 50);
+  }
+  function closeModal(id) { document.getElementById(id).classList.remove("open"); }
+  function saveUsername() {
+    const val = document.getElementById("usernameInput").value.trim().slice(0, 20);
+    if (!val) return;
+    playerUsername = val;
+    localStorage.setItem("coastillion_username", playerUsername);
+    updateUsernameBadge();
+    closeModal("usernameModal");
+  }
+  updateUsernameBadge();
+  if (!playerUsername) openUsernameModal();
+
+  function saveProgressToDisk() {
+    localStorage.setItem("coastillion_progress_v1", JSON.stringify(playerProgress));
+  }
+
+  // Global Rounds & Top 25 Leaderboard Helpers
+  async function fetchGlobalRounds() {
+    let localRounds = Number(localStorage.getItem("coastillion_local_rounds") || "0");
+    if (FIREBASE_DB_URL) {
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/globalRounds.json`);
+        const val = await res.json();
+        if (typeof val === "number") localRounds = Math.max(localRounds, val);
+      } catch (e) {}
+    }
+    document.getElementById("globalRoundsBadge").textContent = `🌍 Rounds Played: ${localRounds.toLocaleString()}`;
+  }
+
+  async function recordCompletedDay(dateKey, totalScore) {
+    const submittedKey = `coastillion_submitted_${dateKey}`;
+    if (localStorage.getItem(submittedKey)) return; // Already recorded today's attempt!
+    localStorage.setItem(submittedKey, "true");
+
+    const name = playerUsername || "Guest Coaster Fan";
+    const localRounds = Number(localStorage.getItem("coastillion_local_rounds") || "0") + 1;
+    localStorage.setItem("coastillion_local_rounds", String(localRounds));
+
+    const lbKey = `coastillion_lb_${dateKey.replace(/\//g, "-")}`;
+    const localList = JSON.parse(localStorage.getItem(lbKey) || "[]");
+    localList.push({ name, score: totalScore, ts: Date.now() });
+    localStorage.setItem(lbKey, JSON.stringify(localList));
+
+    if (FIREBASE_DB_URL) {
+      try {
+        await fetch(`${FIREBASE_DB_URL}/leaderboards/${dateKey.replace(/\//g, "-")}.json`, {
+          method: "POST",
+          body: JSON.stringify({ name, score: totalScore, ts: Date.now() })
+        });
+        const rRes = await fetch(`${FIREBASE_DB_URL}/globalRounds.json`);
+        const cur = (await rRes.json()) || 0;
+        await fetch(`${FIREBASE_DB_URL}/globalRounds.json`, { method: "PUT", body: JSON.stringify(cur + 1) });
+      } catch (e) {}
+    }
+    fetchGlobalRounds();
+  }
+
+  async function openLeaderboardModal() {
+    const dateKey = getActiveDateLabel();
+    const cleanKey = dateKey.replace(/\//g, "-");
+    document.getElementById("lbModalTitle").textContent = `🏆 Top 25 - ${dateKey}`;
+    const container = document.getElementById("lbListContainer");
+    container.innerHTML = `<div style="text-align:center; padding:1rem; color:var(--muted);">Loading scores...</div>`;
+    document.getElementById("leaderboardModal").classList.add("open");
+
+    let entries = JSON.parse(localStorage.getItem(`coastillion_lb_${cleanKey}`) || "[]");
+    if (FIREBASE_DB_URL) {
+      try {
+        const res = await fetch(`${FIREBASE_DB_URL}/leaderboards/${cleanKey}.json`);
+        const data = await res.json();
+        if (data) entries = Object.values(data);
+      } catch (e) {}
+    }
+
+    entries.sort((a, b) => b.score - a.score || a.ts - b.ts);
+    const top25 = entries.slice(0, 25);
+
+    if (top25.length === 0) {
+      container.innerHTML = `<div style="text-align:center; padding:1.25rem; color:var(--muted);">No completed runs for ${dateKey} yet - finish all 10 questions to claim #1!</div>`;
+      return;
+    }
+
+    container.innerHTML = top25.map((item, i) => {
+      const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`;
+      const isMe = playerUsername && item.name.toLowerCase() === playerUsername.toLowerCase();
+      return `<div class="lb-row ${isMe ? "me" : ""}"><span class="lb-rank">${medal}</span><span class="lb-name">${item.name}</span><span class="lb-score">${item.score} ft</span></div>`;
+    }).join("");
+  }
+
   function parseUKDate(ddmmyy) {
     const [d, m, y] = ddmmyy.split("/").map(Number);
     return new Date(2000 + y, m - 1, d, 0, 0, 0, 0);
@@ -454,11 +708,18 @@
 
   let currentDayIdx = AVAILABLE_DAYS.length - 1;
   let currentQIdx = 0;
-  let playerProgress = {};
   let activeAnimId = null;
   let autoAdvanceTimer = null;
   let questionTimerInterval = null;
   let timeRemaining = 50;
+
+  // Jump automatically to the player's first unanswered question for today (or Q10 if already finished!)
+  function syncStartingQuestionForDay() {
+    const day = AVAILABLE_DAYS[currentDayIdx];
+    const savedDay = playerProgress[day.date] || {};
+    const firstOpen = day.questions.findIndex((_, idx) => !savedDay[idx]);
+    currentQIdx = firstOpen === -1 ? day.questions.length - 1 : firstOpen;
+  }
 
   function playChainLiftSound(targetHeight) {
     try {
@@ -530,12 +791,14 @@
     const clamped = Math.min(Math.max(targetHeight, 0), 100);
     readout.classList.toggle("krillion-banner", clamped >= 100);
 
+    const day = AVAILABLE_DAYS[currentDayIdx];
+    const saved = playerProgress[day.date]?.[currentQIdx];
+
     if (instant) {
       if (clamped >= 100) {
         setTrainOnPath(dropPath, 1);
         readout.textContent = "🏆 100 ft - COASTILLION!";
       } else if (clamped === 0) {
-        const saved = playerProgress[currentDayIdx]?.[currentQIdx];
         setTrainOnPath(liftPath, 0);
         readout.textContent = "0 ft / 100 ft";
         if (!saved) {
@@ -630,14 +893,36 @@
   }
   function handleTimeOut() {
     const day = AVAILABLE_DAYS[currentDayIdx];
-    if (playerProgress[currentDayIdx]?.[currentQIdx]) return;
-    if (!playerProgress[currentDayIdx]) playerProgress[currentDayIdx] = {};
-    playerProgress[currentDayIdx][currentQIdx] = { answer: "Time's Up!", height: 0, timedOut: true };
+    if (playerProgress[day.date]?.[currentQIdx]) return;
+    if (!playerProgress[day.date]) playerProgress[day.date] = {};
+    playerProgress[day.date][currentQIdx] = { answer: "Time's Up!", height: 0, timedOut: true };
+    saveProgressToDisk();
     animateCoaster(0, false);
     renderScreen(false);
     if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
     if (currentQIdx < day.questions.length - 1) {
       autoAdvanceTimer = setTimeout(() => { currentQIdx++; renderScreen(true); }, 1500);
+    }
+  }
+  function giveUpQuestion() {
+    const day = AVAILABLE_DAYS[currentDayIdx];
+    const q = day.questions[currentQIdx];
+    if (playerProgress[day.date]?.[currentQIdx]) return;
+    stopQuestionTimer();
+
+    // Find a 100ft niche pick (or highest-scoring item) to reveal what they could have guessed
+    const bestItem = [...q.items].sort((a, b) => b[1] - a[1])[0];
+    const revealText = bestItem ? `${bestItem[0]} (${bestItem[1]} ft)` : "None";
+
+    if (!playerProgress[day.date]) playerProgress[day.date] = {};
+    playerProgress[day.date][currentQIdx] = { answer: "Gave Up", height: 0, gaveUp: true, revealed: revealText };
+    saveProgressToDisk();
+    animateCoaster(0, false);
+    renderScreen(false);
+
+    if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
+    if (currentQIdx < day.questions.length - 1) {
+      autoAdvanceTimer = setTimeout(() => { currentQIdx++; renderScreen(true); }, 2100);
     }
   }
   function getActiveDateLabel() {
@@ -646,36 +931,44 @@
   }
   function updateSummaryCard() {
     const day = AVAILABLE_DAYS[currentDayIdx];
-    const progress = playerProgress[currentDayIdx] || {};
+    const progress = playerProgress[day.date] || {};
     const answeredCount = Object.keys(progress).length;
     const summaryCard = document.getElementById("summaryCard");
-    if (currentQIdx === day.questions.length - 1 && answeredCount === day.questions.length) {
+
+    if (answeredCount === day.questions.length) {
       let totalScore = 0, coastillionHits = 0, gridHTML = "";
       day.questions.forEach((q, idx) => {
         const entry = progress[idx];
         totalScore += entry.height;
         if (entry.height >= 100) coastillionHits++;
-        const icon = entry.height >= 100 ? "🏆" : entry.height >= 70 ? "🔥" : entry.height === 0 ? "⏱️" : "🎢";
+        const icon = entry.height >= 100 ? "🏆" : entry.height >= 70 ? "🔥" : entry.gaveUp ? "🏳️" : entry.height === 0 ? "⏱️" : "🎢";
         gridHTML += `<div class="summary-row"><span>Q${idx + 1}:</span><strong>${icon} ${entry.height} ft</strong></div>`;
       });
-      document.getElementById("summaryTotalBadge").textContent = `${totalScore} / ${day.questions.length * 100} ft`;
-      document.getElementById("heightMilestoneBox").textContent = `🎢 ${getMilestoneMessage(totalScore)}`;
-      document.getElementById("summarySubtext").textContent = `You finished all ${day.questions.length} levels and hit ${coastillionHits} One-in-a-Coastillion peak${coastillionHits === 1 ? "" : "s"}!`;
-      document.getElementById("summaryBreakdown").innerHTML = gridHTML;
-      summaryCard.classList.add("visible");
+
+      recordCompletedDay(getActiveDateLabel(), totalScore);
+
+      if (currentQIdx === day.questions.length - 1) {
+        document.getElementById("summaryTotalBadge").textContent = `${totalScore} / ${day.questions.length * 100} ft`;
+        document.getElementById("heightMilestoneBox").textContent = `🎢 ${getMilestoneMessage(totalScore)}`;
+        document.getElementById("summarySubtext").textContent = `Daily attempt locked in! You hit ${coastillionHits} One-in-a-Coastillion peak${coastillionHits === 1 ? "" : "s"}. Come back tomorrow for a new set!`;
+        document.getElementById("summaryBreakdown").innerHTML = gridHTML;
+        summaryCard.classList.add("visible");
+      } else {
+        summaryCard.classList.remove("visible");
+      }
     } else {
       summaryCard.classList.remove("visible");
     }
   }
   function shareToWhatsApp() {
     const day = AVAILABLE_DAYS[currentDayIdx];
-    const progress = playerProgress[currentDayIdx] || {};
+    const progress = playerProgress[day.date] || {};
     let totalScore = 0, lines = [];
     day.questions.forEach((q, idx) => {
       const entry = progress[idx];
       if (entry) {
         totalScore += entry.height;
-        const icon = entry.height >= 100 ? "🏆" : entry.height >= 70 ? "🔥" : entry.height === 0 ? "⏱️" : "🎢";
+        const icon = entry.height >= 100 ? "🏆" : entry.height >= 70 ? "🔥" : entry.gaveUp ? "🏳️" : entry.height === 0 ? "⏱️" : "🎢";
         lines.push(`Q${idx + 1}: ${icon} ${entry.height} ft`);
       }
     });
@@ -686,7 +979,7 @@
   function renderScreen(instantCar = true) {
     const day = AVAILABLE_DAYS[currentDayIdx];
     const q = day.questions[currentQIdx];
-    const saved = playerProgress[currentDayIdx]?.[currentQIdx];
+    const saved = playerProgress[day.date]?.[currentQIdx];
     document.getElementById("dayTitle").textContent = getActiveDateLabel();
     document.getElementById("qCounter").textContent = `Question ${currentQIdx + 1} of ${day.questions.length}`;
     document.getElementById("promptText").textContent = q.prompt;
@@ -695,17 +988,24 @@
     document.getElementById("prevQBtn").disabled = currentQIdx === 0;
     document.getElementById("nextQBtn").disabled = currentQIdx >= day.questions.length - 1;
     let totalScore = 0;
-    if (playerProgress[currentDayIdx]) Object.values(playerProgress[currentDayIdx]).forEach(e => totalScore += e.height);
+    if (playerProgress[day.date]) Object.values(playerProgress[day.date]).forEach(e => totalScore += e.height);
     document.getElementById("dayScore").textContent = `Total: ${totalScore} / ${day.questions.length * 100} ft`;
+
     const input = document.getElementById("guessInput");
     const climbBtn = document.getElementById("climbBtn");
+    const giveUpBtn = document.getElementById("giveUpBtn");
+
     if (saved) {
       stopQuestionTimer();
       updateTimerBadge(0, true);
-      input.value = saved.timedOut ? "" : saved.answer;
+      input.value = (saved.timedOut || saved.gaveUp) ? "" : saved.answer;
       input.disabled = true;
       climbBtn.disabled = true;
-      if (saved.timedOut) {
+      giveUpBtn.disabled = true;
+
+      if (saved.gaveUp) {
+        document.getElementById("resultText").innerHTML = `🏳️ <strong>Gave up!</strong> 0 ft scored. Top niche answer: <strong>${saved.revealed}</strong>`;
+      } else if (saved.timedOut) {
         document.getElementById("resultText").innerHTML = `⏱️ <strong>Time's up!</strong> 0 ft scored for this question.`;
       } else {
         const badge = saved.height >= 100 ? "🏆 ONE IN A COASTILLION! Over the top!" : `Climbed to <strong>${saved.height} ft</strong> and rolled back!`;
@@ -716,10 +1016,11 @@
       input.value = "";
       input.disabled = false;
       climbBtn.disabled = false;
+      giveUpBtn.disabled = false;
       document.getElementById("resultText").textContent = "Enter a valid answer before the 50s timer runs out!";
       animateCoaster(0, true);
       startQuestionTimer();
-      input.focus();
+      if (playerUsername) input.focus();
     }
     updateSummaryCard();
   }
@@ -731,7 +1032,7 @@
     if (!cleanedGuess) return;
     const day = AVAILABLE_DAYS[currentDayIdx];
     const q = day.questions[currentQIdx];
-    if (playerProgress[currentDayIdx]?.[currentQIdx]) return;
+    if (playerProgress[day.date]?.[currentQIdx]) return;
     const match = q.items.find(item => {
       const [display, height, ...aliases] = item;
       return [display, ...aliases].map(cleanText).includes(cleanedGuess);
@@ -742,10 +1043,12 @@
     }
     stopQuestionTimer();
     climbBtn.disabled = true;
+    document.getElementById("giveUpBtn").disabled = true;
     input.disabled = true;
     const [displayName, heightScore] = match;
-    if (!playerProgress[currentDayIdx]) playerProgress[currentDayIdx] = {};
-    playerProgress[currentDayIdx][currentQIdx] = { answer: displayName, height: heightScore };
+    if (!playerProgress[day.date]) playerProgress[day.date] = {};
+    playerProgress[day.date][currentQIdx] = { answer: displayName, height: heightScore };
+    saveProgressToDisk();
     playChainLiftSound(heightScore);
     animateCoaster(heightScore, false);
     renderScreen(false);
@@ -763,8 +1066,15 @@
   function changeDay(delta) {
     if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
     const next = currentDayIdx + delta;
-    if (next >= 0 && next < AVAILABLE_DAYS.length) { currentDayIdx = next; currentQIdx = 0; renderScreen(true); }
+    if (next >= 0 && next < AVAILABLE_DAYS.length) {
+      currentDayIdx = next;
+      syncStartingQuestionForDay();
+      renderScreen(true);
+    }
   }
+
+  fetchGlobalRounds();
+  syncStartingQuestionForDay();
   renderScreen(true);
 </script>
 </body>
