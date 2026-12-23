@@ -32,33 +32,43 @@
     footer { margin-top:auto; padding:1.5rem; font-size:.82rem; color:var(--muted); text-align:center; }
     .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:200; align-items:center; justify-content:center; padding:1rem; }
     .modal-backdrop.open { display:flex; }
-    .modal-box { background:var(--card); color:var(--text); border:1.5px solid var(--border); border-radius:16px; max-width:420px; width:100%; padding:1.25rem; box-shadow:0 20px 45px rgba(0,0,0,.45); }
+    .modal-box { background:var(--card); color:var(--text); border:1.5px solid var(--border); border-radius:16px; max-width:440px; width:100%; padding:1.3rem; box-shadow:0 20px 45px rgba(0,0,0,.45); }
     .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.65rem; }
     .modal-header h2 { margin:0; font-size:1.2rem; color:var(--gold); }
     .close-modal { background:var(--panel); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.28rem .6rem; font-weight:700; cursor:pointer; }
-    .input-row { display:flex; gap:.45rem; }
-    input[type="text"] { flex:1; min-width:0; padding:.7rem .85rem; border-radius:8px; border:2px solid var(--border); background:var(--panel); color:var(--text); font-size:1rem; }
-    .save-btn { padding:.7rem 1.1rem; border-radius:8px; border:none; background:var(--accent); color:#fff; font-weight:700; cursor:pointer; }
-    .name-err { color:var(--accent); font-size:.82rem; font-weight:700; margin-top:.45rem; min-height:1.1rem; }
+    .name-preview { background:var(--panel); border:2px solid var(--cyan); border-radius:12px; padding:.8rem; text-align:center; font-size:1.22rem; font-weight:900; color:var(--cyan); margin-bottom:.75rem; letter-spacing:-.2px; }
+    .roll-grid { display:grid; grid-template-columns:1fr 1fr .75fr; gap:.45rem; margin-bottom:.6rem; }
+    .roll-btn { background:var(--panel); border:1.5px solid var(--border); color:var(--text); border-radius:8px; padding:.55rem .4rem; font-weight:700; font-size:.8rem; cursor:pointer; }
+    .roll-btn:hover { border-color:var(--cyan); color:var(--cyan); }
+    .action-row { display:flex; gap:.5rem; }
+    .reroll-all-btn { flex:1; padding:.72rem; border-radius:8px; border:1.5px solid var(--gold); background:var(--panel); color:var(--gold); font-weight:800; cursor:pointer; }
+    .save-btn { flex:1.2; padding:.72rem; border-radius:8px; border:none; background:var(--accent); color:#fff; font-weight:800; cursor:pointer; }
+    .name-err { color:var(--accent); font-size:.82rem; font-weight:700; margin-top:.45rem; min-height:1.1rem; text-align:center; }
   </style>
 </head>
 <body>
 
   <div class="top-bar">
     <button class="pill-btn" id="themeToggle" onclick="toggleTheme()">🌙 Night Mode</button>
-    <button class="pill-btn" id="userBadgeBtn" onclick="openUsernameModal()">👤 Set Name</button>
+    <button class="pill-btn" id="userBadgeBtn" onclick="openUsernameModal()">👤 Roll Name</button>
   </div>
 
   <div class="modal-backdrop" id="usernameModal">
     <div class="modal-box">
       <div class="modal-header">
-        <h2>🎢 Unique Player Name</h2>
+        <h2>🎢 Coaster Name Generator</h2>
         <button class="close-modal" onclick="closeModal('usernameModal')">✕</button>
       </div>
-      <p style="font-size:.86rem;color:var(--muted);margin:0 0 .75rem;">Choose a unique username for all games &amp; leaderboards:</p>
-      <div class="input-row">
-        <input type="text" id="usernameInput" maxlength="20" placeholder="e.g. CoasterKing" onkeypress="if(event.key==='Enter') saveUsername()">
-        <button class="save-btn" onclick="saveUsername()">Save</button>
+      <p style="font-size:.85rem;color:var(--muted);margin:0 0 .7rem;">Reroll any of the 3 parts to build your unique site-wide name:</p>
+      <div class="name-preview" id="namePreviewBox">Airtime Monster 42</div>
+      <div class="roll-grid">
+        <button class="roll-btn" onclick="rollPart(1)">🎲 Word 1</button>
+        <button class="roll-btn" onclick="rollPart(2)">🎲 Word 2</button>
+        <button class="roll-btn" onclick="rollPart(3)">🎲 Number</button>
+      </div>
+      <div class="action-row">
+        <button class="reroll-all-btn" onclick="rollAllParts()">🎲 Reroll All</button>
+        <button class="save-btn" onclick="saveUsername()">✅ Claim Name</button>
       </div>
       <div class="name-err" id="nameErrorMsg"></div>
     </div>
@@ -103,19 +113,25 @@
     </div>
   </main>
 
-  <footer>By ZachoThemeParks &bull; Version 1.8</footer>
+  <footer>By ZachoThemeParks &bull; Version 1.9</footer>
 
   <script>
     const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
-    const BLOCKED_CODES = [[102,117,99,107],[115,104,105,116],[98,105,116,99,104],[99,117,110,116],[100,105,99,107],[99,111,99,107],[112,117,115,115,121],[110,105,103,103],[102,97,103],[115,108,117,116],[119,104,111,114,101],[112,111,114,110],[114,97,112,101],[110,97,122,105],[97,115,115,104,111,108,101],[98,97,115,116,97,114,100],[119,97,110,107]];
+    const WORDS_1 = ["Airtime","Ride","Coaster","Hyperia","Nemesis","Smiler","Stealth","Swarm","Oblivion","Wicker","Icon","Valhalla","Maverick","Steel","Iron","VelociCoaster","Hagrid","Taron","Voltron","Silver","BlueFire","Wodan","Helix","Kondaa","Zadra","Untamed","Hakugei","Fury","Millennium","Orion","Leviathan","ElToro","Voyage","Phoenix","Banshee","Montu","Raptor","Alpengeist","Cheetah","Pantheon","Toutatis","Intamin","Vekoma","Mack","Gerstlauer","Arrow","Schwarzkopf","Zamperla","Premier","Maurer","Zierer","Gravity","Wooden","Hybrid","Inverted","Flying","Wing","Dive","Launch","Strata","Giga","Hyper","Mega","Kiddie","Looping","Vertical","Ejector","Floater","Laterals","Helix","Cobra","Corkscrew","ZeroG","Immelmann","TopHat","DropTrack","LiftHill","ChainLift","Rollback","Station","Dispatch","FrontRow","BackRow","NightRide","Credit","Marathon","FastTrack","QueueLine","BlockZone","TrimBrake","LapBar","Restraint","Thorpe","Alton","Europa","Efteling","Disney","Universal","Cedar","Busch","SixFlags","Blackpool","Paultons","Drayton","Chessington","Phantasialand","PortAventura","Liseberg","Tivoli","Energylandia","Walibi","Hershey","Dollywood","Knotts","Holiday","Lagoon","Knoebels","Kennywood"];
+    const WORDS_2 = ["Guy","Person","Monster","Lover","Fanatic","Enthusiast","Rider","Hunter","Legend","King","Queen","Maniac","Freak","Addict","Chaser","Master","Pro","Boss","Wizard","Nerd","Geek","Explorer","Tourist","Operator","Host","Mechanic","Engineer","Designer","Builder","Architect","Captain","Chief","Pilot","Driver","Astronaut","Ninja","Knight","Viking","Pirate","Ghost","Phantom","Demon","Dragon","Beast","Titan","Giant","Colossus","Hawk","Falcon","Viper","Cobra","Python","Scorpion","Mamba","Tiger","Panther","Wolf","Fox","Bear","Shark","Kraken","Yeti","Sasquatch","Champion","Hero","Star","Icon","Ace","Duke","Baron","Lord","Major","General","Commander","Professor","Doctor","Judge","Sheriff","Ranger","Scout","Nomad","Voyager","Traveler","Wanderer","Dreamer","Seeker","Collector","Counter","Tracker","Spotter","Critic","Reviewer","Vlogger","Creator","Streamer","Gamer","Player","Winner","Victor","Racer","Sprinter","Flyer","Diver","Climber","Dropper","Launcher","Spinner","Twister","Screamer","ThrillSeeker","Daredevil","Junkie","Buff","Nut","Fiend","Guru","Sage","Oracle","Phenom","Prodigy","Maverick","Rebel","Outlaw","Bandit","Rogue","Warrior","Gladiator","Samurai","Spartan","Trooper","Guardian","Sentinel"];
 
-    function containsProfanity(raw) {
-      const map = {"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","8":"b","@":"a","$":"s","!":"i","+":"t"};
-      const leet = raw.toLowerCase().split("").map(c => map[c] || c).join("");
-      const stripped = leet.replace(/[^a-z]/g, "");
-      const collapsed = stripped.replace(/(.)\1+/g, "$1");
-      return BLOCKED_CODES.some(arr => { const w = String.fromCharCode(...arr); return stripped.includes(w) || collapsed.includes(w); });
+    let p1 = WORDS_1[0], p2 = WORDS_2[0], p3 = "01";
+    function randItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
+    function randNum() { return String(Math.floor(Math.random() * 100)).padStart(2, "0"); }
+    function updatePreview() { document.getElementById("namePreviewBox").textContent = `${p1} ${p2} ${p3}`; }
+    function rollPart(n) {
+      if (n === 1) p1 = randItem(WORDS_1);
+      if (n === 2) p2 = randItem(WORDS_2);
+      if (n === 3) p3 = randNum();
+      document.getElementById("nameErrorMsg").textContent = "";
+      updatePreview();
     }
+    function rollAllParts() { p1 = randItem(WORDS_1); p2 = randItem(WORDS_2); p3 = randNum(); document.getElementById("nameErrorMsg").textContent = ""; updatePreview(); }
 
     const cleanUrl = (window.location.host + window.location.pathname).replace(/\/index\.html$/, "").replace(/\/$/, "");
     if (cleanUrl) { document.getElementById("liveUrlTitle").textContent = cleanUrl; document.title = cleanUrl + " - ZachoThemeParks"; }
@@ -132,27 +148,32 @@
     if (!deviceId) { deviceId = "dev_" + Math.random().toString(36).slice(2) + Date.now(); localStorage.setItem("coastillion_device_id", deviceId); }
     let playerUsername = localStorage.getItem("coastillion_username") || "";
 
-    function updateUsernameBadge() { document.getElementById("userBadgeBtn").textContent = playerUsername ? `👤 ${playerUsername}` : "👤 Set Name"; }
-    function openUsernameModal() { document.getElementById("nameErrorMsg").textContent = ""; document.getElementById("usernameInput").value = playerUsername; document.getElementById("usernameModal").classList.add("open"); setTimeout(() => document.getElementById("usernameInput").focus(), 50); }
+    function updateUsernameBadge() { document.getElementById("userBadgeBtn").textContent = playerUsername ? `👤 ${playerUsername}` : "👤 Roll Name"; }
+    function openUsernameModal() {
+      document.getElementById("nameErrorMsg").textContent = "";
+      if (playerUsername) {
+        const parts = playerUsername.split(" ");
+        if (parts.length === 3) { p1 = parts[0]; p2 = parts[1]; p3 = parts[2]; updatePreview(); }
+        else rollAllParts();
+      } else rollAllParts();
+      document.getElementById("usernameModal").classList.add("open");
+    }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
     async function saveUsername() {
-      const raw = document.getElementById("usernameInput").value.trim().slice(0, 20);
+      const candidate = `${p1} ${p2} ${p3}`;
+      const norm = candidate.toLowerCase().replace(/[^a-z0-9]/g, "");
       const errEl = document.getElementById("nameErrorMsg");
-      if (raw.length < 2) { errEl.textContent = "Name must be at least 2 characters."; return; }
-      if (containsProfanity(raw)) { errEl.textContent = "That name is not allowed. Please choose another."; return; }
-      const norm = raw.toLowerCase().replace(/[^a-z0-9_]/g, "");
-      if (!norm) { errEl.textContent = "Use letters or numbers in your username."; return; }
-
       errEl.textContent = "Checking availability...";
+
       try {
-        const res = await fetch(`${FIREBASE_DB_URL}/usernames/${encodeURIComponent(norm)}.json`);
+        const res = await fetch(`${FIREBASE_DB_URL}/usernames/${norm}.json`);
         const owner = await res.json();
-        if (owner && owner !== deviceId) { errEl.textContent = "That username is already taken by another player!"; return; }
-        await fetch(`${FIREBASE_DB_URL}/usernames/${encodeURIComponent(norm)}.json`, { method: "PUT", body: JSON.stringify(deviceId) });
+        if (owner && owner !== deviceId) { errEl.textContent = "Someone already claimed that exact combo! Reroll one part."; return; }
+        await fetch(`${FIREBASE_DB_URL}/usernames/${norm}.json`, { method: "PUT", body: JSON.stringify(deviceId) });
       } catch (e) {}
 
-      playerUsername = raw;
+      playerUsername = candidate;
       localStorage.setItem("coastillion_username", playerUsername);
       updateUsernameBadge();
       closeModal("usernameModal");
