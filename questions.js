@@ -68,9 +68,63 @@ const RAW_DAYS = [
     date: "23/12/26",
     questions: [
       {
-        prompt: "1. Name a UK Theme Park (Sample Future Day)",
+        prompt: "1. Name a Roller Coaster Manufactured by Anton Schwarzkopf",
         items: [
-          ["Alton Towers",10],["Thorpe Park",10],["Camel Creek Family Theme Park",100,"camel creek"]
+          ["Olympia Looping",10,"munchen looping","munich looping"],["The New Revolution",15,"revolution","the great american revolution","great american revolution"],["Montezooma's Revenge",15,"montezoomas revenge"],["Mindbender",15,"the riddler mindbender","riddler mindbender"],["Shock Wave",15,"shockwave"],["SooperDooperLooper",20],["Scorpion",20],["Knightmare",20,"bmrx"],["Magnum Force",20,"dreier looping","quimera","all american triple loop"],["Psyké Underground",25,"sirocco","turbine"],["Lisebergbanan",25],["Jetline",25],["Alpina Bahn",30,"himalayabahn"],["Whizzer",30,"willards whizzer"],["Colossus the Fire Dragon",30,"fire dragon"],["Teststrecke",35,"laser","colossus"],["Nessie",35],["Looping Star",35,"thunder loop"],["Jumbo Jet",35,"the beast"],["Wildcat",35,"glissade"],["Jet Star",40,"bavarian beetle","jet star 2","tigrr coaster"],["Greezed Lightnin'",45,"greased lightnin","tidal wave"],["King Kobra",50,"katapul"],["White Lightnin'",55,"golden loop"],["Black Widow",60],["Shuttle Loop",60],["Silver Bullet",65],["Viper",65],["Thriller",70,"tsunami","zonga"],["Gebirgsbahn",75],["Grand Canyon Bahn",75],["Zambezi Zinger",75],["Twist 'n' Shout",80,"silverarrow"],["Alpen Blitz",80],["City Jet",85],["Katapult",85],["Venus GP",90],["Aconcagua",95],["Super Spirale",95],["Big Bend",100],["Münchner Bahn",100,"munchner bahn"],["Cascabel",100,"cascabel 20"],["Super 8",100],["Vertigo",100],["Super Looping",100]
+        ]
+      },
+      {
+        prompt: "2. Name a Roller Coaster with a Beyond-Vertical Drop (Over 90 Degrees)",
+        items: [
+          ["Saw - The Ride",10,"saw","saw the ride"],["Maverick",10],["Takabisha",15],["TMNT Shellraiser",15,"shellraiser"],["Cannibal",15],["Toutatis",20],["Speed: No Limits",20,"speed no limits"],["Rage",20],["Mumbo Jumbo",20],["Fahrenheit",25],["HangTime",25],["Mystery Mine",25],["Der Schwur des Kärnan",30,"karnan","schwur des karnan"],["Flucht von Novgorod",30,"fluch von novgorod"],["Anubis The Ride",30],["Monster",35],["Steel Hawg",35],["Timber Drop",40],["Green Lantern Coaster",40,"green lantern"],["Dare Devil Dive",45],["Iron Menace",45],["Dr. Diabolical's Cliffhanger",45,"cliffhanger"],["Wrath of Rakshasa",50],["SpongeBob's Rock Bottom Plunge",50,"rock bottom plunge"],["Typhoon",55],["Vild-Svinet",60,"vild svinet"],["Falcon",60],["Huracan",65],["Tantrum",65],["Defiance",70],["GaleForce",70],["Abyss",75],["Untamed",75],["Iron Shark",75],["Adrenaline Peak",80],["Tormenta Rampaging Run",85],["Crazy Bird",90],["Beyond the Cloud",90],["Krater",95],["Serpent",100],["Eurofighter",100]
+        ]
+      },
+      {
+        prompt: "3. Name a Roller Coaster Inside a Shopping Mall or Indoor Park / Building",
+        items: [
+          ["Space Mountain",10,"hyperspace mountain"],["Rock 'n' Roller Coaster",10,"rock n roller coaster"],["Revenge of the Mummy",10,"the mummy"],["Guardians of the Galaxy: Cosmic Rewind",15,"cosmic rewind"],["TRON Lightcycle / Run",15,"tron","tron lightcycle power run"],["The Walking Dead: The Ride",15,"walking dead","x","x no way out"],["Harry Potter and the Escape from Gringotts",15,"escape from gringotts"],["Crush's Coaster",20,"crushs coaster"],["Flight of Fear",20],["Mindbender",20],["TMNT Shellraiser",20],["SpongeBob's Rock Bottom Plunge",25,"rock bottom plunge"],["Eurosat - CanCan Coaster",25,"eurosat","cancan coaster"],["Arthur",25],["Winja's Fear",30,"winjas fear","winjas force","winjas"],["Crazy Bats",30,"temple of the night hawk"],["Vogel Rok",30],["Psyké Underground",30,"sirocco","turbine"],["Disaster Transport",35],["The Dark Knight Coaster",35,"dark knight"],["Skull Mountain",35],["Laff Trakk",40],["Exterminator",40],["Blazing Fury",45],["Fire in the Hole",45],["Pepsi Orange Streak",50],["Fairly Odd Coaster",50],["Avatar Airbender",50],["Shredder",55],["Sandy's Blasting Bronco",55],["Galaxy Orbiter",60],["Canyon Blaster",60],["El Loco",60],["Mission Ferrari",65],["Turbo Track",65],["Formula Rossa",65],["Flying Aces",70],["Van Helsing's Factory",70],["Revolution",70],["Uncharted: The Enigma of Penitence",75,"uncharted"],["Black Diamond",75],["Huracan",80],["French Revolution",80],["Comet Express",80],["Supersonic Odyssey",85],["Batman: Knight Flight",85],["Velociraptor",85],["Predator",90],["Timmy's Half Pipe Havoc",90],["Nickelodeon Slime Streak",90],["Back at the Barnyard Hayride",95],["Fiorano GT Challenge",95],["Tom and Jerry: Swiss Cheese Spin",95],["Fast and Furry-ous",95],["Spider-Man Doc Ock's Revenge",95],["Super Glider",100],["Dragon Wild Shooting",100],["Atlantis",100],["Panic Coaster - Back Daaan",100,"back daaan"],["Chaos",100,"vekoma illusion"],["Autosled",100],["Miner Mike",100]
+        ]
+      },
+      {
+        prompt: "4. Name a Defunct / Closed Roller Coaster at Cedar Point",
+        items: [
+          ["Top Thrill Dragster",10,"ttd","dragster"],["Mean Streak",10],["Wicked Twister",15],["Mantis",15],["Disaster Transport",15],["Wildcat",20],["Avalanche Run",25],["Jumbo Jet",35],["Bavarian Beetle",45],["Switchback Railway",55],["Cyclone",60],["Leap the Dips",65],["Wild Mouse",70],["Little Dipper",75],["Racer",80],["Scamper",85],["Super Coaster",90],["High Frolics",95],["Figure Eight Toboggan",100],["Dip the Dips Scenic Railway",100],["Broadway Trip",100]
+        ]
+      },
+      {
+        prompt: "5. Name a Roller Coaster with a Vertical Loop Built Before 1985",
+        items: [
+          ["The Great American Revolution",10,"revolution","the new revolution"],["Corkscrew",10],["Revolution",15,"irn bru revolution"],["Loch Ness Monster",15],["SooperDooperLooper",20],["Montezooma's Revenge",20],["Shock Wave",20,"shockwave"],["Mind Bender",20,"the riddler mindbender"],["Python",25],["Demon",25,"turn of the century"],["Boomerang",25],["Scorpion",30],["Colossus the Fire Dragon",30],["Looping Star",30],["Dreier Looping",35,"magnum force","all american triple loop"],["Carolina Cyclone",35],["Viper",35],["Big Loop",40],["Nessie",40],["King Cobra",40],["King Kobra",45,"katapul"],["Orient Express",45],["Double Loop",50],["Greezed Lightnin'",50,"greased lightnin"],["Tidal Wave",55],["Sirocco",55,"psyke underground","turbine"],["White Lightnin'",60,"golden loop"],["Black Widow",65],["Laser",65,"teststrecke"],["Dragon Mountain",70],["Jet Scream",70],["Dragon",75],["Shuttle Loop",75],["Flip Flap Railway",80],["Wiener Looping",85],["Black Hole",85,"thunderlooper"],["Loop the Loop",90],["Centrifugal Railway",95],["Looping Coaster",100]
+        ]
+      },
+      {
+        prompt: "6. Name a Roller Coaster at Fuji-Q Highland or Nagashima Spa Land",
+        items: [
+          ["Steel Dragon 2000",10,"steel dragon"],["Fujiyama",10],["Eejanaika",10],["Takabisha",10],["Do-Dodonpa",15,"dodonpa"],["Hakugei",15],["Zokkon",20],["Acrobat",25],["Arashi",25],["White Cyclone",30],["Shuttle Loop",35],["Looping Star",40],["Ultra Twister",45],["Corkscrew",45],["Moonsault Scramble",55],["Wild Mouse",60],["Jet Coaster",65],["Rock 'N Roll Duncan",75,"rock n roll duncan"],["Children Coaster",80],["Peter Rabbit Coaster",80],["Great Zabu",85],["Mad Mouse",85],["Giant Coaster",90],["Double Loop",90],["Double Looping",95],["Zola 7",100],["Voyage dans le Ciel",100],["Panic Clock",100]
+        ]
+      },
+      {
+        prompt: "7. Name a Rocky Mountain Construction (RMC) Hybrid Coaster (I-Box Track)",
+        items: [
+          ["Steel Vengeance",10,"steve"],["Iron Gwazi",10],["Zadra",15],["Untamed",15],["Hakugei",15],["Twisted Colossus",20],["New Texas Giant",20,"texas giant"],["Iron Rattler",20],["Wildcat's Revenge",25,"wildcats revenge"],["ArieForce One",25,"arieforce 1"],["Lightning Rod",25],["Wicked Cyclone",30],["Twisted Timbers",30],["Twisted Cyclone",35],["Storm Chaser",40],["The Joker",40,"joker"],["Medusa Steel Coaster",50,"medusa"],["Fire in the Hole",75]
+        ]
+      },
+      {
+        prompt: "8. Name a Roller Coaster with a Backward Launch or Reverse Spike",
+        items: [
+          ["Top Thrill 2",10,"tt2"],["Hagrid's Magical Creatures Motorbike Adventure",10,"hagrids","hagrids motorbike"],["Pantheon",15],["Toutatis",15],["TH13TEEN",15,"thirteen","13"],["Expedition Everest",15],["Boomerang",15],["Revenge of the Mummy",20,"the mummy"],["Mr. Freeze",20,"mr freeze reverse blast"],["Wicked Twister",20],["Gold Rush",25],["Ice Breaker",25],["Tempesto",25],["Tigris",25],["Full Throttle",25],["Pulsar",30],["Montezooma's Revenge",30],["Sandy's Blasting Bronco",35],["VelociRaptor",35],["Raik",35],["Good Gravy!",35,"good gravy"],["Family Boomerang",40],["Invertigo",40],["Goliath",40],["Aftershock",40],["Déjà Vu",45,"deja vu"],["The Flash: Vertical Velocity",45,"vertical velocity"],["Possessed",45],["Steel Venom",50],["Electric Eel",50],["Phobia Phear Coaster",50],["Superman Ultimate Flight",50],["Sky Scream",55],["Star Trek: Operation Enterprise",55],["Steel Taipan",55],["Aquaman: Power Wave",60],["Fury",60],["FireChaser Express",60],["GaleForce",65],["Big Grizzly Mountain Runaway Mine Cars",65,"big grizzly mountain"],["Shuttle Loop",65],["Turbo Track",70],["Soaring with Dragon",70],["Batman & Robin: The Chiller",70,"the chiller"],["Speed - The Ride",75,"speed the ride"],["Hype",75],["Zombie Ride",80],["Half Pipe",80,"timmys half pipe havoc"],["Switchback",85],["All Speeds",85],["Capitol Bullet Train",85],["Beyond the Cloud",90],["Screaming Condor",90],["Legendary Twin Dragon",95],["Linear Gale",95],["Moonsault Scramble",100],["Quantum Leap",100],["Tweestryd",100],["Arrow Launched Loop",100]
+        ]
+      },
+      {
+        prompt: "9. Name a Wooden Roller Coaster Built by Custom Coasters International (CCI)",
+        items: [
+          ["Megafobia",10],["GhostRider",10],["Boulder Dash",15],["The Raven",15,"raven"],["The Legend",15,"legend"],["Tonnerre 2 Zeus",20,"tonnerre de zeus"],["Stampida",20],["Shivering Timbers",20],["The Boss",25,"boss"],["Tremors",30],["Timber Terror",35],["The Great White",35,"great white"],["Zeus",40],["Cyclops",40],["Pegasus",45],["Hoosier Hurricane",45],["Cornball Express",50],["Tomahawk",50],["Outlaw",55],["Rampage",55],["Villain",60],["Mega Zeph",65],["Twisted Twins",65],["Medusa",70],["Lost Coaster of Superstition Mountain",75,"lost coaster"],["Silver Comet",75],["Excalibur",80],["Kingdom Coaster",80,"sky princess"],["Zach's Zoomer",85,"zachs zoomer"],["Falken",85],["New Mexico Rattler",90],["Cheetah",90],["Cannonball Run",95],["Hurricane",100]
+        ]
+      },
+      {
+        prompt: "10. Name a Roller Coaster That Has Been Relocated to Another Park",
+        items: [
+          ["Phoenix",10],["Dominator",15],["Green Lantern",15,"chang"],["Firebird",15,"apocalypse","iron wolf"],["Katapul",20,"king kobra"],["All-American Triple Loop",20,"magnum force","dreier looping","quimera"],["Knightmare",20,"bmrx"],["Goliath",20,"deja vu"],["Aftershock",25],["Possessed",25,"steel venom"],["Firehawk",25,"x flight"],["Nighthawk",25,"stealth"],["Wipeout",30],["Boomerang",30],["Wild One",35],["Comet",35],["Little Dipper",40],["Zippin Pippin",40],["Corkscrew",40],["Ragin' Cajun",45,"ragin cajun"],["Pandemonium",45,"tony hawks big spin"],["The Joker",45],["The Flash: Vertical Velocity",50,"superman ultimate escape"],["Thunderhawk",50,"serial thriller"],["Flying Cobras",55,"carolina cobra","head spin"],["Stinger",55,"invertigo"],["Sidewinder",55],["Zoomerang",60],["Flashback",60,"z force"],["Batman: The Escape",65,"shockwave"],["Time Warp",65],["Greezed Lightnin'",65,"tidal wave"],["Tsunami",70,"zonga"],["Golden Loop",70,"white lightnin"],["Teststrecke",75,"laser","colossus"],["Tig'rr Coaster",75,"tigrr coaster"],["Zambezi Zinger",80],["Venus GP",80],["Looping Star",80],["Silver Bullet",85],["Canobie Corkscrew",85],["Skyliner",85],["Arkansas Twister",90],["Twister II",90,"twister iii","mr twister"],["Starliner",90,"giant dipper"],["Quantum Leap",95],["Cascabel 2.0",95],["Wild Thing",95],["Batflyer",100],["Beaver Land Mine Ride",100],["Hoot N Holler",100]
         ]
       }
     ]
