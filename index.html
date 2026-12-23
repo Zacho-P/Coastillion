@@ -3,804 +3,265 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Coastillion v1.2 - Daily Theme Park Trivia</title>
+  <title>ZachoThemeParks - Coaster &amp; Theme Park Games</title>
   <style>
     :root {
+      --bg: #f8fafc;
+      --card: #ffffff;
+      --card-hover: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
+      --shadow-hover: 0 18px 35px rgba(0, 0, 0, 0.12);
+    }
+    body.dark {
       --bg: #0b1120;
       --card: #1e293b;
-      --accent: #f43f5e;
-      --cyan: #38bdf8;
-      --gold: #fbbf24;
-      --green: #25D366;
+      --card-hover: #263349;
+      --border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
+      --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+      --shadow-hover: 0 18px 35px rgba(0, 0, 0, 0.55);
     }
     * { box-sizing: border-box; }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
       background: var(--bg);
       color: var(--text);
       margin: 0;
-      padding: 1rem;
-      display: flex;
-      justify-content: center;
+      padding: 0;
       min-height: 100vh;
-    }
-    .container {
-      max-width: 840px;
-      width: 100%;
-      background: var(--card);
-      border-radius: 16px;
-      padding: 1.5rem 1.75rem;
-      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
-      display: grid;
-      grid-template-columns: 1fr 230px;
-      gap: 1.75rem;
-      align-items: start;
-    }
-    h1 { margin: 0 0 0.2rem 0; color: var(--cyan); font-size: 1.9rem; letter-spacing: -0.5px; }
-    .subtitle { color: var(--muted); font-size: 0.88rem; margin-bottom: 1rem; }
-    .nav-bar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #0f172a;
-      padding: 0.55rem 0.8rem;
-      border-radius: 10px;
-      margin-bottom: 0.9rem;
-      font-size: 0.92rem;
-    }
-    .nav-btn {
-      background: #334155;
-      color: white;
-      border: none;
-      padding: 0.45rem 0.75rem;
-      border-radius: 6px;
-      cursor: pointer;
-      font-weight: 600;
-      font-size: 0.85rem;
-    }
-    .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
-    .nav-btn:hover:not(:disabled) { background: #475569; }
-    .q-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.5rem;
-      color: var(--cyan);
-      font-weight: bold;
-      font-size: 0.9rem;
-      gap: 0.4rem;
-      flex-wrap: wrap;
-    }
-    .badges-right {
-      display: flex;
-      gap: 0.4rem;
-      align-items: center;
-    }
-    .timer-pill {
-      background: #0f172a;
-      padding: 0.35rem 0.7rem;
-      border-radius: 20px;
-      font-size: 0.82rem;
-      color: #f8fafc;
-      font-weight: bold;
-      border: 1px solid #334155;
-    }
-    .timer-pill.warn { color: var(--gold); border-color: var(--gold); }
-    .timer-pill.danger { color: var(--accent); border-color: var(--accent); }
-    .prompt-box {
-      font-size: 1.2rem;
-      font-weight: 700;
-      margin-bottom: 0.9rem;
-      line-height: 1.35;
-    }
-    .input-row {
-      display: flex;
-      gap: 0.5rem;
-      margin-bottom: 0.9rem;
-    }
-    input {
-      flex: 1;
-      min-width: 0;
-      padding: 0.75rem 0.9rem;
-      border-radius: 8px;
-      border: 2px solid #334155;
-      background: #0f172a;
-      color: white;
-      font-size: 1rem;
-    }
-    input:focus { outline: none; border-color: var(--cyan); }
-    .climb-btn {
-      padding: 0.75rem 1.25rem;
-      border-radius: 8px;
-      border: none;
-      background: var(--accent);
-      color: white;
-      font-weight: bold;
-      font-size: 1rem;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .climb-btn:hover:not(:disabled) { background: #e11d48; }
-    .climb-btn:disabled { opacity: 0.45; cursor: not-allowed; }
-    .result-box {
-      min-height: 3.4rem;
-      padding: 0.75rem;
-      background: #0f172a;
-      border-radius: 8px;
-      font-size: 0.95rem;
-      margin-bottom: 0.9rem;
-      border-left: 4px solid var(--cyan);
-      line-height: 1.4;
-    }
-    .summary-card {
-      display: none;
-      background: #0f172a;
-      border: 2px solid var(--gold);
-      border-radius: 12px;
-      padding: 1.1rem;
-      margin-bottom: 1rem;
-    }
-    .summary-card.visible { display: block; }
-    .summary-title {
-      font-size: 1.2rem;
-      font-weight: 800;
-      color: var(--gold);
-      margin-bottom: 0.35rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-    }
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 0.35rem 0.75rem;
-      font-size: 0.85rem;
-      margin: 0.75rem 0;
-      padding: 0.65rem;
-      background: #1e293b;
-      border-radius: 8px;
-    }
-    .summary-row {
-      display: flex;
-      justify-content: space-between;
-      color: #e2e8f0;
-    }
-    .whatsapp-btn {
-      width: 100%;
-      padding: 0.8rem;
-      border-radius: 8px;
-      border: none;
-      background: var(--green);
-      color: #052e16;
-      font-weight: 800;
-      font-size: 0.95rem;
-      cursor: pointer;
-    }
-    .whatsapp-btn:hover { filter: brightness(1.08); }
-    .q-controls {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-top: 0.75rem;
-      padding-top: 0.85rem;
-      border-top: 1px solid #334155;
-      gap: 0.5rem;
-    }
-    .score-pill {
-      background: #0f172a;
-      padding: 0.35rem 0.75rem;
-      border-radius: 20px;
-      font-size: 0.82rem;
-      color: var(--cyan);
-      font-weight: bold;
-      white-space: nowrap;
-    }
-    .credit {
-      margin-top: 0.9rem;
-      font-size: 0.75rem;
-      color: #64748b;
-      display: flex;
-      justify-content: space-between;
-    }
-    .tower-wrapper {
       display: flex;
       flex-direction: column;
       align-items: center;
-      background: #0f172a;
-      padding: 0.85rem;
-      border-radius: 12px;
-      border: 1px solid #334155;
+      transition: background-color 0.3s ease, color 0.3s ease;
     }
-    .height-label {
+    .theme-toggle {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      background: var(--card);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 0.5rem 0.9rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      z-index: 100;
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s ease;
+    }
+    .theme-toggle:hover { transform: scale(1.06); }
+    .theme-toggle:active { transform: scale(0.95); }
+
+    header {
+      text-align: center;
+      margin-top: 4.5rem;
+      margin-bottom: 2.5rem;
+      padding: 0 1rem;
+      max-width: 90%;
+      animation: fadeDown 0.6s ease-out;
+    }
+    @keyframes fadeDown {
+      from { opacity: 0; transform: translateY(-14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .site-logo {
+      font-size: clamp(1.35rem, 3.8vw, 2.3rem);
+      font-weight: 900;
+      letter-spacing: -0.8px;
+      margin: 0;
+      word-break: break-word;
+    }
+    .tagline {
       margin-top: 0.45rem;
-      font-weight: bold;
-      color: var(--accent);
-      font-size: 1.02rem;
+      color: var(--muted);
+      font-size: 0.98rem;
+      font-weight: 500;
     }
-    .krillion-banner {
-      color: var(--gold) !important;
-      text-shadow: 0 0 10px rgba(251, 191, 36, 0.5);
+
+    .games-grid {
+      width: 100%;
+      max-width: 920px;
+      padding: 0 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 4rem;
     }
-    @media (max-width: 720px) {
-      body { padding: 0.65rem; }
-      .container { grid-template-columns: 1fr; padding: 1.1rem; gap: 1.1rem; }
-      .tower-wrapper { order: -1; padding: 0.6rem; }
-      #towerSvg { width: 150px; height: 310px; }
-      h1 { font-size: 1.65rem; }
-      .prompt-box { font-size: 1.1rem; }
-      .input-row { flex-direction: column; }
-      .climb-btn { width: 100%; padding: 0.8rem; }
+    .game-card {
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 18px;
+      overflow: hidden;
+      text-decoration: none;
+      color: var(--text);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      opacity: 0;
+      animation: cardPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      transition: transform 0.25s cubic-bezier(0.34, 1.56, 0.64, 1), box-shadow 0.25s ease, background-color 0.25s ease;
+    }
+    .game-card:nth-child(1) { animation-delay: 0.08s; }
+    .game-card:nth-child(2) { animation-delay: 0.16s; }
+    .game-card:nth-child(3) { animation-delay: 0.24s; }
+    @keyframes cardPop {
+      from { opacity: 0; transform: translateY(18px) scale(0.97); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .game-card:hover:not(.coming-soon) {
+      transform: translateY(-7px) scale(1.015);
+      box-shadow: var(--shadow-hover);
+      background: var(--card-hover);
+    }
+    .game-card:hover .card-art svg { transform: scale(1.08) rotate(-2deg); }
+
+    .card-art {
+      height: 155px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-art svg { transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    .art-coastillion { background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #f43f5e 160%); }
+    .art-soon-1 { background: linear-gradient(135deg, #0284c7 0%, #38bdf8 100%); }
+    .art-soon-2 { background: linear-gradient(135deg, #7c3aed 0%, #c084fc 100%); }
+
+    .card-body {
+      padding: 1.15rem 1.25rem 1.3rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 0 0 0.35rem 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .badge-new {
+      background: #f43f5e;
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+    .card-desc {
+      margin: 0 0 1rem 0;
+      font-size: 0.9rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+    .play-pill {
+      margin-top: auto;
+      display: inline-block;
+      text-align: center;
+      background: #f43f5e;
+      color: white;
+      font-weight: 800;
+      font-size: 0.9rem;
+      padding: 0.6rem 1rem;
+      border-radius: 10px;
+    }
+    .coming-soon { opacity: 0.72; cursor: default; }
+
+    footer {
+      margin-top: auto;
+      padding: 1.5rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
     }
   </style>
 </head>
 <body>
 
-<div class="container">
-  <div>
-    <h1>🎢 Coastillion</h1>
-    <div class="subtitle">Climb the vertical lift hill with rarer answers (50s per question)</div>
+  <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙 Night Mode</button>
 
-    <div class="nav-bar">
-      <button class="nav-btn" id="prevDayBtn" onclick="changeDay(-1)">◀ Prev Day</button>
-      <span id="dayTitle" style="font-weight:bold;">22/12/26</span>
-      <button class="nav-btn" id="nextDayBtn" onclick="changeDay(1)">Next Day ▶</button>
-    </div>
+  <header>
+    <h1 class="site-logo" id="liveUrlTitle">zacho-p.github.io</h1>
+    <div class="tagline">Theme park games &amp; coaster challenges by ZachoThemParks</div>
+  </header>
 
-    <div class="q-header">
-      <span id="qCounter">Question 1 of 10</span>
-      <div class="badges-right">
-        <span class="timer-pill" id="timerBadge">⏱️ 50s</span>
-        <span class="score-pill" id="dayScore">Total: 0 / 1000 ft</span>
+  <main class="games-grid">
+    <!-- Game 1: Coastillion -->
+    <a href="coastillion.html" class="game-card">
+      <div class="card-art art-coastillion">
+        <svg width="110" height="110" viewBox="0 0 120 120">
+          <path d="M 35 105 L 35 38 A 25 25 0 0 1 85 38 C 85 65, 72 85, 75 105" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
+          <line x1="35" y1="38" x2="35" y2="105" stroke="#f43f5e" stroke-width="5" stroke-linecap="round"/>
+          <rect x="26" y="48" width="18" height="12" rx="3" fill="#fbbf24"/>
+        </svg>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title">
+          <span>🎢 Coastillion</span>
+          <span class="badge-new">23/12/26 Live</span>
+        </h2>
+        <p class="card-desc">Climb the vertical lift hill with rarer theme park answers. Hit 100 ft to plunge over the top!</p>
+        <div class="play-pill">Play Coastillion →</div>
+      </div>
+    </a>
+
+    <!-- Placeholder Slot 2 -->
+    <div class="game-card coming-soon">
+      <div class="card-art art-soon-1"><span style="font-size: 3.2rem;">🗺️</span></div>
+      <div class="card-body">
+        <h2 class="card-title"><span>Park Guesser</span></h2>
+        <p class="card-desc">Coming soon - guess the theme park from aerial track layouts.</p>
       </div>
     </div>
 
-    <div class="prompt-box" id="promptText">Loading...</div>
-
-    <div class="input-row">
-      <input type="text" id="guessInput" placeholder="Type your answer..." onkeypress="if(event.key==='Enter') submitGuess()">
-      <button class="climb-btn" id="climbBtn" onclick="submitGuess()">Climb!</button>
-    </div>
-
-    <div class="result-box" id="resultText">Enter a valid answer to start the chain lift!</div>
-
-    <div class="summary-card" id="summaryCard">
-      <div class="summary-title">
-        <span>🏁 Well Done!</span>
-        <span id="summaryTotalBadge">0 / 1000 ft</span>
+    <!-- Placeholder Slot 3 -->
+    <div class="game-card coming-soon">
+      <div class="card-art art-soon-2"><span style="font-size: 3.2rem;">⚡</span></div>
+      <div class="card-body">
+        <h2 class="card-title"><span>Coaster Higher/Lower</span></h2>
+        <p class="card-desc">Coming soon - compare coaster speeds, heights, and inversions.</p>
       </div>
-      <div style="font-size: 0.88rem; color: #cbd5e1;" id="summarySubtext"></div>
-      <div class="summary-grid" id="summaryBreakdown"></div>
-      <button class="whatsapp-btn" id="whatsappShareBtn" onclick="shareToWhatsApp()">📲 Share Score on WhatsApp</button>
     </div>
+  </main>
 
-    <div class="q-controls">
-      <button class="nav-btn" id="prevQBtn" onclick="changeQuestion(-1)">← Prev Question</button>
-      <button class="nav-btn" id="nextQBtn" onclick="changeQuestion(1)">Next Question →</button>
-    </div>
+  <footer>
+    By ZachoThemParks &bull; Version 1.5
+  </footer>
 
-    <div class="credit">
-      <span>By ZachoThemParks</span>
-      <span>Version 1.2</span>
-    </div>
-  </div>
-
-  <div class="tower-wrapper">
-    <svg id="towerSvg" viewBox="0 0 190 430" width="190" height="430">
-      <defs>
-        <clipPath id="towerClip">
-          <rect x="0" y="0" width="190" height="412" />
-        </clipPath>
-      </defs>
-
-      <line x1="76" y1="54" x2="76" y2="412" stroke="#475569" stroke-width="3"/>
-      <line x1="94" y1="32" x2="94" y2="412" stroke="#334155" stroke-width="2.5"/>
-      <line x1="112" y1="54" x2="112" y2="412" stroke="#475569" stroke-width="3"/>
-
-      <line x1="76" y1="54" x2="112" y2="54" stroke="#64748b" stroke-width="3"/>
-      <line x1="94" y1="30" x2="76" y2="54" stroke="#64748b" stroke-width="2.5"/>
-      <line x1="94" y1="30" x2="112" y2="54" stroke="#64748b" stroke-width="2.5"/>
-      <line x1="94" y1="30" x2="62" y2="42" stroke="#475569" stroke-width="2"/>
-      <line x1="94" y1="30" x2="128" y2="42" stroke="#475569" stroke-width="2"/>
-      <line x1="76" y1="68" x2="56" y2="56" stroke="#475569" stroke-width="2"/>
-      <line x1="112" y1="68" x2="134" y2="56" stroke="#475569" stroke-width="2"/>
-
-      <path d="M76 54 L112 86 L76 118 L112 150 L76 182 L112 214 L76 246 L112 278 L76 310 L112 342 L76 374 L112 406" fill="none" stroke="#334155" stroke-width="2"/>
-      <path d="M112 54 L76 86 L112 118 L76 150 L112 182 L76 214 L112 246 L76 278 L112 310 L76 342 L112 374 L76 406" fill="none" stroke="#334155" stroke-width="2"/>
-
-      <line x1="54" y1="95" x2="136" y2="95" stroke="#64748b" stroke-width="3"/>
-      <line x1="76" y1="120" x2="52" y2="95" stroke="#475569" stroke-width="2"/>
-      <line x1="112" y1="120" x2="136" y2="95" stroke="#475569" stroke-width="2"/>
-
-      <line x1="48" y1="155" x2="136" y2="155" stroke="#64748b" stroke-width="3"/>
-      <line x1="76" y1="180" x2="48" y2="155" stroke="#475569" stroke-width="2"/>
-      <line x1="112" y1="180" x2="136" y2="155" stroke="#475569" stroke-width="2"/>
-
-      <line x1="52" y1="215" x2="136" y2="215" stroke="#64748b" stroke-width="3"/>
-      <line x1="76" y1="240" x2="52" y2="215" stroke="#475569" stroke-width="2"/>
-      <line x1="112" y1="240" x2="136" y2="215" stroke="#475569" stroke-width="2"/>
-
-      <line x1="60" y1="275" x2="136" y2="275" stroke="#64748b" stroke-width="3"/>
-      <line x1="76" y1="300" x2="60" y2="275" stroke="#475569" stroke-width="2"/>
-      <line x1="112" y1="300" x2="136" y2="275" stroke="#475569" stroke-width="2"/>
-
-      <line x1="64" y1="335" x2="136" y2="335" stroke="#64748b" stroke-width="3"/>
-      <line x1="76" y1="360" x2="64" y2="335" stroke="#475569" stroke-width="2"/>
-      <line x1="112" y1="360" x2="136" y2="335" stroke="#475569" stroke-width="2"/>
-
-      <path d="M 52 68 C 36 135, 68 255, 64 416" fill="none" stroke="#94a3b8" stroke-width="3.5"/>
-      <path d="M 60 68 C 44 135, 76 255, 72 416" fill="none" stroke="#94a3b8" stroke-width="3.5"/>
-
-      <path d="M 52 68 A 44 44 0 0 1 140 68" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
-      <path d="M 60 68 A 36 36 0 0 1 132 68" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
-
-      <line x1="132" y1="68" x2="132" y2="416" stroke="#f43f5e" stroke-width="3.5"/>
-      <line x1="140" y1="68" x2="140" y2="416" stroke="#f43f5e" stroke-width="3.5"/>
-      <line x1="136" y1="68" x2="136" y2="416" stroke="#f8fafc" stroke-width="8" stroke-dasharray="3, 9"/>
-
-      <path id="liftGuidePath" d="M 136 426 L 136 68" fill="none" stroke="none"/>
-      <path id="dropGuidePath" d="M 136 68 A 40 40 0 0 0 56 68 C 40 135, 72 255, 68 432" fill="none" stroke="none"/>
-
-      <g clip-path="url(#towerClip)">
-        <g id="coasterTrain" transform="translate(136, 426) rotate(-90)">
-          <rect x="-14" y="-8" width="28" height="16" rx="4" fill="#fbbf24" stroke="#0f172a" stroke-width="2"/>
-          <rect x="-8" y="-5" width="7" height="10" rx="1.5" fill="#0f172a"/>
-          <rect x="2" y="-5" width="7" height="10" rx="1.5" fill="#0f172a"/>
-          <circle cx="-9" cy="9" r="2.5" fill="#f8fafc"/>
-          <circle cx="9" cy="9" r="2.5" fill="#f8fafc"/>
-        </g>
-      </g>
-
-      <rect x="44" y="404" width="48" height="14" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
-      <rect x="112" y="404" width="48" height="14" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
-    </svg>
-    <div class="height-label" id="heightReadout">0 ft / 100 ft</div>
-  </div>
-</div>
-
-<script src="questions.js"></script>
-<script>
-  function parseUKDate(ddmmyy) {
-    const [d, m, y] = ddmmyy.split("/").map(Number);
-    return new Date(2000 + y, m - 1, d, 0, 0, 0, 0);
-  }
-
-  function formatTodayUK() {
-    const now = new Date();
-    const d = String(now.getDate()).padStart(2, "0");
-    const m = String(now.getMonth() + 1).padStart(2, "0");
-    const y = String(now.getFullYear()).slice(-2);
-    return `${d}/${m}/${y}`;
-  }
-
-  function cleanText(str) {
-    return str.toLowerCase().replace(/[^a-z0-9\s]/g, "").replace(/\s+/g, " ").trim();
-  }
-
-  const todayMidnight = new Date();
-  todayMidnight.setHours(0, 0, 0, 0);
-  const todayFormatted = formatTodayUK();
-
-  const AVAILABLE_DAYS = RAW_DAYS.filter(day => parseUKDate(day.date) <= todayMidnight);
-  if (AVAILABLE_DAYS.length === 0) AVAILABLE_DAYS.push(RAW_DAYS[0]);
-
-  let currentDayIdx = AVAILABLE_DAYS.length - 1;
-  let currentQIdx = 0;
-  let playerProgress = {};
-  let activeAnimId = null;
-  let autoAdvanceTimer = null;
-  let questionTimerInterval = null;
-  let timeRemaining = 50;
-
-  function playChainLiftSound(targetHeight) {
-    try {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      const ctx = new AudioCtx();
-      const clackCount = Math.max(6, Math.floor(targetHeight / 5));
-      const duration = targetHeight >= 100 ? 1.4 : 1.3;
-
-      for (let i = 0; i < clackCount; i++) {
-        const time = ctx.currentTime + (i / clackCount) * duration;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "triangle";
-        osc.frequency.setValueAtTime(115 + (i * 3.5), time);
-        osc.frequency.exponentialRampToValueAtTime(55, time + 0.04);
-        gain.gain.setValueAtTime(0.22, time);
-        gain.gain.exponentialRampToValueAtTime(0.001, time + 0.045);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(time);
-        osc.stop(time + 0.05);
-      }
-
-      if (targetHeight >= 100) {
-        const dropTime = ctx.currentTime + 1.45;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(340, dropTime);
-        osc.frequency.exponentialRampToValueAtTime(75, dropTime + 0.9);
-        gain.gain.setValueAtTime(0.25, dropTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, dropTime + 0.95);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(dropTime);
-        osc.stop(dropTime + 1.0);
-      } else if (targetHeight > 0) {
-        // Smooth rollback whine after peaking under 100ft
-        const backTime = ctx.currentTime + 1.75;
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = "sine";
-        osc.frequency.setValueAtTime(220, backTime);
-        osc.frequency.exponentialRampToValueAtTime(80, backTime + 0.75);
-        gain.gain.setValueAtTime(0.18, backTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, backTime + 0.8);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(backTime);
-        osc.stop(backTime + 0.85);
-      }
-    } catch (e) {}
-  }
-
-  function setTrainOnPath(pathEl, progress0to1) {
-    const totalLen = pathEl.getTotalLength();
-    const dist = Math.min(Math.max(progress0to1, 0), 1) * totalLen;
-    const pt = pathEl.getPointAtLength(dist);
-    const ptAhead = pathEl.getPointAtLength(Math.min(dist + 2, totalLen));
-    const ptBehind = pathEl.getPointAtLength(Math.max(dist - 2, 0));
-    const angleDeg = Math.atan2(ptAhead.y - ptBehind.y, ptAhead.x - ptBehind.x) * (180 / Math.PI);
-    document.getElementById("coasterTrain").setAttribute("transform", `translate(${pt.x}, ${pt.y}) rotate(${angleDeg})`);
-  }
-
-  function getLiftProgressForHeight(h) {
-    if (h <= 0) return 0;
-    return 0.095 + (h / 100) * 0.905;
-  }
-
-  function animateCoaster(targetHeight, instant = false) {
-    if (activeAnimId) cancelAnimationFrame(activeAnimId);
-    const liftPath = document.getElementById("liftGuidePath");
-    const dropPath = document.getElementById("dropGuidePath");
-    const readout = document.getElementById("heightReadout");
-    const clamped = Math.min(Math.max(targetHeight, 0), 100);
-
-    readout.classList.toggle("krillion-banner", clamped >= 100);
-
-    if (instant) {
-      if (clamped >= 100) {
-        setTrainOnPath(dropPath, 1);
-        readout.textContent = "🏆 100 ft - COASTILLION!";
-      } else if (clamped === 0) {
-        // Check if already answered 0 (timed out -> tucked inside portal) vs new round (roll out)
-        const saved = playerProgress[currentDayIdx]?.[currentQIdx];
-        if (saved) {
-          setTrainOnPath(liftPath, 0);
-          readout.textContent = "0 ft / 100 ft";
-        } else {
-          setTrainOnPath(liftPath, 0);
-          readout.textContent = "0 ft / 100 ft";
-          const rollStart = performance.now();
-          function rollOut(now) {
-            const t = Math.min((now - rollStart) / 450, 1);
-            const eased = 1 - Math.pow(1 - t, 2);
-            setTrainOnPath(liftPath, eased * 0.095);
-            if (t < 1) activeAnimId = requestAnimationFrame(rollOut);
-          }
-          activeAnimId = requestAnimationFrame(rollOut);
-        }
-      } else {
-        // Under 100ft completed state rests tucked back behind the right station portal
-        setTrainOnPath(liftPath, 0);
-        readout.textContent = `${clamped} ft / 100 ft`;
-      }
-      return;
+  <script>
+    // Automatically displays your current URL cleanly at the top!
+    const cleanUrl = (window.location.host + window.location.pathname).replace(/\/index\.html$/, "").replace(/\/$/, "");
+    if (cleanUrl) {
+      document.getElementById("liveUrlTitle").textContent = cleanUrl;
+      document.title = cleanUrl + " - Theme Park Games";
     }
 
-    // Timeout rollback from ready position (0.095) into the right grey portal (0)
-    if (clamped === 0) {
-      const backStart = performance.now();
-      function rollBackZero(now) {
-        const t = Math.min((now - backStart) / 500, 1);
-        const eased = t * t;
-        setTrainOnPath(liftPath, 0.095 * (1 - eased));
-        readout.textContent = "0 ft / 100 ft";
-        if (t < 1) activeAnimId = requestAnimationFrame(rollBackZero);
-      }
-      activeAnimId = requestAnimationFrame(rollBackZero);
-      return;
+    function applyTheme() {
+      const saved = localStorage.getItem("airtime_theme") || "light";
+      const isDark = saved === "dark";
+      document.body.classList.toggle("dark", isDark);
+      document.getElementById("themeToggle").textContent = isDark ? "☀️ Light Mode" : "🌙 Night Mode";
     }
 
-    const startTime = performance.now();
-    const liftDuration = 1350;
-    const pauseDuration = 350;
-    const rollbackDuration = 800;
-    const dropDuration = 1050;
-    const startProg = 0.095;
-    const targetProg = getLiftProgressForHeight(clamped);
-
-    function step(now) {
-      const elapsed = now - startTime;
-
-      if (elapsed <= liftDuration) {
-        const t = elapsed / liftDuration;
-        const eased = 1 - Math.pow(1 - t, 2);
-        const currentProg = startProg + (targetProg - startProg) * eased;
-        setTrainOnPath(liftPath, currentProg);
-        readout.textContent = `${Math.round(clamped * eased)} ft / 100 ft`;
-        activeAnimId = requestAnimationFrame(step);
-      } else if (clamped >= 100) {
-        // Over the top & down the left drop!
-        const dropElapsed = elapsed - liftDuration;
-        if (dropElapsed <= dropDuration) {
-          const tDrop = dropElapsed / dropDuration;
-          const easedDrop = tDrop * tDrop;
-          setTrainOnPath(dropPath, easedDrop);
-          readout.textContent = "🏆 100 ft - COASTILLION!";
-          activeAnimId = requestAnimationFrame(step);
-        } else {
-          setTrainOnPath(dropPath, 1);
-          readout.textContent = "🏆 100 ft - COASTILLION!";
-        }
-      } else {
-        // Under 100ft: brief peak pause, then fall smoothly backward into the right grey portal!
-        const afterLift = elapsed - liftDuration;
-        if (afterLift <= pauseDuration) {
-          setTrainOnPath(liftPath, targetProg);
-          readout.textContent = `${clamped} ft / 100 ft`;
-          activeAnimId = requestAnimationFrame(step);
-        } else if (afterLift <= pauseDuration + rollbackDuration) {
-          const tBack = (afterLift - pauseDuration) / rollbackDuration;
-          const easedBack = tBack * tBack;
-          setTrainOnPath(liftPath, targetProg * (1 - easedBack));
-          readout.textContent = `${clamped} ft / 100 ft`;
-          activeAnimId = requestAnimationFrame(step);
-        } else {
-          setTrainOnPath(liftPath, 0);
-          readout.textContent = `${clamped} ft / 100 ft`;
-        }
-      }
-    }
-    activeAnimId = requestAnimationFrame(step);
-  }
-
-  function stopQuestionTimer() {
-    if (questionTimerInterval) {
-      clearInterval(questionTimerInterval);
-      questionTimerInterval = null;
-    }
-  }
-
-  function updateTimerBadge(seconds, locked = false) {
-    const badge = document.getElementById("timerBadge");
-    badge.classList.remove("warn", "danger");
-    if (locked) {
-      badge.textContent = "⏱️ Done";
-      return;
-    }
-    badge.textContent = `⏱️ ${seconds}s`;
-    if (seconds <= 5) badge.classList.add("danger");
-    else if (seconds <= 15) badge.classList.add("warn");
-  }
-
-  function startQuestionTimer() {
-    stopQuestionTimer();
-    timeRemaining = 50;
-    updateTimerBadge(timeRemaining, false);
-
-    questionTimerInterval = setInterval(() => {
-      timeRemaining--;
-      updateTimerBadge(timeRemaining, false);
-
-      if (timeRemaining <= 0) {
-        stopQuestionTimer();
-        handleTimeOut();
-      }
-    }, 1000);
-  }
-
-  function handleTimeOut() {
-    const day = AVAILABLE_DAYS[currentDayIdx];
-    if (playerProgress[currentDayIdx]?.[currentQIdx]) return;
-
-    if (!playerProgress[currentDayIdx]) playerProgress[currentDayIdx] = {};
-    playerProgress[currentDayIdx][currentQIdx] = { answer: "Time's Up!", height: 0, timedOut: true };
-
-    animateCoaster(0, false);
-    renderScreen(false);
-
-    if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
-    if (currentQIdx < day.questions.length - 1) {
-      autoAdvanceTimer = setTimeout(() => {
-        currentQIdx++;
-        renderScreen(true);
-      }, 1500);
-    }
-  }
-
-  function getActiveDateLabel() {
-    const day = AVAILABLE_DAYS[currentDayIdx];
-    if (currentDayIdx === AVAILABLE_DAYS.length - 1 && parseUKDate(day.date) < todayMidnight) {
-      return todayFormatted;
-    }
-    return day.date;
-  }
-
-  function updateSummaryCard() {
-    const day = AVAILABLE_DAYS[currentDayIdx];
-    const progress = playerProgress[currentDayIdx] || {};
-    const answeredCount = Object.keys(progress).length;
-    const summaryCard = document.getElementById("summaryCard");
-
-    if (currentQIdx === day.questions.length - 1 && answeredCount === day.questions.length) {
-      let totalScore = 0;
-      let coastillionHits = 0;
-      let gridHTML = "";
-
-      day.questions.forEach((q, idx) => {
-        const entry = progress[idx];
-        totalScore += entry.height;
-        if (entry.height >= 100) coastillionHits++;
-        const icon = entry.height >= 100 ? "🏆" : entry.height >= 70 ? "🔥" : entry.height === 0 ? "⏱️" : "🎢";
-        gridHTML += `<div class="summary-row"><span>Q${idx + 1}:</span><strong>${icon} ${entry.height} ft</strong></div>`;
-      });
-
-      const maxScore = day.questions.length * 100;
-      document.getElementById("summaryTotalBadge").textContent = `${totalScore} / ${maxScore} ft`;
-      document.getElementById("summarySubtext").textContent = `You finished all ${day.questions.length} levels and hit ${coastillionHits} One-in-a-Coastillion peak${coastillionHits === 1 ? "" : "s"}!`;
-      document.getElementById("summaryBreakdown").innerHTML = gridHTML;
-      summaryCard.classList.add("visible");
-    } else {
-      summaryCard.classList.remove("visible");
-    }
-  }
-
-  function shareToWhatsApp() {
-    const day = AVAILABLE_DAYS[currentDayIdx];
-    const progress = playerProgress[currentDayIdx] || {};
-    let totalScore = 0;
-    let lines = [];
-
-    day.questions.forEach((q, idx) => {
-      const entry = progress[idx];
-      if (entry) {
-        totalScore += entry.height;
-        const icon = entry.height >= 100 ? "🏆" : entry.height >= 70 ? "🔥" : entry.height === 0 ? "⏱️" : "🎢";
-        lines.push(`Q${idx + 1}: ${icon} ${entry.height} ft`);
-      }
-    });
-
-    const maxScore = day.questions.length * 100;
-    const shareMessage = [
-      `🎢 Coastillion - ${getActiveDateLabel()}`,
-      `Score: ${totalScore} / ${maxScore} ft`,
-      ``,
-      ...lines,
-      ``,
-      `Play here: ${window.location.href}`
-    ].join("\n");
-
-    window.open(`https://wa.me{encodeURIComponent(shareMessage)}`, "_blank");
-  }
-
-  function renderScreen(instantCar = true) {
-    const day = AVAILABLE_DAYS[currentDayIdx];
-    const q = day.questions[currentQIdx];
-    const saved = playerProgress[currentDayIdx]?.[currentQIdx];
-
-    document.getElementById("dayTitle").textContent = getActiveDateLabel();
-    document.getElementById("qCounter").textContent = `Question ${currentQIdx + 1} of ${day.questions.length}`;
-    document.getElementById("promptText").textContent = q.prompt;
-
-    document.getElementById("prevDayBtn").disabled = currentDayIdx === 0;
-    document.getElementById("nextDayBtn").disabled = currentDayIdx >= AVAILABLE_DAYS.length - 1;
-    document.getElementById("prevQBtn").disabled = currentQIdx === 0;
-    document.getElementById("nextQBtn").disabled = currentQIdx >= day.questions.length - 1;
-
-    let totalScore = 0;
-    if (playerProgress[currentDayIdx]) {
-      Object.values(playerProgress[currentDayIdx]).forEach(entry => totalScore += entry.height);
-    }
-    document.getElementById("dayScore").textContent = `Total: ${totalScore} / ${day.questions.length * 100} ft`;
-
-    const input = document.getElementById("guessInput");
-    const climbBtn = document.getElementById("climbBtn");
-
-    if (saved) {
-      stopQuestionTimer();
-      updateTimerBadge(0, true);
-      input.value = saved.timedOut ? "" : saved.answer;
-      input.disabled = true;
-      climbBtn.disabled = true;
-
-      if (saved.timedOut) {
-        document.getElementById("resultText").innerHTML = `⏱️ <strong>Time's up!</strong> 0 ft scored for this question.`;
-      } else {
-        const badge = saved.height >= 100 ? "🏆 ONE IN A COASTILLION! Over the top!" : `Climbed to <strong>${saved.height} ft</strong> and rolled back!`;
-        document.getElementById("resultText").innerHTML = `✅ Locked in: <strong>${saved.answer}</strong> - ${badge}`;
-      }
-      if (instantCar) animateCoaster(saved.height, true);
-    } else {
-      input.value = "";
-      input.disabled = false;
-      climbBtn.disabled = false;
-      document.getElementById("resultText").textContent = "Enter a valid answer before the 50s timer runs out!";
-      animateCoaster(0, true);
-      startQuestionTimer();
-      input.focus();
-    }
-    updateSummaryCard();
-  }
-
-  function submitGuess() {
-    const input = document.getElementById("guessInput");
-    const climbBtn = document.getElementById("climbBtn");
-    if (climbBtn.disabled) return;
-
-    const cleanedGuess = cleanText(input.value);
-    if (!cleanedGuess) return;
-
-    const day = AVAILABLE_DAYS[currentDayIdx];
-    const q = day.questions[currentQIdx];
-    if (playerProgress[currentDayIdx]?.[currentQIdx]) return;
-
-    const match = q.items.find(item => {
-      const [display, height, ...aliases] = item;
-      const allValid = [display, ...aliases].map(cleanText);
-      return allValid.includes(cleanedGuess);
-    });
-
-    if (!match) {
-      document.getElementById("resultText").innerHTML = `❌ <strong>"${input.value}"</strong> isn't on our list - keep trying before time runs out!`;
-      return;
+    function toggleTheme() {
+      const isDark = !document.body.classList.contains("dark");
+      localStorage.setItem("airtime_theme", isDark ? "dark" : "light");
+      applyTheme();
     }
 
-    stopQuestionTimer();
-    climbBtn.disabled = true;
-    input.disabled = true;
-
-    const [displayName, heightScore] = match;
-    if (!playerProgress[currentDayIdx]) playerProgress[currentDayIdx] = {};
-    playerProgress[currentDayIdx][currentQIdx] = { answer: displayName, height: heightScore };
-
-    playChainLiftSound(heightScore);
-    animateCoaster(heightScore, false);
-    renderScreen(false);
-
-    if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
-    if (currentQIdx < day.questions.length - 1) {
-      const waitTime = heightScore >= 100 ? 2750 : 2750;
-      autoAdvanceTimer = setTimeout(() => {
-        currentQIdx++;
-        renderScreen(true);
-      }, waitTime);
-    }
-  }
-
-  function changeQuestion(delta) {
-    if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
-    const day = AVAILABLE_DAYS[currentDayIdx];
-    const next = currentQIdx + delta;
-    if (next >= 0 && next < day.questions.length) {
-      currentQIdx = next;
-      renderScreen(true);
-    }
-  }
-
-  function changeDay(delta) {
-    if (autoAdvanceTimer) clearTimeout(autoAdvanceTimer);
-    const next = currentDayIdx + delta;
-    if (next >= 0 && next < AVAILABLE_DAYS.length) {
-      currentDayIdx = next;
-      currentQIdx = 0;
-      renderScreen(true);
-    }
-  }
-
-  renderScreen(true);
-</script>
+    applyTheme();
+  </script>
 </body>
 </html>
