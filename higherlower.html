@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coaster Higher/Lower v2.0 - ZachoThemeParks</title>
+  <style>
+    :root { --bg:#f1f5f9; --card:#fff; --panel:#e2e8f0; --border:#cbd5e1; --accent:#f43f5e; --cyan:#0284c7; --gold:#d97706; --green:#16a34a; --text:#0f172a; --muted:#475569; }
+    body.dark { --bg:#0b1120; --card:#1e293b; --panel:#0f172a; --border:#334155; --accent:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --green:#22c55e; --text:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing:border-box; transition:background-color .2s,color .2s,border-color .2s; }
+    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:4.3rem 1rem 2rem; display:flex; flex-direction:column; align-items:center; min-height:100vh; }
+    .top-bar { position:fixed; top:0; left:0; right:0; padding:.7rem 1rem; display:flex; justify-content:space-between; align-items:center; z-index:50; pointer-events:none; gap:.4rem; flex-wrap:wrap; }
+    .top-group { display:flex; gap:.4rem; pointer-events:auto; flex-wrap:wrap; }
+    .pill-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:.4rem .8rem; border-radius:999px; font-weight:700; font-size:.82rem; cursor:pointer; text-decoration:none; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+    .pill-gold { border-color:var(--gold); color:var(--gold); }
+    .wrap { max-width:860px; width:100%; }
+    .header-box { text-align:center; margin-bottom:1.1rem; }
+    h1 { margin:0; font-size:1.85rem; color:var(--cyan); }
+    .streak-bar { display:flex; justify-content:center; gap:.8rem; margin-top:.55rem; flex-wrap:wrap; }
+    .stat-pill { background:var(--card); border:1.5px solid var(--border); padding:.38rem .9rem; border-radius:999px; font-weight:800; font-size:.88rem; }
+    .arena { display:grid; grid-template-columns:1fr auto 1fr; gap:1rem; align-items:stretch; }
+    .coaster-card { background:var(--card); border:2px solid var(--border); border-radius:16px; overflow:hidden; display:flex; flex-direction:column; box-shadow:0 12px 28px rgba(0,0,0,.14); }
+    .coaster-card.win { border-color:var(--green); }
+    .coaster-card.lose { border-color:var(--accent); }
+    .photo-box { height:190px; background:linear-gradient(135deg,#0f172a 0%,#1e293b 55%,#7c3aed 150%); position:relative; display:flex; align-items:center; justify-content:center; overflow:hidden; }
+    .photo-box img { width:100%; height:100%; object-fit:cover; display:block; }
+    .photo-fallback { font-size:3rem; }
+    .card-info { padding:1.1rem; text-align:center; flex:1; display:flex; flex-direction:column; justify-content:space-between; }
+    .c-name { font-size:1.3rem; font-weight:900; margin:0; }
+    .c-park { font-size:.86rem; color:var(--muted); margin:.2rem 0 .85rem; font-weight:600; }
+    .metric-label { font-size:.8rem; text-transform:uppercase; letter-spacing:.8px; color:var(--muted); font-weight:800; }
+    .metric-val { font-size:2.1rem; font-weight:900; color:var(--gold); margin:.2rem 0; }
+    .vs-badge { align-self:center; background:var(--accent); color:#fff; font-weight:900; width:46px; height:46px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:1rem; box-shadow:0 6px 16px rgba(244,63,94,.4); }
+    .btn-stack { display:flex; flex-direction:column; gap:.45rem; margin-top:.4rem; }
+    .guess-btn { padding:.68rem; border-radius:10px; border:1.5px solid var(--border); background:var(--panel); color:var(--text); font-weight:800; font-size:.95rem; cursor:pointer; }
+    .guess-btn:hover:not(:disabled) { border-color:var(--cyan); color:var(--cyan); transform:translateY(-1px); }
+    .guess-btn:disabled { opacity:.45; cursor:not-allowed; }
+    .gameover-box { display:none; margin-top:1.2rem; background:var(--card); border:2px solid var(--accent); border-radius:14px; padding:1.2rem; text-align:center; }
+    .gameover-box.open { display:block; }
+    .play-again-btn { background:var(--accent); color:#fff; border:none; padding:.75rem 1.4rem; border-radius:10px; font-weight:800; font-size:1rem; cursor:pointer; margin-top:.6rem; }
+    .credit { margin-top:1.5rem; font-size:.78rem; color:var(--muted); text-align:center; }
+    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:200; align-items:center; justify-content:center; padding:1rem; }
+    .modal-backdrop.open { display:flex; }
+    .modal-box { background:var(--card); color:var(--text); border:1.5px solid var(--border); border-radius:16px; max-width:430px; width:100%; padding:1.25rem; max-height:85vh; display:flex; flex-direction:column; }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.65rem; }
+    .modal-header h2 { margin:0; font-size:1.2rem; color:var(--gold); }
+    .close-modal { background:var(--panel); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.28rem .6rem; font-weight:700; cursor:pointer; }
+    .lb-list { overflow-y:auto; display:flex; flex-direction:column; gap:.38rem; }
+    .lb-row { display:flex; justify-content:space-between; align-items:center; background:var(--panel); padding:.5rem .75rem; border-radius:8px; font-size:.88rem; }
+    .lb-row.me { border:1.5px solid var(--cyan); }
+    .lb-rank { font-weight:800; width:2.1rem; color:var(--gold); }
+    .lb-name { flex:1; font-weight:700; }
+    .lb-score { font-weight:800; color:var(--cyan); }
+    @media (max-width:720px) { .arena { grid-template-columns:1fr; } .vs-badge { margin:-.4rem auto; } .photo-box { height:150px; } }
+  </style>
+</head>
+<body class="dark">
+
+<div class="top-bar">
+  <div class="top-group">
+    <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">☀️ Light</button>
+    <a class="pill-btn" href="index.html">← Hub</a>
+  </div>
+  <div class="top-group">
+    <span class="pill-btn" id="userBadgeBtn">👤 Guest</span>
+    <button class="pill-btn pill-gold" onclick="openLeaderboard()">🏆 All-Time Top 25</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="lbModal" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>🏆 All-Time Streak Top 25</h2>
+      <button class="close-modal" onclick="document.getElementById('lbModal').classList.remove('open')">✕</button>
+    </div>
+    <div style="font-size:.82rem;color:var(--muted);margin-bottom:.6rem;">Never resets! Highest streak in a single run wins.</div>
+    <div class="lb-list" id="lbList"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <div class="header-box">
+    <h1>⚡ Coaster Higher / Lower</h1>
+    <div class="streak-bar">
+      <span class="stat-pill" style="color:var(--cyan)" id="streakPill">🔥 Streak: 0</span>
+      <span class="stat-pill" style="color:var(--gold)" id="bestPill">⭐ Personal Best: 0</span>
+    </div>
+  </div>
+
+  <div class="arena">
+    <div class="coaster-card" id="leftCard">
+      <div class="photo-box" id="leftPhoto"></div>
+      <div class="card-info">
+        <div>
+          <h2 class="c-name" id="leftName">-</h2>
+          <div class="c-park" id="leftPark">-</div>
+        </div>
+        <div>
+          <div class="metric-label" id="leftMetricLabel">Height</div>
+          <div class="metric-val" id="leftMetricVal">-</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vs-badge">VS</div>
+
+    <div class="coaster-card" id="rightCard">
+      <div class="photo-box" id="rightPhoto"></div>
+      <div class="card-info">
+        <div>
+          <h2 class="c-name" id="rightName">-</h2>
+          <div class="c-park" id="rightPark">-</div>
+        </div>
+        <div>
+          <div class="metric-label" id="rightMetricLabel">Height</div>
+          <div class="metric-val" id="rightMetricVal" style="display:none;">-</div>
+          <div class="btn-stack" id="guessBtns">
+            <button class="guess-btn" onclick="makeGuess('higher')">⬆️ Higher</button>
+            <button class="guess-btn" onclick="makeGuess('same')">🟰 Same</button>
+            <button class="guess-btn" onclick="makeGuess('lower')">⬇️ Lower</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="gameover-box" id="gameOverBox">
+    <h2 style="margin:0 0 .35rem;color:var(--accent);">💥 Streak Ended!</h2>
+    <div id="gameOverText" style="font-size:.98rem;font-weight:700;"></div>
+    <button class="play-again-btn" onclick="startNewRun()">🔄 Play Again</button>
+  </div>
+
+  <div class="credit">By ZachoThemeParks &bull; Version 2.0</div>
+</div>
+
+<script src="coasters.js"></script>
+<script>
+  const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
+  const METRICS = [
+    { key: "height", label: "Max Height", fmt: v => `${v} ft` },
+    { key: "speed", label: "Top Speed", fmt: v => `${v} mph` },
+    { key: "year", label: "Opening Year", fmt: v => `${v}` }
+  ];
+
+  function applyTheme() {
+    const d = (localStorage.getItem("airtime_theme") || "dark") === "dark";
+    document.body.classList.toggle("dark", d);
+    document.getElementById("themeBtn").textContent = d ? "☀️ Light" : "🌙 Dark";
+  }
+  function toggleTheme() { localStorage.setItem("airtime_theme", document.body.classList.contains("dark") ? "light" : "dark"); applyTheme(); }
+  applyTheme();
+
+  let deviceId = localStorage.getItem("coastillion_device_id") || ("dev_" + Math.random().toString(36).slice(2));
+  let playerUsername = localStorage.getItem("coastillion_username") || ("Guest-" + deviceId.slice(-4));
+  let bestStreak = Number(localStorage.getItem("hl_best_streak") || "0");
+  document.getElementById("userBadgeBtn").textContent = `👤 ${playerUsername}`;
+  document.getElementById("bestPill").textContent = `⭐ Personal Best: ${bestStreak}`;
+
+  let leftCoaster = null, rightCoaster = null, currentMetric = METRICS[0], streak = 0, locked = false;
+
+  function renderPhoto(elId, coaster) {
+    const box = document.getElementById(elId);
+    box.innerHTML = `<img src="${coaster.img}" alt="${coaster.name}" onerror="this.remove();this.parentNode.innerHTML='<span class=\\'photo-fallback\\'>🎢</span>';">`;
+  }
+
+  function pickNextCoaster(excludeName) {
+    const pool = COASTERS_DB.filter(c => c.name !== excludeName);
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+
+  function setupRound() {
+    locked = false;
+    currentMetric = METRICS[Math.floor(Math.random() * METRICS.length)];
+    document.getElementById("leftCard").className = "coaster-card";
+    document.getElementById("rightCard").className = "coaster-card";
+    document.getElementById("leftName").textContent = leftCoaster.name;
+    document.getElementById("leftPark").textContent = leftCoaster.park;
+    document.getElementById("leftMetricLabel").textContent = currentMetric.label;
+    document.getElementById("leftMetricVal").textContent = currentMetric.fmt(leftCoaster[currentMetric.key]);
+    renderPhoto("leftPhoto", leftCoaster);
+
+    document.getElementById("rightName").textContent = rightCoaster.name;
+    document.getElementById("rightPark").textContent = rightCoaster.park;
+    document.getElementById("rightMetricLabel").textContent = currentMetric.label;
+    document.getElementById("rightMetricVal").style.display = "none";
+    document.getElementById("guessBtns").style.display = "flex";
+    renderPhoto("rightPhoto", rightCoaster);
+  }
+
+  function startNewRun() {
+    streak = 0;
+    document.getElementById("streakPill").textContent = "🔥 Streak: 0";
+    document.getElementById("gameOverBox").classList.remove("open");
+    leftCoaster = pickNextCoaster("");
+    rightCoaster = pickNextCoaster(leftCoaster.name);
+    setupRound();
+  }
+
+  async function saveStreakToLeaderboard(finalStreak) {
+    if (finalStreak <= 0) return;
+    if (finalStreak > bestStreak) {
+      bestStreak = finalStreak;
+      localStorage.setItem("hl_best_streak", String(bestStreak));
+      document.getElementById("bestPill").textContent = `⭐ Personal Best: ${bestStreak}`;
+    }
+    const list = JSON.parse(localStorage.getItem("hl_lb_alltime") || "[]");
+    const prev = list.find(x => x.id === deviceId);
+    if (!prev || bestStreak > prev.streak) {
+      const filtered = list.filter(x => x.id !== deviceId);
+      filtered.push({ id: deviceId, name: playerUsername, streak: bestStreak, ts: Date.now() });
+      localStorage.setItem("hl_lb_alltime", JSON.stringify(filtered));
+    }
+    try {
+      const res = await fetch(`${FIREBASE_DB_URL}/hl_leaderboard/${deviceId}.json`);
+      const existing = await res.json();
+      if (!existing || bestStreak > existing.streak) {
+        await fetch(`${FIREBASE_DB_URL}/hl_leaderboard/${deviceId}.json`, {
+          method: "PUT",
+          body: JSON.stringify({ id: deviceId, name: playerUsername, streak: bestStreak, ts: Date.now() })
+        });
+      }
+    } catch (e) {}
+  }
+
+  function makeGuess(choice) {
+    if (locked) return;
+    locked = true;
+    const lv = leftCoaster[currentMetric.key];
+    const rv = rightCoaster[currentMetric.key];
+    const actual = rv > lv ? "higher" : rv < lv ? "lower" : "same";
+
+    document.getElementById("guessBtns").style.display = "none";
+    const valEl = document.getElementById("rightMetricVal");
+    valEl.textContent = currentMetric.fmt(rv);
+    valEl.style.display = "block";
+
+    if (choice === actual) {
+      streak++;
+      document.getElementById("streakPill").textContent = `🔥 Streak: ${streak}`;
+      document.getElementById("rightCard").classList.add("win");
+      saveStreakToLeaderboard(streak);
+      setTimeout(() => {
+        leftCoaster = rightCoaster;
+        rightCoaster = pickNextCoaster(leftCoaster.name);
+        setupRound();
+      }, 1250);
+    } else {
+      document.getElementById("rightCard").classList.add("lose");
+      saveStreakToLeaderboard(streak);
+      document.getElementById("gameOverText").textContent = `${rightCoaster.name}'s ${currentMetric.label.toLowerCase()} is ${currentMetric.fmt(rv)} (vs ${leftCoaster.name}: ${currentMetric.fmt(lv)}). Final streak: ${streak}!`;
+      document.getElementById("gameOverBox").classList.add("open");
+    }
+  }
+
+  async function openLeaderboard() {
+    const box = document.getElementById("lbList");
+    box.innerHTML = `<div style="text-align:center;padding:1rem;color:var(--muted);">Loading streaks...</div>`;
+    document.getElementById("lbModal").classList.add("open");
+    let entries = JSON.parse(localStorage.getItem("hl_lb_alltime") || "[]");
+    try {
+      const data = await (await fetch(`${FIREBASE_DB_URL}/hl_leaderboard.json`)).json();
+      if (data) entries = Object.values(data);
+    } catch (e) {}
+    entries.sort((a, b) => b.streak - a.streak || a.ts - b.ts);
+    const top25 = entries.slice(0, 25);
+    if (!top25.length) { box.innerHTML = `<div style="text-align:center;padding:1.2rem;color:var(--muted);">No streaks recorded yet - play a round to claim #1!</div>`; return; }
+    box.innerHTML = top25.map((it, i) => {
+      const m = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`;
+      const me = it.id === deviceId || it.name === playerUsername;
+      return `<div class="lb-row ${me ? "me" : ""}"><span class="lb-rank">${m}</span><span class="lb-name">${it.name}</span><span class="lb-score">🔥 ${it.streak}</span></div>`;
+    }).join("");
+  }
+
+  startNewRun();
+</script>
+</body>
+</html>
