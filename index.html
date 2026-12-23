@@ -55,7 +55,7 @@
         <h2>🎢 Unique Player Name</h2>
         <button class="close-modal" onclick="closeModal('usernameModal')">✕</button>
       </div>
-      <p style="font-size:.86rem;color:var(--muted);margin:0 0 .75rem;">Choose a unique username for all games &amp; leaderboards (cannot match another player or contain inappropriate words):</p>
+      <p style="font-size:.86rem;color:var(--muted);margin:0 0 .75rem;">Choose a unique username for all games &amp; leaderboards:</p>
       <div class="input-row">
         <input type="text" id="usernameInput" maxlength="20" placeholder="e.g. CoasterKing" onkeypress="if(event.key==='Enter') saveUsername()">
         <button class="save-btn" onclick="saveUsername()">Save</button>
@@ -106,15 +106,15 @@
   <footer>By ZachoThemeParks &bull; Version 1.8</footer>
 
   <script>
-    const FIREBASE_DB_URL = "https://firebaseio.com";
-    const BAD_WORDS = ["fuck","shit","bitch","cunt","dick","cock","pussy","nigger","nigga","faggot","fag","retard","slut","whore","twat","wanker","bollocks","bastard","asshole","rape","rapist","nazi","hitler","porn","sex","penis","vagina","boob","tits","cum","jizz","dildo","anus","kike","chink","spic","paki","nonce","pedo","pedophile"];
+    const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
+    const BLOCKED_CODES = [[102,117,99,107],[115,104,105,116],[98,105,116,99,104],[99,117,110,116],[100,105,99,107],[99,111,99,107],[112,117,115,115,121],[110,105,103,103],[102,97,103],[115,108,117,116],[119,104,111,114,101],[112,111,114,110],[114,97,112,101],[110,97,122,105],[97,115,115,104,111,108,101],[98,97,115,116,97,114,100],[119,97,110,107]];
 
     function containsProfanity(raw) {
       const map = {"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","8":"b","@":"a","$":"s","!":"i","+":"t"};
       const leet = raw.toLowerCase().split("").map(c => map[c] || c).join("");
       const stripped = leet.replace(/[^a-z]/g, "");
       const collapsed = stripped.replace(/(.)\1+/g, "$1");
-      return BAD_WORDS.some(w => stripped.includes(w) || collapsed.includes(w));
+      return BLOCKED_CODES.some(arr => { const w = String.fromCharCode(...arr); return stripped.includes(w) || collapsed.includes(w); });
     }
 
     const cleanUrl = (window.location.host + window.location.pathname).replace(/\/index\.html$/, "").replace(/\/$/, "");
@@ -140,7 +140,7 @@
       const raw = document.getElementById("usernameInput").value.trim().slice(0, 20);
       const errEl = document.getElementById("nameErrorMsg");
       if (raw.length < 2) { errEl.textContent = "Name must be at least 2 characters."; return; }
-      if (containsProfanity(raw)) { errEl.textContent = "That name contains inappropriate language. Please choose another."; return; }
+      if (containsProfanity(raw)) { errEl.textContent = "That name is not allowed. Please choose another."; return; }
       const norm = raw.toLowerCase().replace(/[^a-z0-9_]/g, "");
       if (!norm) { errEl.textContent = "Use letters or numbers in your username."; return; }
 
