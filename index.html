@@ -9,9 +9,12 @@
       --bg: #f8fafc;
       --card: #ffffff;
       --card-hover: #f1f5f9;
+      --panel: #e2e8f0;
       --border: #e2e8f0;
       --text: #0f172a;
       --muted: #64748b;
+      --cyan: #0284c7;
+      --accent: #f43f5e;
       --shadow: 0 10px 25px rgba(0, 0, 0, 0.06);
       --shadow-hover: 0 18px 35px rgba(0, 0, 0, 0.12);
     }
@@ -19,9 +22,12 @@
       --bg: #0b1120;
       --card: #1e293b;
       --card-hover: #263349;
+      --panel: #0f172a;
       --border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
+      --cyan: #38bdf8;
+      --accent: #f43f5e;
       --shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
       --shadow-hover: 0 18px 35px rgba(0, 0, 0, 0.55);
     }
@@ -38,10 +44,20 @@
       align-items: center;
       transition: background-color 0.3s ease, color 0.3s ease;
     }
-    .theme-toggle {
+    .top-bar {
       position: fixed;
-      top: 1rem;
-      left: 1rem;
+      top: 0;
+      left: 0;
+      right: 0;
+      padding: 0.85rem 1rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 100;
+      pointer-events: none;
+    }
+    .pill-btn {
+      pointer-events: auto;
       background: var(--card);
       color: var(--text);
       border: 1.5px solid var(--border);
@@ -51,14 +67,13 @@
       font-size: 0.85rem;
       cursor: pointer;
       box-shadow: var(--shadow);
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 0.4rem;
-      z-index: 100;
       transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1), background-color 0.3s ease;
     }
-    .theme-toggle:hover { transform: scale(1.06); }
-    .theme-toggle:active { transform: scale(0.95); }
+    .pill-btn:hover { transform: scale(1.05); }
+    .pill-btn:active { transform: scale(0.95); }
 
     header {
       text-align: center;
@@ -151,7 +166,7 @@
       justify-content: space-between;
     }
     .badge-new {
-      background: #f43f5e;
+      background: var(--accent);
       color: white;
       font-size: 0.7rem;
       font-weight: 800;
@@ -170,7 +185,7 @@
       margin-top: auto;
       display: inline-block;
       text-align: center;
-      background: #f43f5e;
+      background: var(--accent);
       color: white;
       font-weight: 800;
       font-size: 0.9rem;
@@ -178,6 +193,65 @@
       border-radius: 10px;
     }
     .coming-soon { opacity: 0.72; cursor: default; }
+
+    /* Site-Wide Username Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      z-index: 200;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-box {
+      background: var(--card);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      border-radius: 16px;
+      max-width: 420px;
+      width: 100%;
+      padding: 1.35rem;
+      box-shadow: 0 20px 45px rgba(0,0,0,0.45);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.65rem;
+    }
+    .modal-header h2 { margin: 0; font-size: 1.25rem; color: var(--cyan); }
+    .close-modal {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 0.3rem 0.65rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    .input-row { display: flex; gap: 0.5rem; }
+    input[type="text"] {
+      flex: 1;
+      padding: 0.7rem 0.85rem;
+      border-radius: 8px;
+      border: 2px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 1rem;
+    }
+    .save-btn {
+      padding: 0.7rem 1.1rem;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: white;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .status-msg { font-size: 0.84rem; margin-top: 0.55rem; min-height: 1.2rem; font-weight: 600; }
 
     footer {
       margin-top: auto;
@@ -190,15 +264,35 @@
 </head>
 <body>
 
-  <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()">🌙 Night Mode</button>
+  <div class="top-bar">
+    <button class="pill-btn" id="themeToggle" onclick="toggleTheme()">🌙 Night Mode</button>
+    <button class="pill-btn" id="hubUserBtn" onclick="openUsernameModal()">👤 Set Username</button>
+  </div>
+
+  <!-- Site-Wide Unique Username Modal -->
+  <div class="modal-backdrop" id="usernameModal">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>🎢 Choose Your Site Username</h2>
+        <button class="close-modal" onclick="closeModal()">✕</button>
+      </div>
+      <p style="font-size: 0.88rem; color: var(--muted); margin: 0 0 0.85rem 0;">
+        Your username works across every game on the site and cannot be claimed by anyone else!
+      </p>
+      <div class="input-row">
+        <input type="text" id="usernameInput" maxlength="20" placeholder="e.g. CoasterKing" onkeypress="if(event.key==='Enter') claimSiteUsername()">
+        <button class="save-btn" onclick="claimSiteUsername()">Claim</button>
+      </div>
+      <div class="status-msg" id="nameStatusMsg"></div>
+    </div>
+  </div>
 
   <header>
     <h1 class="site-logo" id="liveUrlTitle">zacho-p.github.io</h1>
-    <div class="tagline">Theme park games &amp; coaster challenges by ZachoThemParks</div>
+    <div class="tagline">Theme park games &amp; coaster challenges by ZachoThemeParks</div>
   </header>
 
   <main class="games-grid">
-    <!-- Game 1: Coastillion -->
     <a href="coastillion.html" class="game-card">
       <div class="card-art art-coastillion">
         <svg width="110" height="110" viewBox="0 0 120 120">
@@ -210,14 +304,13 @@
       <div class="card-body">
         <h2 class="card-title">
           <span>🎢 Coastillion</span>
-          <span class="badge-new">23/12/26 Live</span>
+          <span class="badge-new">Daily</span>
         </h2>
         <p class="card-desc">Climb the vertical lift hill with rarer theme park answers. Hit 100 ft to plunge over the top!</p>
         <div class="play-pill">Play Coastillion →</div>
       </div>
     </a>
 
-    <!-- Placeholder Slot 2 -->
     <div class="game-card coming-soon">
       <div class="card-art art-soon-1"><span style="font-size: 3.2rem;">🗺️</span></div>
       <div class="card-body">
@@ -226,7 +319,6 @@
       </div>
     </div>
 
-    <!-- Placeholder Slot 3 -->
     <div class="game-card coming-soon">
       <div class="card-art art-soon-2"><span style="font-size: 3.2rem;">⚡</span></div>
       <div class="card-body">
@@ -237,11 +329,12 @@
   </main>
 
   <footer>
-    By ZachoThemParks &bull; Version 1.5
+    By ZachoThemeParks &bull; Version 1.7
   </footer>
 
   <script>
-    // Automatically displays your current URL cleanly at the top!
+    const FIREBASE_DB_URL = "";
+
     const cleanUrl = (window.location.host + window.location.pathname).replace(/\/index\.html$/, "").replace(/\/$/, "");
     if (cleanUrl) {
       document.getElementById("liveUrlTitle").textContent = cleanUrl;
@@ -254,14 +347,95 @@
       document.body.classList.toggle("dark", isDark);
       document.getElementById("themeToggle").textContent = isDark ? "☀️ Light Mode" : "🌙 Night Mode";
     }
-
     function toggleTheme() {
-      const isDark = !document.body.classList.contains("dark");
-      localStorage.setItem("airtime_theme", isDark ? "dark" : "light");
+      localStorage.setItem("airtime_theme", document.body.classList.contains("dark") ? "light" : "dark");
       applyTheme();
     }
-
     applyTheme();
+
+    // Site-Wide Device ID + Unique Username Registry
+    let deviceId = localStorage.getItem("ztp_device_id");
+    if (!deviceId) {
+      deviceId = "dev_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+      localStorage.setItem("ztp_device_id", deviceId);
+    }
+
+    let siteUsername = localStorage.getItem("ztp_username") || localStorage.getItem("coastillion_username") || "";
+    if (siteUsername) {
+      localStorage.setItem("ztp_username", siteUsername);
+      localStorage.setItem("coastillion_username", siteUsername);
+    }
+
+    function updateUserBadge() {
+      document.getElementById("hubUserBtn").textContent = siteUsername ? `👤 ${siteUsername}` : "👤 Set Username";
+    }
+    function openUsernameModal() {
+      document.getElementById("usernameInput").value = siteUsername;
+      document.getElementById("nameStatusMsg").textContent = "";
+      document.getElementById("usernameModal").classList.add("open");
+      setTimeout(() => document.getElementById("usernameInput").focus(), 50);
+    }
+    function closeModal() { document.getElementById("usernameModal").classList.remove("open"); }
+
+    async function claimSiteUsername() {
+      const raw = document.getElementById("usernameInput").value.trim().slice(0, 20);
+      const statusEl = document.getElementById("nameStatusMsg");
+      if (!raw) return;
+
+      const key = raw.toLowerCase().replace(/[^a-z0-9_]/g, "");
+      if (!key) {
+        statusEl.style.color = "#f43f5e";
+        statusEl.textContent = "❌ Please use letters or numbers.";
+        return;
+      }
+
+      statusEl.style.color = "var(--muted)";
+      statusEl.textContent = "Checking availability...";
+
+      // Check local registry
+      const localRegistry = JSON.parse(localStorage.getItem("ztp_claimed_names") || "{}");
+      if (localRegistry[key] && localRegistry[key] !== deviceId) {
+        statusEl.style.color = "#f43f5e";
+        statusEl.textContent = `❌ "${raw}" is already taken! Pick another.`;
+        return;
+      }
+
+      // Check global Firebase registry if connected
+      if (FIREBASE_DB_URL) {
+        try {
+          const res = await fetch(`${FIREBASE_DB_URL}/usernames/${key}.json`);
+          const owner = await res.json();
+          if (owner && owner !== deviceId) {
+            statusEl.style.color = "#f43f5e";
+            statusEl.textContent = `❌ "${raw}" is already taken! Pick another.`;
+            return;
+          }
+          await fetch(`${FIREBASE_DB_URL}/usernames/${key}.json`, {
+            method: "PUT",
+            body: JSON.stringify(deviceId)
+          });
+        } catch (e) {}
+      }
+
+      // Release old name if changing
+      if (siteUsername) {
+        const oldKey = siteUsername.toLowerCase().replace(/[^a-z0-9_]/g, "");
+        if (oldKey && oldKey !== key && localRegistry[oldKey] === deviceId) {
+          delete localRegistry[oldKey];
+        }
+      }
+
+      localRegistry[key] = deviceId;
+      localStorage.setItem("ztp_claimed_names", JSON.stringify(localRegistry));
+      siteUsername = raw;
+      localStorage.setItem("ztp_username", siteUsername);
+      localStorage.setItem("coastillion_username", siteUsername);
+      updateUserBadge();
+      closeModal();
+    }
+
+    updateUserBadge();
+    if (!siteUsername) openUsernameModal();
   </script>
 </body>
 </html>
