@@ -1,0 +1,272 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Queue Line v2.1 - ZachoThemeParks</title>
+  <style>
+    :root { --bg:#0b1120; --card:#1e293b; --panel:#0f172a; --border:#334155; --accent:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --green:#22c55e; --text:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); overflow:hidden; height:100vh; user-select:none; }
+    .top-bar { position:fixed; top:0; left:0; right:0; padding:.7rem 1rem; display:flex; justify-content:space-between; align-items:center; z-index:100; pointer-events:none; gap:.4rem; flex-wrap:wrap; }
+    .top-group { display:flex; gap:.45rem; pointer-events:auto; flex-wrap:wrap; align-items:center; }
+    .pill { background:rgba(30,41,59,.92); backdrop-filter:blur(6px); color:var(--text); border:1px solid var(--border); padding:.42rem .85rem; border-radius:999px; font-weight:700; font-size:.82rem; cursor:pointer; text-decoration:none; }
+    .pill-gold { border-color:var(--gold); color:var(--gold); }
+    .pill-cyan { border-color:var(--cyan); color:var(--cyan); }
+    #parkCanvas { position:relative; width:100vw; height:100vh; background:radial-gradient(circle at 50% 45%, #162238 0%, #0b1120 85%); overflow:hidden; cursor:crosshair; }
+    .zone-box { position:absolute; border:2px dashed rgba(148,163,184,.25); border-radius:22px; padding:.75rem 1rem; background:rgba(15,23,42,.55); pointer-events:none; }
+    .zone-title { font-weight:800; font-size:.85rem; color:var(--cyan); letter-spacing:.4px; }
+    .zone-sub { font-size:.75rem; color:var(--muted); margin-top:.15rem; }
+    .station-zone { top:14%; left:50%; transform:translateX(-50%); width:340px; height:150px; border-color:rgba(244,63,94,.45); text-align:center; }
+    .snack-zone { bottom:16%; left:10%; width:230px; height:120px; border-color:rgba(251,191,36,.35); }
+    .photo-zone { bottom:16%; right:10%; width:230px; height:120px; border-color:rgba(56,189,248,.35); }
+    .dispatch-btn { pointer-events:auto; margin-top:.55rem; background:var(--accent); color:#fff; border:none; padding:.45rem .95rem; border-radius:999px; font-weight:800; font-size:.8rem; cursor:pointer; }
+    .dispatch-btn:disabled { opacity:.4; cursor:not-allowed; }
+    .coaster-track-svg { position:absolute; top:6%; left:50%; transform:translateX(-50%); width:560px; height:210px; pointer-events:none; opacity:.7; }
+    .remote-cursor { position:absolute; pointer-events:none; transform:translate(-4px,-4px); transition:left .12s linear, top .12s linear; z-index:40; }
+    .cursor-icon { font-size:1.35rem; filter:drop-shadow(0 3px 6px rgba(0,0,0,.65)); }
+    .cursor-tag { background:rgba(15,23,42,.9); border:1px solid var(--border); color:#fff; padding:.18rem .5rem; border-radius:999px; font-size:.72rem; font-weight:800; white-space:nowrap; margin-top:2px; display:inline-block; }
+    .cursor-tag.me { border-color:var(--cyan); color:var(--cyan); }
+    .cursor-emote { position:absolute; top:-26px; left:6px; font-size:1.35rem; animation:popFloat 1.6s ease forwards; }
+    @keyframes popFloat { 0%{opacity:0;transform:translateY(6px) scale(.6);} 20%{opacity:1;transform:translateY(0) scale(1.15);} 100%{opacity:0;transform:translateY(-22px) scale(.9);} }
+    .emote-dock { position:fixed; bottom:1rem; left:50%; transform:translateX(-50%); background:rgba(30,41,59,.92); border:1px solid var(--border); padding:.45rem .75rem; border-radius:999px; display:flex; gap:.45rem; z-index:100; }
+    .emote-btn { background:var(--panel); border:1px solid var(--border); border-radius:50%; width:38px; height:38px; font-size:1.15rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .emote-btn:hover { transform:scale(1.15); border-color:var(--cyan); }
+    .credit-tag { position:fixed; bottom:.45rem; right:.8rem; font-size:.72rem; color:var(--muted); z-index:90; }
+    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:200; align-items:center; justify-content:center; padding:1rem; }
+    .modal-backdrop.open { display:flex; }
+    .modal-box { background:var(--card); border:1.5px solid var(--border); border-radius:16px; max-width:420px; width:100%; padding:1.25rem; }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.65rem; }
+    .modal-header h2 { margin:0; font-size:1.2rem; color:var(--gold); }
+    .close-btn { background:var(--panel); border:1px solid var(--border); color:#fff; border-radius:8px; padding:.28rem .6rem; font-weight:700; cursor:pointer; }
+    .shop-grid { display:flex; flex-direction:column; gap:.5rem; margin-top:.6rem; }
+    .shop-item { display:flex; justify-content:space-between; align-items:center; background:var(--panel); border:1.5px solid var(--border); padding:.65rem .85rem; border-radius:10px; }
+    .shop-item.equipped { border-color:var(--cyan); }
+    .equip-btn { background:var(--accent); color:#fff; border:none; padding:.4rem .8rem; border-radius:8px; font-weight:800; font-size:.8rem; cursor:pointer; }
+    .equip-btn:disabled { background:#334155; color:#94a3b8; cursor:not-allowed; }
+  </style>
+</head>
+<body>
+
+<div class="top-bar">
+  <div class="top-group">
+    <a class="pill" href="index.html">← Hub</a>
+    <span class="pill pill-cyan" id="onlinePill">🟢 1 in Queue</span>
+  </div>
+  <div class="top-group">
+    <span class="pill" id="timePill">⏱️ 0m in Park</span>
+    <button class="pill pill-gold" onclick="openShop()">🛒 Cursor Shop</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="shopModal" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>🛒 Cursor Shop</h2>
+      <button class="close-btn" onclick="document.getElementById('shopModal').classList.remove('open')">✕</button>
+    </div>
+    <div style="font-size:.83rem;color:var(--muted);" id="shopTimeInfo">Stay in Queue Line to unlock rare cursors!</div>
+    <div class="shop-grid" id="shopGrid"></div>
+  </div>
+</div>
+
+<div id="parkCanvas">
+  <svg class="coaster-track-svg" viewBox="0 0 560 210">
+    <path id="miniTrack" d="M 110 155 L 250 155 C 290 155, 310 35, 355 35 C 400 35, 420 155, 470 155 C 520 155, 520 75, 470 75 L 110 75 C 60 75, 60 155, 110 155 Z" fill="none" stroke="#f43f5e" stroke-width="5" stroke-dasharray="8,6"/>
+    <circle id="miniTrain" cx="110" cy="155" r="8" fill="#fbbf24" stroke="#0f172a" stroke-width="2.5"/>
+  </svg>
+
+  <div class="zone-box station-zone">
+    <div class="zone-title">🎢 COASTER STATION</div>
+    <div class="zone-sub" id="stationStatus">Move cursor here &amp; dispatch the train!</div>
+    <button class="dispatch-btn" id="dispatchBtn" onclick="triggerDispatch()">🚦 Dispatch Train</button>
+  </div>
+
+  <div class="zone-box snack-zone">
+    <div class="zone-title">🍿 CHURRO &amp; POPCORN CART</div>
+    <div class="zone-sub">Grab snacks while waiting in line</div>
+  </div>
+
+  <div class="zone-box photo-zone">
+    <div class="zone-title">📸 ON-RIDE PHOTO BOOTH</div>
+    <div class="zone-sub">Strike a pose for the camera!</div>
+  </div>
+</div>
+
+<div class="emote-dock">
+  <button class="emote-btn" onclick="sendEmote('🎢')">🎢</button>
+  <button class="emote-btn" onclick="sendEmote('😱')">😱</button>
+  <button class="emote-btn" onclick="sendEmote('🍿')">🍿</button>
+  <button class="emote-btn" onclick="sendEmote('🙌')">🙌</button>
+  <button class="emote-btn" onclick="sendEmote('📸')">📸</button>
+</div>
+
+<div class="credit-tag">By ZachoThemeParks &bull; Version 2.1</div>
+
+<script>
+  const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
+  const CURSORS = [
+    { id: "arrow", icon: "↖️", name: "Standard Pointer", mins: 0 },
+    { id: "popcorn", icon: "🍿", name: "Popcorn Bucket", mins: 5 },
+    { id: "ticket", icon: "🎟️", name: "FastTrack Pass", mins: 10 },
+    { id: "coaster", icon: "🎢", name: "Coaster Train", mins: 20 },
+    { id: "crown", icon: "👑", name: "Golden Enthusiast Crown", mins: 30 }
+  ];
+
+  let deviceId = localStorage.getItem("coastillion_device_id");
+  if (!deviceId) { deviceId = "dev_" + Math.random().toString(36).slice(2) + Date.now(); localStorage.setItem("coastillion_device_id", deviceId); }
+  const playerName = localStorage.getItem("coastillion_username") || ("Guest-" + deviceId.slice(-4));
+
+  let totalSeconds = Number(localStorage.getItem("queueline_seconds") || "0");
+  let equippedId = localStorage.getItem("queueline_cursor") || "arrow";
+  let myX = 50, myY = 55, myEmote = "", emoteTs = 0, lastPush = 0, lastDispatchSeen = 0;
+
+  function getEquippedIcon() {
+    const found = CURSORS.find(c => c.id === equippedId);
+    return found ? found.icon : "↖️";
+  }
+
+  function updateTimeUI() {
+    const mins = Math.floor(totalSeconds / 60);
+    document.getElementById("timePill").textContent = `⏱️ ${mins}m in Park`;
+  }
+  updateTimeUI();
+
+  setInterval(() => {
+    totalSeconds++;
+    localStorage.setItem("queueline_seconds", String(totalSeconds));
+    if (totalSeconds % 15 === 0) updateTimeUI();
+  }, 1000);
+
+  function openShop() {
+    const mins = Math.floor(totalSeconds / 60);
+    document.getElementById("shopTimeInfo").textContent = `Your time in Queue Line: ${mins} min${mins === 1 ? "" : "s"}`;
+    document.getElementById("shopGrid").innerHTML = CURSORS.map(c => {
+      const unlocked = mins >= c.mins;
+      const isEq = equippedId === c.id;
+      const btnText = isEq ? "Equipped" : unlocked ? "Equip" : `🔒 ${c.mins} mins`;
+      return `<div class="shop-item ${isEq ? "equipped" : ""}">
+        <div><strong>${c.icon} ${c.name}</strong><div style="font-size:.75rem;color:var(--muted);">Unlocks at ${c.mins} mins</div></div>
+        <button class="equip-btn" ${(!unlocked || isEq) ? "disabled" : ""} onclick="equipCursor('${c.id}')">${btnText}</button>
+      </div>`;
+    }).join("");
+    document.getElementById("shopModal").classList.add("open");
+  }
+
+  function equipCursor(id) {
+    equippedId = id;
+    localStorage.setItem("queueline_cursor", id);
+    openShop();
+    pushPresence(true);
+  }
+
+  function sendEmote(emoji) {
+    myEmote = emoji;
+    emoteTs = Date.now();
+    pushPresence(true);
+  }
+
+  async function pushPresence(force = false) {
+    const now = Date.now();
+    if (!force && now - lastPush < 180) return;
+    lastPush = now;
+    try {
+      await fetch(`${FIREBASE_DB_URL}/queueline/players/${deviceId}.json`, {
+        method: "PUT",
+        body: JSON.stringify({ id: deviceId, name: playerName, x: myX, y: myY, icon: getEquippedIcon(), emote: myEmote, emoteTs, ts: now })
+      });
+    } catch (e) {}
+  }
+
+  const canvas = document.getElementById("parkCanvas");
+  function handleMove(clientX, clientY) {
+    myX = Math.max(2, Math.min(96, +(clientX / window.innerWidth * 100).toFixed(2)));
+    myY = Math.max(8, Math.min(94, +(clientY / window.innerHeight * 100).toFixed(2)));
+    renderLocalCursor();
+    pushPresence(false);
+  }
+  canvas.addEventListener("mousemove", e => handleMove(e.clientX, e.clientY));
+  canvas.addEventListener("touchmove", e => { if (e.touches[0]) handleMove(e.touches[0].clientX, e.touches[0].clientY); }, { passive: true });
+
+  function renderLocalCursor() {
+    let el = document.getElementById("cur_" + deviceId);
+    if (!el) {
+      el = document.createElement("div");
+      el.id = "cur_" + deviceId;
+      el.className = "remote-cursor";
+      canvas.appendChild(el);
+    }
+    el.style.left = myX + "%";
+    el.style.top = myY + "%";
+    const showEmote = myEmote && (Date.now() - emoteTs < 1700);
+    el.innerHTML = `${showEmote ? `<div class="cursor-emote">${myEmote}</div>` : ""}<div class="cursor-icon">${getEquippedIcon()}</div><div class="cursor-tag me">${playerName}</div>`;
+  }
+
+  async function triggerDispatch() {
+    const btn = document.getElementById("dispatchBtn");
+    btn.disabled = true;
+    try {
+      await fetch(`${FIREBASE_DB_URL}/queueline/dispatch.json`, { method: "PUT", body: JSON.stringify({ by: playerName, ts: Date.now() }) });
+    } catch (e) {}
+    setTimeout(() => { btn.disabled = false; }, 3500);
+  }
+
+  function runMiniTrainAnimation() {
+    const path = document.getElementById("miniTrack");
+    const train = document.getElementById("miniTrain");
+    const len = path.getTotalLength();
+    const start = performance.now();
+    function step(now) {
+      const t = Math.min((now - start) / 2800, 1);
+      const pt = path.getPointAtLength(t * len);
+      train.setAttribute("cx", pt.x);
+      train.setAttribute("cy", pt.y);
+      if (t < 1) requestAnimationFrame(step);
+    }
+    requestAnimationFrame(step);
+  }
+
+  async function syncWorld() {
+    try {
+      const data = await (await fetch(`${FIREBASE_DB_URL}/queueline.json`)).json();
+      const now = Date.now();
+      const players = data && data.players ? Object.values(data.players) : [];
+      const active = players.filter(p => now - p.ts < 15000);
+      document.getElementById("onlinePill").textContent = `🟢 ${Math.max(1, active.length)} in Queue`;
+
+      const activeIds = new Set(active.map(p => p.id));
+      activeIds.add(deviceId);
+      document.querySelectorAll(".remote-cursor").forEach(node => {
+        if (!activeIds.has(node.id.replace("cur_", ""))) node.remove();
+      });
+
+      active.forEach(p => {
+        if (p.id === deviceId) return;
+        let el = document.getElementById("cur_" + p.id);
+        if (!el) {
+          el = document.createElement("div");
+          el.id = "cur_" + p.id;
+          el.className = "remote-cursor";
+          canvas.appendChild(el);
+        }
+        el.style.left = p.x + "%";
+        el.style.top = p.y + "%";
+        const showEmote = p.emote && (now - p.emoteTs < 1700);
+        el.innerHTML = `${showEmote ? `<div class="cursor-emote">${p.emote}</div>` : ""}<div class="cursor-icon">${p.icon || "↖️"}</div><div class="cursor-tag">${p.name}</div>`;
+      });
+
+      if (data && data.dispatch && data.dispatch.ts > lastDispatchSeen && now - data.dispatch.ts < 5000) {
+        lastDispatchSeen = data.dispatch.ts;
+        document.getElementById("stationStatus").textContent = `🚦 Dispatched by ${data.dispatch.by}!`;
+        runMiniTrainAnimation();
+      }
+    } catch (e) {}
+  }
+
+  renderLocalCursor();
+  pushPresence(true);
+  setInterval(() => pushPresence(true), 4000);
+  setInterval(syncWorld, 450);
+</script>
+</body>
+</html>
