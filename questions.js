@@ -128,5 +128,70 @@ const RAW_DAYS = [
         ]
       }
     ]
+  },
+    {
+    date: "24/12/26",
+    questions: [
+      {
+        prompt: "1. Name a Theme Park That Hosts a Major Winter / Christmas Event",
+        items: [
+          ["Alton Towers",10,"christmas at alton towers"],["Hyde Park Winter Wonderland",10,"winter wonderland","winter wonderland hyde park"],["Disneyland Paris",10,"disney enchanted christmas"],["Europa-Park",15,"winter magic","hallowinter"],["Efteling",15,"winter efteling"],["Phantasialand",15,"wintertraum"],["Chessington World of Adventures",15,"chessington","winters tail"],["Paultons Park",20,"celebration of christmas"],["Drayton Manor",20,"magical christmas"],["Legoland Windsor",20,"legoland at christmas"],["Tivoli Gardens",20,"christmas in tivoli"],["Liseberg",20,"christmas at liseberg"],["Walt Disney World",20,"magic kingdom","epcot"],["Universal Orlando Resort",20,"universal studios florida","islands of adventure"],["Dollywood",25,"smoky mountain christmas"],["Hersheypark",25,"christmas candylane"],["Busch Gardens Williamsburg",25,"christmas town"],["Busch Gardens Tampa Bay",25],["PortAventura World",30,"portaventura","portaventura park"],["Parc Astérix",30,"parc asterix","gaulish christmas"],["Blackpool Pleasure Beach",30,"winter warm up"],["Energylandia",35,"winter kingdom"],["Gardaland",35,"gardaland magic winter"],["Parque Warner Madrid",35],["Toverland",40,"winter feelings"],["Plopsaland De Panne",40,"winter magic"],["Walibi Belgium",40,"walibi winter"],["Knott's Berry Farm",40,"knotts merry farm"],["Silver Dollar City",45,"an old time christmas"],["Kings Island",45,"winterfest"],["Carowinds",45],["Canada's Wonderland",45],["Cedar Point",50],["SeaWorld Orlando",50],["Tokyo Disney Resort",50,"tokyo disneyland","tokyo disneysea"],["Universal Studios Japan",50],["Lightwater Valley",55],["Fantasy Island",55],["Gulliver's Kingdom",55,"gullivers world","gullivers land","gullivers valley"],["Gröna Lund",60,"grona lund"],["Movie Park Germany",60],["Attractiepark Slagharen",65,"winter slagharen"],["Mirabilandia",65],["Nigloland",70,"niglonoel"],["Tripsdrill",70,"winterwunderwald"],["Emerald Park",75,"jingle fest"],["Crealy Theme Park",75,"crealy"],["Sundown Adventureland",80],["Kennywood",80,"holiday lights"],["Lake Compounce",85],["Knoebels",85],["Lotte World",90],["Everland",90],["Warner Bros. Movie World",95,"white christmas"],["Puy du Fou",95,"le grand noel"],["Tweetsie Railroad",100],["Santa's Village",100,"santas village nh"],["Dutch Wonderland",100],["Rathwood",100]
+        ]
+      },
+      {
+        prompt: "2. Name a Roller Coaster with a Winter, Ice, Snow, or Arctic Theme",
+        items: [
+          ["Expedition Everest",10],["Matterhorn Bobsleds",10,"matterhorn"],["Ice Breaker",15],["Arctic Rescue",15],["Alpengeist",15],["Avalanche",20],["AlpenFury",25,"alpenfury"],["Mr. Freeze",25,"mr freeze reverse blast"],["Penguin Trek",25],["Schweizer Bobbahn",30,"swiss bob run"],["Flying Turns",35],["Polar X-plorer",35,"polar xplorer"],["Wandering Oaken's Sliding Sleighs",40,"wandering oakens sliding sleighs"],["Big Grizzly Mountain Runaway Mine Cars",40,"big grizzly mountain"],["Disaster Transport",45,"avalanche run"],["Alpine Bobsled",45],["La Vibora",50],["Bob",50],["Alpenexpress Enzian",55],["Batman & Robin: The Chiller",55,"the chiller"],["Ice Mountain",60],["Bavarian Beetle",65],["Polar Coaster",70],["Alpen Blitz",75],["Yeti Trek",80],["Arctic Blast",85],["Gletscherblitz",90,"glacier run"],["Polar Explorer",95],["Walrus Splash",100],["Frostbite",100],["Munich Autobahn",100],["Glissade",100]
+        ]
+      },
+      {
+        prompt: "3. Name a Roller Coaster Located in Germany",
+        items: [
+          ["Taron",10],["Silver Star",10],["Blue Fire",10,"blue fire megacoaster"],["Voltron Nevera",10,"voltron"],["F.L.Y.",15,"fly"],["Expedition GeForce",15,"geforce"],["Wodan Timbur Coaster",15,"wodan"],["Black Mamba",15],["Colossos",20,"colossos kampf der giganten"],["Der Schwur des Kärnan",20,"karnan","schwur des karnan"],["Euro-Mir",20,"euromir"],["Eurosat - CanCan Coaster",20,"eurosat","cancan coaster"],["Flug der Dämonen",25,"flug der damonen"],["Krake",25],["Desert Race",25],["Winja's Fear",25,"winjas fear","winjas force","winjas"],["Colorado Adventure",30],["Raik",30],["Crazy Bats",30,"temple of the night hawk"],["Star Trek: Operation Enterprise",30],["Van Helsing's Factory",35],["Flucht von Novgorod",35,"fluch von novgorod"],["Nessie",35],["Karacho",40],["Hals-über-Kopf",40,"hals uber kopf"],["Mammut",40],["Sky Scream",45],["Big Loop",45],["Olympia Looping",45],["Alpina Bahn",50],["Arthur",50],["Matterhorn-Blitz",50,"matterhorn blitz"],["Poseidon",55],["Atlantica SuperSplash",55],["Schweizer Bobbahn",55],["Bandit",60],["Limit",60,"toxic garden"],["Huracan",65],["Freischütz",70,"freischutz"],["Dynamite",75],["El Toro",75],["Sky Wheel",80],["Höllenblitz",80,"hollenblitz"],["G'sengte Sau",85,"gsengte sau"],["Volldampf",85],["Maximus",90],["Devil's Mine",95,"devils mine"],["Wilde Hilde",100],["Firlefranz",100],["Cop Car Chase",100],["Superwirbel",100]
+        ]
+      },
+      {
+        prompt: "4. Name a Roller Coaster with a Top Speed of 80 mph or Faster",
+        items: [
+          ["Falcons Flight",10],["Formula Rossa",10],["Kingda Ka",10],["Top Thrill 2",10,"top thrill dragster","tt2","ttd"],["Stealth",15],["Hyperia",15],["Red Force",15],["Millennium Force",15],["Fury 325",15],["Do-Dodonpa",20,"dodonpa"],["Leviathan",20],["Orion",20],["Pantherian",20,"intimidator 305"],["Shambhala",20],["Hyperion",25],["Steel Dragon 2000",25],["Superman: Escape from Krypton",25],["The Big One",25,"pepsi max big one","big one"],["Furius Baco",30],["Xcelerator",30],["Goliath",30],["Titan",35],["Phantom's Revenge",35,"phantoms revenge"],["Fujiyama",40],["Thunder Dolphin",45],["Tower of Terror II",50,"tower of terror"],["Tormenta Rampaging Run",55],["Hypersonic XLC",65],["Desperado",70],["Ring°Racer",75,"ring racer","ringracer"],["Bullet Coaster",80],["Coaster Through the Clouds",85],["Extreme Rusher",90],["OCT Thrust SSC1000",95],["Light Speed",100]
+        ]
+      },
+      {
+        prompt: "5. Name a Roller Coaster Manufactured by Vekoma",
+        items: [
+          ["F.L.Y.",10,"fly"],["Expedition Everest",10],["TRON Lightcycle / Run",10,"tron","tron lightcycle power run"],["Guardians of the Galaxy: Cosmic Rewind",10,"cosmic rewind"],["Infusion",15],["Boomerang",15],["Rock 'n' Roller Coaster",15,"avengers assemble flight force"],["Space Mountain",15,"hyperspace mountain"],["Big Thunder Mountain",15,"big thunder mountain railroad"],["Seven Dwarfs Mine Train",20],["Lech Coaster",20],["Abyssus",20],["Fønix",25,"fonix"],["Hals-über-Kopf",25,"hals uber kopf"],["Battlestar Galactica",25],["Python",25],["Corkscrew",25],["Kumali",30],["Velocity",30],["Booster Bike",30],["Colorado Adventure",30],["Raik",30],["Velociraptor",35],["Good Gravy!",35,"good gravy"],["Big Bear Mountain",35],["Jubilee Odyssey",40,"the odyssey"],["Na Fianna Force",40],["Formula",45],["Flash: Vertical Velocity",45,"the flash vertical velocity"],["Siren's Curse",45,"sirens curse"],["Nighthawk",50],["Batwing",50],["Firehawk",50],["Goliath",50],["Aftershock",50],["Stunt Fall",55],["Sidewinder",55,"jolly rancher remix"],["Flying Cobras",55],["Speed of Sound",55],["Wipeout",60],["Vampire",60],["Condor",60],["Mayan",65],["Blue Tornado",65],["Flight of the Hippogriff",70],["Big Grizzly Mountain Runaway Mine Cars",70,"big grizzly mountain"],["Calamity Mine",75],["Invertigo",75],["Gravity Max",80],["Circuit Breaker",85],["Wrath of Zeus",90],["Superwirbel",95],["Two-Face: The Flip Side",100,"two face"],["Orphan Rocker",100],["Chaos",100]
+        ]
+      },
+      {
+        prompt: "6. Name a Theme Park in the UK Outside of England",
+        items: [
+          ["Oakwood Theme Park",10,"oakwood"],["Folly Farm",15,"folly farm adventure park"],["Barry Island Pleasure Park",15,"barry island"],["M&D's Scotland's Theme Park",20,"m&ds","m and ds","mds"],["Tir Prince",25,"tir prince family funfair"],["Landmark Forest Adventure Park",30,"landmark"],["Codona's",30,"codonas"],["Loudoun Castle",35],["Blair Drummond Safari Park",40,"blair drummond"],["Coney Beach Pleasure Park",45,"coney beach"],["GreenWood Family Park",50,"greenwood"],["Knightly's Fun Park",60,"knightlys"],["Curry's Fun Park Portrush",65,"barrys amusements","barrys"],["Dinosaur Park Tenby",70],["Heads of Ayr Farm Park",75,"heads of ayr"],["Ocean Beach Amusement Park",80,"ocean beach rhyl"],["Pickie Funpark",85],["Storybook Glen",90,"the den and the glen"],["Gypsy Wood Park",95],["Craigtoun Country Park",100],["Carnfunnock Country Park",100]
+        ]
+      },
+      {
+        prompt: "7. Name a Roller Coaster with a Vertical Lift Hill (90 Degrees Straight Up)",
+        items: [
+          ["Saw - The Ride",10,"saw","saw the ride"],["Takabisha",15],["TMNT Shellraiser",15,"shellraiser"],["Cannibal",15],["Rage",20],["Speed: No Limits",20,"speed no limits"],["Fahrenheit",20],["Der Schwur des Kärnan",25,"karnan","schwur des karnan"],["Flucht von Novgorod",25,"fluch von novgorod"],["Mystery Mine",25],["Hollywood Rip Ride Rockit",25,"rip ride rockit"],["Mumbo Jumbo",30],["Dare Devil Dive",30],["HangTime",30],["Cobra's Curse",30,"cobras curse"],["Monster",35],["Steel Hawg",35],["Winja's Fear",35,"winjas fear","winjas force","winjas"],["Timber Drop",40],["Green Lantern Coaster",40,"green lantern"],["G-Force",40,"g force"],["Impulse",45],["Wicked",45],["Matterhorn-Blitz",45,"matterhorn blitz"],["Untamed",50],["SpongeBob's Rock Bottom Plunge",50,"rock bottom plunge"],["Typhoon",55],["Vild-Svinet",60,"vild svinet"],["Falcon",60],["Huracan",65],["Tantrum",65],["Defiance",70],["Abyss",70],["El Loco",75],["Sky Wheel",75],["Abismo",80],["Ukko",85],["Hydrus",85],["X-Coaster",90],["BuzzSaw",90],["Crazy Bird",95],["Hidden Anaconda",100],["Eurofighter",100]
+        ]
+      },
+      {
+        prompt: "8. Name a Roller Coaster at Disneyland Paris (Either Park)",
+        items: [
+          ["Big Thunder Mountain",10,"big thunder mountain railroad"],["Star Wars Hyperspace Mountain",15,"hyperspace mountain","space mountain","space mountain mission 2"],["Crush's Coaster",15,"crushs coaster"],["Avengers Assemble: Flight Force",20,"flight force","rock n roller coaster"],["Indiana Jones and the Temple of Peril",25,"indiana jones","indiana jones et le temple du peril"],["RC Racer",35],["Casey Jr. - le Petit Train du Cirque",60,"casey jr","casey junior"]
+        ]
+      },
+      {
+        prompt: "9. Name a Roller Coaster Featuring a Trick Track, Drop Track, or Switch Track",
+        items: [
+          ["TH13TEEN",10,"thirteen","13"],["Hagrid's Magical Creatures Motorbike Adventure",10,"hagrids","hagrids motorbike"],["Expedition Everest",15],["Pantheon",15],["Toutatis",15],["Top Thrill 2",20,"tt2"],["Voltron Nevera",20,"voltron"],["Guardians of the Galaxy: Cosmic Rewind",20,"cosmic rewind"],["Revenge of the Mummy",20,"the mummy"],["Harry Potter and the Escape from Gringotts",25,"escape from gringotts"],["Gold Rush",25],["Verbolten",30],["Winja's Fear",30,"winjas fear","winjas force","winjas"],["Siren's Curse",35,"sirens curse"],["Polar X-plorer",35,"polar xplorer"],["DarKoaster",40,"darkoaster"],["Uncharted: The Enigma of Penitence",40,"uncharted"],["Mission Ferrari",45],["Cannibal",45],["Pulsar",50],["Ice Breaker",50],["Sandy's Blasting Bronco",55],["FireChaser Express",55],["Good Gravy!",55,"good gravy"],["Velociraptor",60],["Raik",60],["Fury",65],["Star Trek: Operation Enterprise",65],["Big Grizzly Mountain Runaway Mine Cars",65,"big grizzly mountain"],["Pégase Express",70,"pegase express"],["Objectif Mars",70],["Movie Park Studio Tour",70],["Steel Taipan",75],["Aquaman: Power Wave",75],["Soaring with Dragon",80],["Gravity Max",85],["Circuit Breaker",85],["Shivering Timbers",90],["Boulder Dash",90],["Switchback",95],["Tweestryd",100]
+        ]
+      },
+      {
+        prompt: "10. Name a Roller Coaster That Opened in 2024, 2025, or 2026",
+        items: [
+          ["Hyperia",10],["Voltron Nevera",10,"voltron"],["Top Thrill 2",10,"tt2"],["Falcons Flight",10],["Nemesis Reborn",15],["Gold Rush",15],["Stardust Racers",15],["AlpenFury",20,"alpenfury"],["Siren's Curse",20,"sirens curse"],["Wrath of Rakshasa",20],["Iron Menace",20],["Good Gravy!",25,"good gravy"],["Phoenix Rising",25],["Penguin Trek",25],["Donkey Kong: Mine Cart Madness",25,"mine cart madness"],["Hiccup's Wing Gliders",30,"hiccups wing gliders"],["Curse of the Werewolf",30],["The Flash: Vertical Velocity",30,"flash vertical velocity"],["Rapterra",35],["Big Bad Wolf: The Wolf's Revenge",35,"big bad wolf"],["Tormenta Rampaging Run",35],["Fast & Furious: Hollywood Drift",40,"hollywood drift"],["Minifigure Speedway",40],["Bluey Coaster",40,"bluey the ride"],["YoY",45],["Mecalodon",45],["Fire in the Hole",45],["Na Fianna Force",50],["All-American Triple Loop",50],["Georgia Gold Rusher",55,"georgia surfer"],["Quantum Accelerator",55],["Wiener Looping",60],["Mahuka",60],["Bobcat",65],["Snoopy's Soap Box Racers",70],["Circuit Breaker",75],["Palindrome",80],["Iron Rattler",80],["Spitfire",85],["Night Flight Expedition",85],["Barracuda Strike",90],["Bakunawa",90],["Midnight Flyer",95],["The Quest",95],["Firlefranz",100]
+        ]
+      }
+    ]
   }
 ];
