@@ -18,17 +18,16 @@
     .global-home-pill { display:inline-block; margin-top:.7rem; background:var(--card); border:1px solid var(--border); padding:.35rem .85rem; border-radius:999px; font-size:.82rem; font-weight:700; color:var(--cyan); box-shadow:var(--shadow); }
     .games-grid { width:100%; max-width:920px; padding:0 1.25rem; display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:1.5rem; margin-bottom:4rem; }
     .game-card { background:var(--card); border:1.5px solid var(--border); border-radius:18px; overflow:hidden; text-decoration:none; color:var(--text); box-shadow:var(--shadow); display:flex; flex-direction:column; transition:transform .25s,box-shadow .25s,background-color .25s; }
-    .game-card:hover:not(.coming-soon) { transform:translateY(-6px) scale(1.015); box-shadow:var(--shadow-hover); background:var(--card-hover); }
+    .game-card:hover { transform:translateY(-6px) scale(1.015); box-shadow:var(--shadow-hover); background:var(--card-hover); }
     .card-art { height:155px; display:flex; align-items:center; justify-content:center; }
     .art-coastillion { background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#f43f5e 160%); }
-    .art-soon-1 { background:linear-gradient(135deg,#0284c7 0%,#38bdf8 100%); }
-    .art-soon-2 { background:linear-gradient(135deg,#7c3aed 0%,#c084fc 100%); }
+    .art-queue { background:linear-gradient(135deg,#0284c7 0%,#38bdf8 100%); }
+    .art-hl { background:linear-gradient(135deg,#7c3aed 0%,#c084fc 100%); }
     .card-body { padding:1.15rem 1.25rem 1.3rem; display:flex; flex-direction:column; flex:1; }
     .card-title { font-size:1.25rem; font-weight:800; margin:0 0 .35rem; display:flex; align-items:center; justify-content:space-between; }
     .badge-new { background:#f43f5e; color:#fff; font-size:.7rem; font-weight:800; padding:.2rem .55rem; border-radius:999px; text-transform:uppercase; }
     .card-desc { margin:0 0 1rem; font-size:.9rem; color:var(--muted); line-height:1.4; }
     .play-pill { margin-top:auto; text-align:center; background:#f43f5e; color:#fff; font-weight:800; font-size:.9rem; padding:.6rem 1rem; border-radius:10px; }
-    .coming-soon { opacity:.72; cursor:default; }
     footer { margin-top:auto; padding:1.5rem; font-size:.82rem; color:var(--muted); text-align:center; }
     .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:200; align-items:center; justify-content:center; padding:1rem; }
     .modal-backdrop.open { display:flex; }
@@ -36,7 +35,7 @@
     .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.65rem; }
     .modal-header h2 { margin:0; font-size:1.2rem; color:var(--gold); }
     .close-modal { background:var(--panel); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.28rem .6rem; font-weight:700; cursor:pointer; }
-    .name-preview { background:var(--panel); border:2px solid var(--cyan); border-radius:12px; padding:.8rem; text-align:center; font-size:1.22rem; font-weight:900; color:var(--cyan); margin-bottom:.75rem; letter-spacing:-.2px; }
+    .name-preview { background:var(--panel); border:2px solid var(--cyan); border-radius:12px; padding:.8rem; text-align:center; font-size:1.22rem; font-weight:900; color:var(--cyan); margin-bottom:.75rem; }
     .roll-grid { display:grid; grid-template-columns:1fr 1fr .75fr; gap:.45rem; margin-bottom:.6rem; }
     .roll-btn { background:var(--panel); border:1.5px solid var(--border); color:var(--text); border-radius:8px; padding:.55rem .4rem; font-weight:700; font-size:.8rem; cursor:pointer; }
     .roll-btn:hover { border-color:var(--cyan); color:var(--cyan); }
@@ -96,26 +95,26 @@
       </div>
     </a>
 
-    <div class="game-card coming-soon">
-      <div class="card-art art-soon-1"><span style="font-size:3.2rem;">🗺️</span></div>
+    <a href="queueline.html" class="game-card">
+      <div class="card-art art-queue"><span style="font-size:3.2rem;">🎢</span></div>
       <div class="card-body">
-        <h2 class="card-title"><span>Park Guesser</span></h2>
-        <p class="card-desc">Coming soon - guess the theme park from aerial track layouts.</p>
+        <h2 class="card-title"><span>🟢 Queue Line</span><span class="badge-new" style="background:#0284c7;">Live</span></h2>
+        <p class="card-desc">Hang out live with other coaster fans, dispatch trains, and unlock cursors in the shop!</p>
+        <div class="play-pill" style="background:#0284c7;">Enter Queue Line →</div>
       </div>
-    </div>
+    </a>
 
-      <a href="higherlower.html" class="game-card">
-      <div class="card-art art-soon-2"><span style="font-size:3.2rem;">⚡</span></div>
+    <a href="higherlower.html" class="game-card">
+      <div class="card-art art-hl"><span style="font-size:3.2rem;">⚡</span></div>
       <div class="card-body">
-        <h2 class="card-title"><span>⚡ Coaster Higher/Lower</span><span class="badge-new">New</span></h2>
+        <h2 class="card-title"><span>⚡ Coaster Higher/Lower</span><span class="badge-new" style="background:#7c3aed;">New</span></h2>
         <p class="card-desc">Compare coaster heights, top speeds, and opening years to build an all-time streak!</p>
         <div class="play-pill" style="background:#7c3aed;">Play Higher/Lower →</div>
       </div>
     </a>
-
   </main>
 
-  <footer>By ZachoThemeParks &bull; Version 1.9</footer>
+  <footer>By ZachoThemeParks &bull; Version 2.1</footer>
 
   <script>
     const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
