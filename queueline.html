@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Queue Line v2.3 - ZachoThemeParks</title>
+  <title>Queue Line v2.4 - ZachoThemeParks</title>
   <style>
     :root { --bg:#0b1120; --card:#1e293b; --panel:#0f172a; --border:#334155; --accent:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --text:#f8fafc; --muted:#94a3b8; }
     * { box-sizing:border-box; }
@@ -15,13 +15,15 @@
     .pill-cyan { border-color:var(--cyan); color:var(--cyan); }
     #viewport { position:fixed; inset:0; overflow:hidden; cursor:grab; }
     #viewport:active { cursor:grabbing; }
-    #world { position:absolute; width:3000px; height:1688px; left:0; top:0; background:#228b3b url('parkmap2.png') center/100% 100% no-repeat; transform-origin:0 0; }
+    #world { position:absolute; width:3000px; height:1688px; left:0; top:0; background:#228b3b url('parkmap3.png') center/100% 100% no-repeat; transform-origin:0 0; }
     .ride-svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-    .send-hitbox { position:absolute; left:84.4%; top:40.4%; transform:translate(-50%,-50%); width:74px; height:52px; border-radius:12px; background:rgba(239,68,68,.28); border:2.5px solid #fff; color:#fff; font-weight:900; font-size:.72rem; cursor:pointer; z-index:40; box-shadow:0 4px 12px rgba(0,0,0,.5); display:flex; align-items:center; justify-content:center; }
-    .send-hitbox:hover { background:rgba(239,68,68,.55); transform:translate(-50%,-50%) scale(1.06); }
-    .send-hitbox:disabled { opacity:.4; cursor:not-allowed; }
+    /* Transparent hitboxes aligned directly over your painted SEND button and Photo booth */
+    .send-hitbox { position:absolute; left:84.5%; top:38.0%; transform:translate(-50%,-50%); width:68px; height:52px; border-radius:50%; background:transparent; border:2px solid transparent; cursor:pointer; z-index:40; }
+    .send-hitbox:hover:not(:disabled) { border-color:rgba(255,255,255,.85); box-shadow:0 0 16px rgba(244,63,94,.8); }
+    .send-hitbox:disabled { cursor:not-allowed; }
+    .photo-hitbox { position:absolute; left:96.8%; top:89.2%; transform:translate(-50%,-50%); width:95px; height:115px; border-radius:10px; background:transparent; border:2px solid transparent; cursor:pointer; z-index:40; }
+    .photo-hitbox:hover { border-color:rgba(56,189,248,.85); box-shadow:0 0 16px rgba(56,189,248,.75); }
     .status-toast { position:fixed; top:3.7rem; left:50%; transform:translateX(-50%); background:rgba(15,23,42,.94); border:1.5px solid var(--gold); color:var(--gold); padding:.38rem 1rem; border-radius:999px; font-size:.82rem; font-weight:800; z-index:125; display:none; pointer-events:none; }
-    /* Center-locked local cursor */
     #localCenterCursor { position:fixed; left:50%; top:50%; transform:translate(-12px,-12px); pointer-events:none; z-index:110; text-align:left; }
     .cursor-node { position:absolute; pointer-events:none; z-index:60; transform:translate(-12px,-12px); transition:left .11s linear, top .11s linear; }
     .cursor-row { display:flex; align-items:center; gap:4px; }
@@ -38,7 +40,7 @@
     .key-hint { position:absolute; bottom:-3px; right:-3px; background:var(--accent); color:#fff; font-size:.62rem; font-weight:900; width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
     .hint-pill { position:fixed; bottom:4.3rem; left:50%; transform:translateX(-50%); background:rgba(15,23,42,.82); color:var(--muted); padding:.25rem .75rem; border-radius:999px; font-size:.74rem; font-weight:700; z-index:115; pointer-events:none; white-space:nowrap; }
     .credit-tag { position:fixed; bottom:.45rem; right:.8rem; font-size:.72rem; color:rgba(255,255,255,.85); text-shadow:0 1px 3px #000; z-index:90; pointer-events:none; }
-    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.75); z-index:200; align-items:center; justify-content:center; padding:1rem; }
+    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.78); z-index:200; align-items:center; justify-content:center; padding:1rem; }
     .modal-backdrop.open { display:flex; }
     .modal-box { background:var(--card); border:1.5px solid var(--border); border-radius:16px; max-width:430px; width:100%; padding:1.25rem; }
     .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.65rem; }
@@ -49,13 +51,19 @@
     .shop-item.equipped { border-color:var(--cyan); }
     .equip-btn { background:var(--accent); color:#fff; border:none; padding:.4rem .8rem; border-radius:8px; font-weight:800; font-size:.8rem; cursor:pointer; }
     .equip-btn:disabled { background:#334155; color:#94a3b8; cursor:not-allowed; }
+    .pause-actions { display:flex; flex-direction:column; gap:.65rem; margin-top:.75rem; }
+    .pause-btn-primary { display:block; text-align:center; background:var(--cyan); color:#0f172a; border:none; padding:.75rem; border-radius:10px; font-weight:900; font-size:.96rem; cursor:pointer; }
+    .pause-btn-hub { display:block; text-align:center; background:var(--accent); color:#fff; text-decoration:none; padding:.75rem; border-radius:10px; font-weight:900; font-size:.96rem; }
+    .photo-frame { background:#fff; padding:.75rem .75rem 1rem; border-radius:14px; max-width:520px; width:100%; box-shadow:0 25px 50px rgba(0,0,0,.7); position:relative; text-align:center; }
+    .photo-frame img { width:100%; border-radius:8px; display:block; }
+    .photo-close { position:absolute; top:-14px; right:-14px; background:var(--accent); color:#fff; border:3px solid #fff; width:38px; height:38px; border-radius:50%; font-weight:900; font-size:1rem; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.5); }
   </style>
 </head>
 <body>
 
 <div class="top-bar">
   <div class="top-group">
-    <a class="pill" href="index.html">← Hub</a>
+    <button class="pill" onclick="togglePause()">⏸️ Pause (Esc)</button>
     <span class="pill pill-cyan" id="onlinePill">🟢 1 in Queue</span>
   </div>
   <div class="top-group">
@@ -66,11 +74,35 @@
 
 <div class="status-toast" id="statusToast"></div>
 
-<div class="modal-backdrop" id="shopModal" onclick="if(event.target===this) this.classList.remove('open')">
+<!-- Pause Menu Modal -->
+<div class="modal-backdrop" id="pauseModal">
+  <div class="modal-box" style="max-width:340px;text-align:center;">
+    <div class="modal-header" style="justify-content:center;">
+      <h2>⏸️ Game Paused</h2>
+    </div>
+    <div style="font-size:.84rem;color:var(--muted);">Your cursor is locked in place while paused.</div>
+    <div class="pause-actions">
+      <button class="pause-btn-primary" onclick="togglePause(false)">▶️ Unpause</button>
+      <a class="pause-btn-hub" href="index.html">🏠 Go to Hub</a>
+    </div>
+  </div>
+</div>
+
+<!-- On-Ride Photo Modal -->
+<div class="modal-backdrop" id="photoModal">
+  <div class="photo-frame">
+    <button class="photo-close" onclick="closePhotoModal()">✕</button>
+    <img src="ridephoto.png" alt="The Cursor Coaster On-Ride Photo">
+    <div style="color:#0f172a;font-weight:900;font-size:.9rem;margin-top:.55rem;">📸 Official On-Ride Photo &bull; ZachoThemeParks</div>
+  </div>
+</div>
+
+<!-- Cursor Shop Modal -->
+<div class="modal-backdrop" id="shopModal" onclick="if(event.target===this) closeShopModal()">
   <div class="modal-box">
     <div class="modal-header">
       <h2>🛒 Cursor Shop</h2>
-      <button class="close-btn" onclick="document.getElementById('shopModal').classList.remove('open')">✕</button>
+      <button class="close-btn" onclick="closeShopModal()">✕</button>
     </div>
     <div style="font-size:.83rem;color:var(--muted);" id="shopTimeInfo">Stay in Queue Line to unlock rare cursors!</div>
     <div class="shop-grid" id="shopGrid"></div>
@@ -80,19 +112,20 @@
 <div id="viewport">
   <div id="world">
     <svg class="ride-svg" viewBox="0 0 1000 562.5" preserveAspectRatio="none">
-      <path id="coasterCircuit" d="M 885 242 L 976 242 L 960 76 C 944 76, 916 144, 886 144 C 854 144, 830 112, 795 112 C 760 112, 740 142, 712 142 C 685 142, 668 100, 638 100 C 602 100, 586 158, 602 204 C 618 238, 720 242, 885 242 Z" fill="none" stroke="transparent"/>
-      <g id="parkCoasterTrain" transform="translate(885,242)">
+      <path id="coasterCircuit" d="M 885 232 L 976 232 L 960 76 C 944 76, 916 144, 886 144 C 854 144, 830 112, 795 112 C 760 112, 740 142, 712 142 C 685 142, 668 100, 638 100 C 602 100, 586 158, 602 204 C 618 232, 720 232, 885 232 Z" fill="none" stroke="transparent"/>
+      <g id="parkCoasterTrain" transform="translate(885,232)">
         <image id="carImgEl" href="coastercar.png" x="-30" y="-17" width="60" height="34" preserveAspectRatio="xMidYMid meet"/>
       </g>
     </svg>
 
-    <button class="send-hitbox" id="dispatchBtn" onclick="triggerDispatch()">SEND</button>
+    <button class="send-hitbox" id="dispatchBtn" title="Dispatch Coaster" onclick="triggerDispatch()"></button>
+    <button class="photo-hitbox" title="View On-Ride Photo" onclick="openPhotoModal()"></button>
   </div>
 </div>
 
 <div id="localCenterCursor"></div>
 
-<div class="hint-pill">Move mouse / drag to move • Hover Churros, Bins, or Coaster Car • Keys 1–5 to react</div>
+<div class="hint-pill">Move mouse / drag to move • Click SEND or Photo Booth • Keys 1–5 to react • Esc to Pause</div>
 
 <div class="emote-dock">
   <button class="emote-btn" onclick="sendEmote('🎢')">🎢<span class="key-hint">1</span></button>
@@ -102,7 +135,7 @@
   <button class="emote-btn" onclick="sendEmote('📸')">📸<span class="key-hint">5</span></button>
 </div>
 
-<div class="credit-tag">By ZachoThemeParks &bull; Version 2.3</div>
+<div class="credit-tag">By ZachoThemeParks &bull; Version 2.4</div>
 
 <script>
   const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
@@ -117,7 +150,40 @@
   ];
   const EMOTE_KEYS = { "1": "🎢", "2": "😱", "3": "🍿", "4": "🙌", "5": "📸" };
 
-  // Strip white background from churro.png and coastercar.png automatically
+  let isPaused = false;
+  let lastClientX = null, lastClientY = null;
+
+  function isAnyModalOpen() {
+    return isPaused || document.getElementById("shopModal").classList.contains("open") || document.getElementById("photoModal").classList.contains("open");
+  }
+
+  function togglePause(forceState) {
+    isPaused = typeof forceState === "boolean" ? forceState : !isPaused;
+    document.getElementById("pauseModal").classList.toggle("open", isPaused);
+    lastClientX = null;
+    lastClientY = null;
+  }
+
+  function openPhotoModal() {
+    playTone("camera");
+    document.getElementById("photoModal").classList.add("open");
+    lastClientX = null;
+    lastClientY = null;
+  }
+
+  function closePhotoModal() {
+    document.getElementById("photoModal").classList.remove("open");
+    lastClientX = null;
+    lastClientY = null;
+  }
+
+  function closeShopModal() {
+    document.getElementById("shopModal").classList.remove("open");
+    lastClientX = null;
+    lastClientY = null;
+  }
+
+  // Strip white background from churro.png and coastercar.png
   let cleanChurroSrc = "churro.png";
   function makeTransparentPng(url, cb) {
     const img = new Image();
@@ -143,10 +209,24 @@
   makeTransparentPng("churro.png", src => { cleanChurroSrc = src; renderCenterCursor(); });
   makeTransparentPng("coastercar.png", src => { document.getElementById("carImgEl").setAttribute("href", src); });
 
-  // Web Audio sound effects
   function playTone(type) {
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      if (type === "camera") {
+        // Two-click mechanical camera shutter sound
+        [0, 0.08].forEach((offset, idx) => {
+          const o = ctx.createOscillator(), g = ctx.createGain();
+          o.type = "square";
+          o.frequency.setValueAtTime(idx === 0 ? 1100 : 850, ctx.currentTime + offset);
+          o.frequency.exponentialRampToValueAtTime(180, ctx.currentTime + offset + 0.045);
+          g.gain.setValueAtTime(0.22, ctx.currentTime + offset);
+          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.05);
+          o.connect(g); g.connect(ctx.destination);
+          o.start(ctx.currentTime + offset);
+          o.stop(ctx.currentTime + offset + 0.055);
+        });
+        return;
+      }
       const o = ctx.createOscillator(), g = ctx.createGain();
       if (type === "churro") {
         o.type = "sine";
@@ -187,12 +267,11 @@
   let totalSeconds = Number(localStorage.getItem("queueline_seconds") || "0");
   let equippedId = localStorage.getItem("queueline_cursor") || "arrow";
 
-  // Center-locked world coordinates (start right near the queue line & churro stand)
   let myWorldX = WORLD_W * 0.80;
   let myWorldY = WORLD_H * 0.56;
   let hasChurro = false;
   let ridingCoaster = false;
-  let trainWorldX = WORLD_W * 0.885, trainWorldY = WORLD_H * (242 / 562.5);
+  let trainWorldX = WORLD_W * 0.885, trainWorldY = WORLD_H * (232 / 562.5);
   let myEmote = "", emoteTs = 0, lastPush = 0, lastDispatchSeen = 0;
 
   const worldEl = document.getElementById("world");
@@ -210,6 +289,7 @@
   updateTimeUI();
 
   setInterval(() => {
+    if (isPaused) return;
     totalSeconds++;
     localStorage.setItem("queueline_seconds", String(totalSeconds));
     if (totalSeconds % 15 === 0) updateTimeUI();
@@ -230,6 +310,8 @@
       </div>`;
     }).join("");
     document.getElementById("shopModal").classList.add("open");
+    lastClientX = null;
+    lastClientY = null;
   }
 
   function equipCursor(id) {
@@ -247,17 +329,22 @@
     pushPresence(true);
   }
 
-  // Reactions via keyboard keys 1-5
   document.addEventListener("keydown", e => {
-    if (EMOTE_KEYS[e.key]) {
+    if (e.key === "Escape") {
+      e.preventDefault();
+      if (document.getElementById("photoModal").classList.contains("open")) { closePhotoModal(); return; }
+      if (document.getElementById("shopModal").classList.contains("open")) { closeShopModal(); return; }
+      togglePause();
+      return;
+    }
+    if (!isAnyModalOpen() && EMOTE_KEYS[e.key]) {
       e.preventDefault();
       sendEmote(EMOTE_KEYS[e.key]);
     }
   });
 
-  // Mouse & Touch movement moves the map underneath the center-locked cursor
-  let lastClientX = null, lastClientY = null;
   function moveWorldByDelta(dx, dy) {
+    if (isAnyModalOpen()) return;
     if (ridingCoaster) {
       ridingCoaster = false;
       showToast("🚶 Hopped off the coaster!");
@@ -267,6 +354,7 @@
   }
 
   window.addEventListener("mousemove", e => {
+    if (isAnyModalOpen()) { lastClientX = null; lastClientY = null; return; }
     if (lastClientX !== null && lastClientY !== null) {
       const dx = e.clientX - lastClientX;
       const dy = e.clientY - lastClientY;
@@ -277,10 +365,12 @@
   });
 
   window.addEventListener("touchstart", e => {
+    if (isAnyModalOpen()) return;
     if (e.touches[0]) { lastClientX = e.touches[0].clientX; lastClientY = e.touches[0].clientY; }
   }, { passive: true });
 
   window.addEventListener("touchmove", e => {
+    if (isAnyModalOpen()) return;
     if (e.touches[0] && lastClientX !== null) {
       const dx = lastClientX - e.touches[0].clientX;
       const dy = lastClientY - e.touches[0].clientY;
@@ -291,11 +381,12 @@
   }, { passive: true });
 
   function checkMapInteractions() {
+    if (isAnyModalOpen()) return;
     const pctX = (myWorldX / WORLD_W) * 100;
     const pctY = (myWorldY / WORLD_H) * 100;
 
-    // 1. Churro Stand Hotspot (around x: 66-73%, y: 48-56%)
-    if (!hasChurro && pctX >= 65.5 && pctX <= 73.5 && pctY >= 47.5 && pctY <= 56.5) {
+    // Churro stand hotspot
+    if (!hasChurro && pctX >= 65.0 && pctX <= 73.0 && pctY >= 46.5 && pctY <= 55.5) {
       hasChurro = true;
       playTone("churro");
       showToast("🥖 Grabbed a fresh Churro! Hover over a Bin to toss it.");
@@ -303,9 +394,9 @@
       pushPresence(true);
     }
 
-    // 2. Bin #1 (near queue: x: 75.5-78.8%, y: 55.5-60.5%) & Bin #2 (near photo: x: 91-94.5%, y: 81-86%)
-    const inBin1 = pctX >= 75.2 && pctX <= 79.0 && pctY >= 55.0 && pctY <= 61.0;
-    const inBin2 = pctX >= 90.8 && pctX <= 94.8 && pctY >= 80.5 && pctY <= 86.5;
+    // Bin #1 (by queue) & Bin #2 (by photo booth)
+    const inBin1 = pctX >= 75.0 && pctX <= 79.0 && pctY >= 54.0 && pctY <= 60.0;
+    const inBin2 = pctX >= 91.0 && pctX <= 95.0 && pctY >= 79.0 && pctY <= 85.0;
     if (hasChurro && (inBin1 || inBin2)) {
       hasChurro = false;
       playTone("bin");
@@ -314,7 +405,7 @@
       pushPresence(true);
     }
 
-    // 3. Hover over the custom Coaster Car to ride along with it!
+    // Hover over custom Coaster Car to ride along
     const distToCar = Math.hypot(myWorldX - trainWorldX, myWorldY - trainWorldY);
     if (!ridingCoaster && distToCar < 55) {
       ridingCoaster = true;
@@ -330,11 +421,13 @@
   }
 
   function worldLoop() {
-    if (ridingCoaster) {
-      myWorldX = trainWorldX;
-      myWorldY = trainWorldY;
-    } else {
-      checkMapInteractions();
+    if (!isAnyModalOpen()) {
+      if (ridingCoaster) {
+        myWorldX = trainWorldX;
+        myWorldY = trainWorldY;
+      } else {
+        checkMapInteractions();
+      }
     }
 
     const camX = (window.innerWidth / 2) - myWorldX;
