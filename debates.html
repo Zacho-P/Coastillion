@@ -3,57 +3,48 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Coaster Debates v2.9 - ZachoThemeParks</title>
+  <title>Coaster Debates v3.0 - ZachoThemeParks</title>
   <style>
     :root { --bg:#f8fafc; --card:#fff; --panel:#e2e8f0; --border:#cbd5e1; --left:#f43f5e; --right:#0284c7; --gold:#d97706; --text:#0f172a; --muted:#475569; }
     body.dark { --bg:#0b1120; --card:#1e293b; --panel:#0f172a; --border:#334155; --left:#f43f5e; --right:#38bdf8; --gold:#fbbf24; --text:#f8fafc; --muted:#94a3b8; }
     * { box-sizing:border-box; }
-    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:4.5rem 1rem 3rem; display:flex; flex-direction:column; align-items:center; min-height:100vh; }
+    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:4.6rem 1rem 4rem; display:flex; flex-direction:column; align-items:center; min-height:100vh; }
     .top-bar { position:fixed; top:0; left:0; right:0; padding:.7rem 1rem; display:flex; justify-content:space-between; align-items:center; z-index:50; pointer-events:none; gap:.4rem; flex-wrap:wrap; }
     .top-group { display:flex; gap:.4rem; pointer-events:auto; flex-wrap:wrap; }
-    .pill-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:.4rem .85rem; border-radius:999px; font-weight:700; font-size:.82rem; cursor:pointer; text-decoration:none; }
+    .pill-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:.4rem .85rem; border-radius:999px; font-weight:700; font-size:.82rem; cursor:pointer; text-decoration:none; box-shadow:0 4px 12px rgba(0,0,0,.15); }
     .wrap { max-width:780px; width:100%; text-align:center; }
-    h1 { margin:0; font-size:2rem; font-weight:900; letter-spacing:-.5px; }
-    .subtitle { color:var(--muted); font-size:.95rem; margin:.3rem 0 1.4rem; font-weight:500; }
-    .progress-wrap { width:100%; max-width:440px; height:8px; background:var(--panel); border-radius:999px; margin:0 auto .55rem; overflow:hidden; }
-    .progress-fill { height:100%; width:2.5%; background:linear-gradient(90deg,var(--left),var(--right)); transition:width .3s ease; }
-    .q-counter { font-size:.82rem; font-weight:800; color:var(--muted); margin-bottom:1.1rem; text-transform:uppercase; letter-spacing:.5px; }
-    .arena { display:grid; grid-template-columns:1fr auto 1fr; gap:1rem; align-items:stretch; margin-bottom:1.25rem; }
-    @media (max-width:620px) { .arena { grid-template-columns:1fr; } .vs-badge { margin:-.35rem auto; } }
-    .choice-card { position:relative; background:var(--card); border:2.5px solid var(--border); border-radius:20px; min-height:210px; padding:1.5rem 1.25rem; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; overflow:hidden; transition:transform .18s,border-color .18s,box-shadow .18s; box-shadow:0 10px 25px rgba(0,0,0,.15); }
-    .choice-card:hover:not(.voted) { transform:translateY(-5px) scale(1.015); }
+    h1 { margin:0; font-size:2.1rem; font-weight:900; letter-spacing:-.5px; }
+    .subtitle { color:var(--muted); font-size:.96rem; margin:.35rem 0 1.8rem; font-weight:500; }
+    .feed { display:flex; flex-direction:column; gap:2.2rem; }
+    .debate-block { background:rgba(15,23,42,.25); border:1.5px solid var(--border); border-radius:22px; padding:1.15rem; }
+    body:not(.dark) .debate-block { background:rgba(226,232,240,.35); }
+    .q-header { font-size:.8rem; font-weight:800; text-transform:uppercase; letter-spacing:.6px; color:var(--muted); margin-bottom:.75rem; }
+    .arena { display:grid; grid-template-columns:1fr auto 1fr; gap:.85rem; align-items:stretch; }
+    @media (max-width:620px) { .arena { grid-template-columns:1fr; } .vs-badge { margin:-.25rem auto; } }
+    .choice-card { position:relative; background:var(--card); border:2.5px solid var(--border); border-radius:18px; min-height:175px; padding:1.25rem 1rem; display:flex; flex-direction:column; align-items:center; justify-content:center; cursor:pointer; overflow:hidden; transition:transform .16s,border-color .16s,box-shadow .16s; }
+    .choice-card:hover:not(.voted) { transform:translateY(-4px) scale(1.012); }
     .choice-card.left-card:hover:not(.voted) { border-color:var(--left); }
     .choice-card.right-card:hover:not(.voted) { border-color:var(--right); }
     .choice-card.voted { cursor:default; }
     .choice-card.picked-left { border-color:var(--left); box-shadow:0 0 0 3px rgba(244,63,94,.28); }
     .choice-card.picked-right { border-color:var(--right); box-shadow:0 0 0 3px rgba(56,189,248,.28); }
-    .bar-fill { position:absolute; left:0; right:0; bottom:0; height:0%; transition:height .65s cubic-bezier(.22,1,.36,1); z-index:1; opacity:.22; }
+    .bar-fill { position:absolute; left:0; right:0; bottom:0; height:0%; transition:height .6s cubic-bezier(.22,1,.36,1); z-index:1; opacity:.22; }
     .left-card .bar-fill { background:var(--left); }
     .right-card .bar-fill { background:var(--right); }
     .card-content { position:relative; z-index:2; }
-    .choice-emoji { font-size:2.6rem; margin-bottom:.55rem; display:block; }
-    .choice-title { font-size:1.35rem; font-weight:900; line-height:1.2; }
-    .choice-sub { font-size:.84rem; color:var(--muted); margin-top:.35rem; font-weight:600; }
-    .pct-display { font-size:2.2rem; font-weight:900; margin-top:.75rem; display:none; }
+    .choice-emoji { font-size:2.3rem; margin-bottom:.4rem; display:block; }
+    .choice-title { font-size:1.22rem; font-weight:900; line-height:1.2; }
+    .choice-sub { font-size:.82rem; color:var(--muted); margin-top:.3rem; font-weight:600; }
+    .pct-display { font-size:2rem; font-weight:900; margin-top:.6rem; display:none; }
     .left-card .pct-display { color:var(--left); }
     .right-card .pct-display { color:var(--right); }
-    .you-tag { display:none; margin-top:.35rem; font-size:.74rem; font-weight:900; text-transform:uppercase; padding:.2rem .6rem; border-radius:999px; background:var(--panel); }
-    .vs-badge { align-self:center; background:var(--panel); border:2px solid var(--border); width:44px; height:44px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:.85rem; color:var(--muted); }
-    .verdict-row { min-height:2.4rem; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:.5rem; }
-    .verdict-text { font-size:1rem; font-weight:800; color:var(--gold); }
-    .next-btn { background:var(--text); color:var(--bg); border:none; padding:.78rem 1.8rem; border-radius:999px; font-weight:900; font-size:1rem; cursor:pointer; display:none; }
-    .next-btn:hover { transform:scale(1.04); }
-    .summary-box { display:none; background:var(--card); border:2px solid var(--border); border-radius:20px; padding:1.75rem 1.4rem; margin-top:1rem; }
-    .summary-box.open { display:block; }
-    .summary-score { font-size:2.4rem; font-weight:900; color:var(--gold); margin:.4rem 0; }
-    .summary-list { text-align:left; max-height:320px; overflow-y:auto; margin:1.1rem 0; display:flex; flex-direction:column; gap:.45rem; }
-    .sum-item { background:var(--panel); padding:.55rem .8rem; border-radius:10px; font-size:.84rem; display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
-    .redo-btn { background:var(--left); color:#fff; border:none; padding:.85rem 2rem; border-radius:999px; font-weight:900; font-size:1rem; cursor:pointer; }
+    .you-tag { display:none; margin-top:.3rem; font-size:.72rem; font-weight:900; text-transform:uppercase; padding:.18rem .55rem; border-radius:999px; background:var(--panel); }
+    .vs-badge { align-self:center; background:var(--panel); border:2px solid var(--border); width:40px; height:40px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-weight:900; font-size:.8rem; color:var(--muted); }
+    .vote-footer { margin-top:.7rem; font-size:.84rem; font-weight:800; color:var(--gold); min-height:1.2rem; }
+    .bottom-redo-wrap { margin-top:2.6rem; padding:1.5rem; background:var(--card); border:1.5px solid var(--border); border-radius:20px; }
+    .redo-btn { background:var(--left); color:#fff; border:none; padding:.85rem 2.1rem; border-radius:999px; font-weight:900; font-size:1rem; cursor:pointer; box-shadow:0 8px 20px rgba(244,63,94,.3); }
     .redo-btn:hover { transform:scale(1.04); }
-    .bottom-redo-wrap { margin-top:2.2rem; }
-    .redo-small { background:transparent; color:var(--muted); border:1.5px solid var(--border); padding:.45rem 1rem; border-radius:999px; font-weight:700; font-size:.82rem; cursor:pointer; }
-    .redo-small:hover { color:var(--text); border-color:var(--text); }
-    .credit { margin-top:1.25rem; font-size:.78rem; color:var(--muted); }
+    .credit { margin-top:1.5rem; font-size:.78rem; color:var(--muted); }
   </style>
 </head>
 <body class="dark">
@@ -64,108 +55,69 @@
     <a class="pill-btn" href="index.html">← Hub</a>
   </div>
   <div class="top-group">
+    <span class="pill-btn" id="answeredPill">✅ 0 / 40 Answered</span>
     <span class="pill-btn" id="userBadgeBtn">👤 Guest</span>
   </div>
 </div>
 
 <div class="wrap">
   <h1>⚖️ Coaster Debates</h1>
-  <div class="subtitle">Let's settle the biggest theme park arguments once and for all.</div>
+  <div class="subtitle">Scroll down and click your side — 100% real votes from coaster fans!</div>
 
-  <div id="quizArea">
-    <div class="progress-wrap"><div class="progress-fill" id="progressFill"></div></div>
-    <div class="q-counter" id="qCounter">Debate 1 of 40</div>
-
-    <div class="arena">
-      <div class="choice-card left-card" id="cardA" onclick="castVote('a')">
-        <div class="bar-fill" id="barA"></div>
-        <div class="card-content">
-          <span class="choice-emoji" id="emojiA">🎢</span>
-          <div class="choice-title" id="titleA">Front Row</div>
-          <div class="choice-sub" id="subA">Unobstructed wind in your face</div>
-          <div class="pct-display" id="pctA">50%</div>
-          <div class="you-tag" id="youA">✓ Your Pick</div>
-        </div>
-      </div>
-
-      <div class="vs-badge">OR</div>
-
-      <div class="choice-card right-card" id="cardB" onclick="castVote('b')">
-        <div class="bar-fill" id="barB"></div>
-        <div class="card-content">
-          <span class="choice-emoji" id="emojiB">🔥</span>
-          <div class="choice-title" id="titleB">Back Row</div>
-          <div class="choice-sub" id="subB">Maximum ejector airtime &amp; whip</div>
-          <div class="pct-display" id="pctB">50%</div>
-          <div class="you-tag" id="youB">✓ Your Pick</div>
-        </div>
-      </div>
-    </div>
-
-    <div class="verdict-row">
-      <div class="verdict-text" id="verdictText"></div>
-      <button class="next-btn" id="nextBtn" onclick="nextQuestion()">Next Debate →</button>
-    </div>
-  </div>
-
-  <div class="summary-box" id="summaryBox">
-    <h2 style="margin:0;color:var(--right);">🏁 All 40 Debates Settled!</h2>
-    <div class="summary-score" id="summaryScore">0 / 40</div>
-    <div style="font-size:.92rem;color:var(--muted);" id="summaryDesc">Majority agreements</div>
-    <div class="summary-list" id="summaryList"></div>
-    <button class="redo-btn" onclick="redoAll()">🔄 Redo All 40 Debates</button>
-  </div>
+  <div class="feed" id="debatesFeed"></div>
 
   <div class="bottom-redo-wrap">
-    <button class="redo-small" onclick="redoAll()">🔄 Redo</button>
+    <div style="font-size:1.15rem;font-weight:900;margin-bottom:.4rem;" id="finalSummaryText">Finished scrolling through all 40 debates?</div>
+    <div style="font-size:.86rem;color:var(--muted);margin-bottom:1rem;">Reset your picks below to vote through them again!</div>
+    <button class="redo-btn" onclick="redoAll()">🔄 Redo All Debates</button>
   </div>
 
-  <div class="credit">By ZachoThemeParks &bull; Version 2.9</div>
+  <div class="credit">By ZachoThemeParks &bull; Version 3.0</div>
 </div>
 
 <script>
   const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
   const DEBATES = [
-    { id:"d01", a:["Front Row","Unobstructed wind in your face","👀"], b:["Back Row","Maximum ejector airtime & whip","🔥"], seed:[42,58] },
-    { id:"d02", a:["Ejector Airtime","Violent out-of-your-seat hills","🚀"], b:["Floater Airtime","Weightless graceful hills","☁️"], seed:[64,36] },
-    { id:"d03", a:["Intamin","Wild launches & relentless speed","⚡"], b:["B&M","Glass-smooth roar & massive trains","🛡️"], seed:[54,46] },
-    { id:"d04", a:["RMC Hybrid","Twisted steel rails on wood supports","🤘"], b:["Classic Woodie","Rattling timber & pure nostalgia","🪵"], seed:[68,32] },
-    { id:"d05", a:["High-Speed Launch","0 to 80 mph in seconds","💨"], b:["Tall Chain Lift","Slow suspenseful climb to the top","⛓️"], seed:[57,43] },
-    { id:"d06", a:["Positive G-Force","Grey-out loops & heavy valleys","🌀"], b:["Twisty Transitions","Rapid-fire left-right whips","🐍"], seed:[45,55] },
-    { id:"d07", a:["Lap Bars Only","Total upper-body freedom","🙌"], b:["Over-the-Shoulder Restraints","Locked-in secure harness","🦺"], seed:[82,18] },
-    { id:"d08", a:["Pitch-Black Night Ride","Can't see where the track goes","🌑"], b:["Golden Hour Sunset Ride","Epic views from the top hat","🌅"], seed:[63,37] },
-    { id:"d09", a:["Intense & Short (45s)","Non-stop action from start to brakes","⏱️"], b:["Paced & Long (3 mins)","A full journey across the park","🗺️"], seed:[34,66] },
-    { id:"d10", a:["Flying Coaster","Face-down Superman flight","🦸"], b:["Inverted Coaster","Feet dangling below the track","🦇"], seed:[44,56] },
-    { id:"d11", a:["Rope Drop Sprint","Arrive 45 mins before gates open","🏃"], b:["Late Arrival & Night Close","Sleep in & ride till park close","🌙"], seed:[52,48] },
-    { id:"d12", a:["Buy FastTrack / Express","Skip the queues & marathon rides","🎟️"], b:["Brave the Main Queue","Save money & soak in the theming","⏳"], seed:[47,53] },
-    { id:"d13", a:["Soaking Water Ride","Get drenched on Valhalla or Tidal Wave","🌊"], b:["Stay Dry All Day","No squelching trainers for me","👟"], seed:[41,59] },
-    { id:"d14", a:["Single Rider Line","Split up to walk straight on","☝️"], b:["Wait Together","Stay with your group in the main line","👯"], seed:[58,42] },
-    { id:"d15", a:["Overpriced Park Churros","Hot cinnamon sugar midway treat","🥖"], b:["Packed Backpack Lunch","Meal deal sandwiches on a bench","🥪"], seed:[61,39] },
-    { id:"d16", a:["Alton Towers","Nemesis, The Smiler & valley magic","🏰"], b:["Thorpe Park","Hyperia, Stealth & pure thrills","🏝️"], seed:[56,44] },
-    { id:"d17", a:["Europa-Park","Voltron, Silver Star & 14 coasters","🌍"], b:["Phantasialand","Taron, F.L.Y. & unmatched theming","🌋"], seed:[49,51] },
-    { id:"d18", a:["Hands Up All Ride","Never touch the grab bar","🙆"], b:["White-Knuckle Grip","Hold onto the restraint for dear life","✊"], seed:[74,26] },
-    { id:"d19", a:["Watch POVs Before Riding","Know every drop & inversion coming","📹"], b:["Go In Completely Blind","Zero spoilers until you're on board","🙈"], seed:[46,54] },
-    { id:"d20", a:["Count Every Kiddie Coaster","A credit is a credit (Wacky Worms count!)","🐛"], b:["Only Count Thrill Coasters","Skip the kiddie rides with dignity","🎢"], seed:[53,47] },
-    { id:"d21", a:["Hyperia","236 ft of pure Mack airtime","👑"], b:["The Smiler","14 inversions of psychological madness","😵"], seed:[62,38] },
-    { id:"d22", a:["VelociCoaster","Mosasaurus roll over the lagoon","🦖"], b:["Steel Vengeance","27 seconds of airtime on Frontier Trail","🤠"], seed:[51,49] },
-    { id:"d23", a:["Taron","Dual LSM launches through Klugheim rocks","🐺"], b:["Voltron Nevera","7 inversions & vertical launch in Croatia","⚡"], seed:[48,52] },
-    { id:"d24", a:["Mack Rides","Hyperia, Voltron, Helix & Ride to Happiness","🥨"], b:["Vekoma (Modern)","F.L.Y., Cosmic Rewind & Abyssus","🚀"], seed:[59,41] },
-    { id:"d25", a:["Vertical Drop (90°+)","Staring straight down at the ground","⬇️"], b:["Sweeping Curved Drop","Twisting sideways into the first valley","🌀"], seed:[65,35] },
-    { id:"d26", a:["Huge Airtime Hills","Floating out of your seat all ride","📈"], b:["10+ Inversions","Upside down over and over again","🔄"], seed:[73,27] },
-    { id:"d27", a:["Funny Ride Photo Pose","Pull the wildest face for the camera","🤪"], b:["Look Totally Unbothered","Cross arms & pretend you're bored","😐"], seed:[57,43] },
-    { id:"d28", a:["A Little Rattle & Roughness","Gives old coasters wild character","🫨"], b:["Glass-Smooth Track Only","No headbanging allowed","✨"], seed:[28,72] },
-    { id:"d29", a:["Practical Set Dark Ride","Real animatronics & physical scenery","🎭"], b:["3D Screen Simulator","Giant domes & motion vehicles","🥽"], seed:[84,16] },
-    { id:"d30", a:["Drop Tower","Sudden weightless freefall from 200 ft","🪂"], b:["Giant Swing / Frisbee","Pendulum airtime spinning high","🎡"], seed:[60,40] },
-    { id:"d31", a:["Heavy Theming & Story","Queue caves, soundtrack & smoke effects","🎬"], b:["Unthemed Steel Beast","Just giant track over grass or water","🏗️"], seed:[67,33] },
-    { id:"d32", a:["Theme Park Burger & Chips","Classic midway fast food","🍔"], b:["All-You-Can-Eat Pizza Buffet","Unlimited slices & pasta refills","🍕"], seed:[45,55] },
-    { id:"d33", a:["Refillable Freestyle Cup","Unlimited fizzy refills all day","🥤"], b:["Carry a Water Bottle","Travel light & use free water stations","💧"], seed:[52,48] },
-    { id:"d34", a:["Halloween Scare Event","Fright Nights, Scarefest & night rides","🎃"], b:["Christmas Winter Event","Festive lights, hot chocolate & snow","🎄"], seed:[71,29] },
-    { id:"d35", a:["Buy a Coaster Hoodie / Tee","Wear your favourite ride everywhere","👕"], b:["Buy Pin Badges / Magnets","Collect souvenirs from every park","📌"], seed:[55,45] },
-    { id:"d36", a:["Marathon One Ride 10x","Re-ride the best coaster non-stop","🔁"], b:["Do Every Ride Once","Complete the whole park lineup","📋"], seed:[43,57] },
-    { id:"d37", a:["Log Flume","Big splashdown drop in a hollowed log","🪵"], b:["River Rapids","Spinning round raft & waterfall roulette","🛟"], seed:[58,42] },
-    { id:"d38", a:["Chessington World of Adventures","Vampire, Mandrill Mayhem & zoo","🐒"], b:["Paultons Park","Storm Chaser, Tornado Springs & clean ops","🌪️"], seed:[51,49] },
-    { id:"d39", a:["Disneyland Paris","Space Mountain, Tower of Terror & castle","🗼"], b:["Efteling","Baron 1898, Symbolica & fairytale forest","🧚"], seed:[53,47] },
-    { id:"d40", a:["Wait 2 Hours for a New Ride","Get that brand-new opening year credit","🆕"], b:["Walk On 5 Classics Instead","Zero queues & maximum ride count","⚡"], seed:[46,54] }
+    { id:"d01", a:["Front Row","Unobstructed wind in your face","👀"], b:["Back Row","Maximum ejector airtime & whip","🔥"] },
+    { id:"d02", a:["Ejector Airtime","Violent out-of-your-seat hills","🚀"], b:["Floater Airtime","Weightless graceful hills","☁️"] },
+    { id:"d03", a:["Intamin","Wild launches & relentless speed","⚡"], b:["B&M","Glass-smooth roar & massive trains","🛡️"] },
+    { id:"d04", a:["RMC Hybrid","Twisted steel rails on wood supports","🤘"], b:["Classic Woodie","Rattling timber & pure nostalgia","🪵"] },
+    { id:"d05", a:["High-Speed Launch","0 to 80 mph in seconds","💨"], b:["Tall Chain Lift","Slow suspenseful climb to the top","⛓️"] },
+    { id:"d06", a:["Positive G-Force","Grey-out loops & heavy valleys","🌀"], b:["Twisty Transitions","Rapid-fire left-right whips","🐍"] },
+    { id:"d07", a:["Lap Bars Only","Total upper-body freedom","🙌"], b:["Over-the-Shoulder Restraints","Locked-in secure harness","🦺"] },
+    { id:"d08", a:["Pitch-Black Night Ride","Can't see where the track goes","🌑"], b:["Golden Hour Sunset Ride","Epic views from the top hat","🌅"] },
+    { id:"d09", a:["Intense & Short (45s)","Non-stop action from start to brakes","⏱️"], b:["Paced & Long (3 mins)","A full journey across the park","🗺️"] },
+    { id:"d10", a:["Flying Coaster","Face-down Superman flight","🦸"], b:["Inverted Coaster","Feet dangling below the track","🦇"] },
+    { id:"d11", a:["Rope Drop Sprint","Arrive 45 mins before gates open","🏃"], b:["Late Arrival & Night Close","Sleep in & ride till park close","🌙"] },
+    { id:"d12", a:["Buy FastTrack / Express","Skip the queues & marathon rides","🎟️"], b:["Brave the Main Queue","Save money & soak in the theming","⏳"] },
+    { id:"d13", a:["Soaking Water Ride","Get drenched on Valhalla or Tidal Wave","🌊"], b:["Stay Dry All Day","No squelching trainers for me","👟"] },
+    { id:"d14", a:["Single Rider Line","Split up to walk straight on","☝️"], b:["Wait Together","Stay with your group in the main line","👯"] },
+    { id:"d15", a:["Overpriced Park Churros","Hot cinnamon sugar midway treat","🥖"], b:["Packed Backpack Lunch","Meal deal sandwiches on a bench","🥪"] },
+    { id:"d16", a:["Alton Towers","Nemesis, The Smiler & valley magic","🏰"], b:["Thorpe Park","Hyperia, Stealth & pure thrills","🏝️"] },
+    { id:"d17", a:["Europa-Park","Voltron, Silver Star & 14 coasters","🌍"], b:["Phantasialand","Taron, F.L.Y. & unmatched theming","🌋"] },
+    { id:"d18", a:["Hands Up All Ride","Never touch the grab bar","🙆"], b:["White-Knuckle Grip","Hold onto the restraint for dear life","✊"] },
+    { id:"d19", a:["Watch POVs Before Riding","Know every drop & inversion coming","📹"], b:["Go In Completely Blind","Zero spoilers until you're on board","🙈"] },
+    { id:"d20", a:["Count Every Kiddie Coaster","A credit is a credit (Wacky Worms count!)","🐛"], b:["Only Count Thrill Coasters","Skip the kiddie rides with dignity","🎢"] },
+    { id:"d21", a:["Hyperia","236 ft of pure Mack airtime","👑"], b:["The Smiler","14 inversions of psychological madness","😵"] },
+    { id:"d22", a:["VelociCoaster","Mosasaurus roll over the lagoon","🦖"], b:["Steel Vengeance","27 seconds of airtime on Frontier Trail","🤠"] },
+    { id:"d23", a:["Taron","Dual LSM launches through Klugheim rocks","🐺"], b:["Voltron Nevera","7 inversions & vertical launch in Croatia","⚡"] },
+    { id:"d24", a:["Mack Rides","Hyperia, Voltron, Helix & Ride to Happiness","🥨"], b:["Vekoma (Modern)","F.L.Y., Cosmic Rewind & Abyssus","🚀"] },
+    { id:"d25", a:["Vertical Drop (90°+)","Staring straight down at the ground","⬇️"], b:["Sweeping Curved Drop","Twisting sideways into the first valley","🌀"] },
+    { id:"d26", a:["Huge Airtime Hills","Floating out of your seat all ride","📈"], b:["10+ Inversions","Upside down over and over again","🔄"] },
+    { id:"d27", a:["Funny Ride Photo Pose","Pull the wildest face for the camera","🤪"], b:["Look Totally Unbothered","Cross arms & pretend you're bored","😐"] },
+    { id:"d28", a:["A Little Rattle & Roughness","Gives old coasters wild character","🫨"], b:["Glass-Smooth Track Only","No headbanging allowed","✨"] },
+    { id:"d29", a:["Practical Set Dark Ride","Real animatronics & physical scenery","🎭"], b:["3D Screen Simulator","Giant domes & motion vehicles","🥽"] },
+    { id:"d30", a:["Drop Tower","Sudden weightless freefall from 200 ft","🪂"], b:["Giant Swing / Frisbee","Pendulum airtime spinning high","🎡"] },
+    { id:"d31", a:["Heavy Theming & Story","Queue caves, soundtrack & smoke effects","🎬"], b:["Unthemed Steel Beast","Just giant track over grass or water","🏗️"] },
+    { id:"d32", a:["Theme Park Burger & Chips","Classic midway fast food","🍔"], b:["All-You-Can-Eat Pizza Buffet","Unlimited slices & pasta refills","🍕"] },
+    { id:"d33", a:["Refillable Freestyle Cup","Unlimited fizzy refills all day","🥤"], b:["Carry a Water Bottle","Travel light & use free water stations","💧"] },
+    { id:"d34", a:["Halloween Scare Event","Fright Nights, Scarefest & night rides","🎃"], b:["Christmas Winter Event","Festive lights, hot chocolate & snow","🎄"] },
+    { id:"d35", a:["Buy a Coaster Hoodie / Tee","Wear your favourite ride everywhere","👕"], b:["Buy Pin Badges / Magnets","Collect souvenirs from every park","📌"] },
+    { id:"d36", a:["Marathon One Ride 10x","Re-ride the best coaster non-stop","🔁"], b:["Do Every Ride Once","Complete the whole park lineup","📋"] },
+    { id:"d37", a:["Log Flume","Big splashdown drop in a hollowed log","🪵"], b:["River Rapids","Spinning round raft & waterfall roulette","🛟"] },
+    { id:"d38", a:["Chessington World of Adventures","Vampire, Mandrill Mayhem & zoo","🐒"], b:["Paultons Park","Storm Chaser, Tornado Springs & clean ops","🌪️"] },
+    { id:"d39", a:["Disneyland Paris","Space Mountain, Tower of Terror & castle","🗼"], b:["Efteling","Baron 1898, Symbolica & fairytale forest","🧚"] },
+    { id:"d40", a:["Wait 2 Hours for a New Ride","Get that brand-new opening year credit","🆕"], b:["Walk On 5 Classics Instead","Zero queues & maximum ride count","⚡"] }
   ];
 
   function applyTheme() {
@@ -180,47 +132,68 @@
   let playerUsername = localStorage.getItem("coastillion_username") || ("Guest-" + deviceId.slice(-4));
   document.getElementById("userBadgeBtn").textContent = "👤 " + playerUsername;
 
-  let idx = 0, hasVoted = false, history = [];
+  let votedMap = {};
 
-  function renderQuestion() {
-    hasVoted = false;
-    const q = DEBATES[idx];
-    document.getElementById("progressFill").style.width = (((idx + 1) / DEBATES.length) * 100) + "%";
-    document.getElementById("qCounter").textContent = "Debate " + (idx + 1) + " of " + DEBATES.length;
-
-    document.getElementById("emojiA").textContent = q.a[2];
-    document.getElementById("titleA").textContent = q.a[0];
-    document.getElementById("subA").textContent = q.a[1];
-
-    document.getElementById("emojiB").textContent = q.b[2];
-    document.getElementById("titleB").textContent = q.b[0];
-    document.getElementById("subB").textContent = q.b[1];
-
-    ["A", "B"].forEach(side => {
-      const card = document.getElementById("card" + side);
-      card.classList.remove("voted", "picked-left", "picked-right");
-      document.getElementById("bar" + side).style.height = "0%";
-      document.getElementById("pct" + side).style.display = "none";
-      document.getElementById("you" + side).style.display = "none";
-    });
-
-    document.getElementById("verdictText").textContent = "";
-    document.getElementById("nextBtn").style.display = "none";
+  function renderFeed() {
+    votedMap = {};
+    updateCounter();
+    const feed = document.getElementById("debatesFeed");
+    feed.innerHTML = DEBATES.map((q, i) =>
+      '<div class="debate-block" id="block_' + q.id + '">' +
+        '<div class="q-header">Debate #' + (i + 1) + ' of ' + DEBATES.length + '</div>' +
+        '<div class="arena">' +
+          '<div class="choice-card left-card" id="cardA_' + q.id + '" onclick="castVote(\'' + q.id + '\',\'a\')">' +
+            '<div class="bar-fill" id="barA_' + q.id + '"></div>' +
+            '<div class="card-content">' +
+              '<span class="choice-emoji">' + q.a[2] + '</span>' +
+              '<div class="choice-title">' + q.a[0] + '</div>' +
+              '<div class="choice-sub">' + q.a[1] + '</div>' +
+              '<div class="pct-display" id="pctA_' + q.id + '">0%</div>' +
+              '<div class="you-tag" id="youA_' + q.id + '">✓ Your Pick</div>' +
+            '</div>' +
+          '</div>' +
+          '<div class="vs-badge">OR</div>' +
+          '<div class="choice-card right-card" id="cardB_' + q.id + '" onclick="castVote(\'' + q.id + '\',\'b\')">' +
+            '<div class="bar-fill" id="barB_' + q.id + '"></div>' +
+            '<div class="card-content">' +
+              '<span class="choice-emoji">' + q.b[2] + '</span>' +
+              '<div class="choice-title">' + q.b[0] + '</div>' +
+              '<div class="choice-sub">' + q.b[1] + '</div>' +
+              '<div class="pct-display" id="pctB_' + q.id + '">0%</div>' +
+              '<div class="you-tag" id="youB_' + q.id + '">✓ Your Pick</div>' +
+            '</div>' +
+          '</div>' +
+        '</div>' +
+        '<div class="vote-footer" id="footer_' + q.id + '"></div>' +
+      '</div>'
+    ).join("");
   }
 
-  async function castVote(side) {
-    if (hasVoted) return;
-    hasVoted = true;
-    const q = DEBATES[idx];
+  function updateCounter() {
+    const count = Object.keys(votedMap).length;
+    document.getElementById("answeredPill").textContent = "✅ " + count + " / " + DEBATES.length + " Answered";
+    if (count === DEBATES.length) {
+      document.getElementById("finalSummaryText").textContent = "🎉 You settled all 40 Coaster Debates!";
+    } else {
+      document.getElementById("finalSummaryText").textContent = "Answered " + count + " of " + DEBATES.length + " debates so far";
+    }
+  }
 
-    document.getElementById("cardA").classList.add("voted");
-    document.getElementById("cardB").classList.add("voted");
-    document.getElementById("card" + (side === "a" ? "A" : "B")).classList.add(side === "a" ? "picked-left" : "picked-right");
-    document.getElementById("you" + (side === "a" ? "A" : "B")).style.display = "inline-block";
+  async function castVote(qid, side) {
+    if (votedMap[qid]) return;
+    votedMap[qid] = side;
+    updateCounter();
+
+    const cardA = document.getElementById("cardA_" + qid);
+    const cardB = document.getElementById("cardB_" + qid);
+    cardA.classList.add("voted");
+    cardB.classList.add("voted");
+    (side === "a" ? cardA : cardB).classList.add(side === "a" ? "picked-left" : "picked-right");
+    document.getElementById("you" + (side === "a" ? "A_" : "B_") + qid).style.display = "inline-block";
 
     let liveA = 0, liveB = 0;
     try {
-      const res = await fetch(FIREBASE_DB_URL + "/debates_votes/" + q.id + ".json");
+      const res = await fetch(FIREBASE_DB_URL + "/debates_votes/" + qid + ".json");
       const data = await res.json();
       if (data) { liveA = Number(data.a || 0); liveB = Number(data.b || 0); }
     } catch (e) {}
@@ -228,75 +201,39 @@
     if (side === "a") liveA++; else liveB++;
 
     try {
-      fetch(FIREBASE_DB_URL + "/debates_votes/" + q.id + ".json", {
+      fetch(FIREBASE_DB_URL + "/debates_votes/" + qid + ".json", {
         method: "PUT",
         body: JSON.stringify({ a: liveA, b: liveB })
       });
     } catch (e) {}
 
-    // Blend seed baseline with real player votes so percentages shift smoothly from vote #1
-    const totalA = q.seed[0] + liveA;
-    const totalB = q.seed[1] + liveB;
-    const pctA = Math.round((totalA / (totalA + totalB)) * 100);
+    const total = liveA + liveB;
+    const pctA = total > 0 ? Math.round((liveA / total) * 100) : 50;
     const pctB = 100 - pctA;
 
-    document.getElementById("pctA").textContent = pctA + "%";
-    document.getElementById("pctB").textContent = pctB + "%";
-    document.getElementById("pctA").style.display = "block";
-    document.getElementById("pctB").style.display = "block";
+    const pctElA = document.getElementById("pctA_" + qid);
+    const pctElB = document.getElementById("pctB_" + qid);
+    pctElA.textContent = pctA + "%";
+    pctElB.textContent = pctB + "%";
+    pctElA.style.display = "block";
+    pctElB.style.display = "block";
 
     requestAnimationFrame(() => {
-      document.getElementById("barA").style.height = pctA + "%";
-      document.getElementById("barB").style.height = pctB + "%";
+      document.getElementById("barA_" + qid).style.height = pctA + "%";
+      document.getElementById("barB_" + qid).style.height = pctB + "%";
     });
 
     const userPct = side === "a" ? pctA : pctB;
-    const agreed = userPct >= 50;
-    const pickedName = side === "a" ? q.a[0] : q.b[0];
-    document.getElementById("verdictText").textContent =
-      (agreed ? "🤝 You agree with " : "🔥 Hot take! Only ") + userPct + "% of coaster fans (" + (liveA + liveB).toLocaleString() + " live votes)";
-
-    history.push({ q: q.a[0] + " vs " + q.b[0], picked: pickedName, pct: userPct, agreed });
-
-    const nextBtn = document.getElementById("nextBtn");
-    nextBtn.textContent = idx + 1 < DEBATES.length ? "Next Debate →" : "See Final Results 🏁";
-    nextBtn.style.display = "inline-block";
-  }
-
-  function nextQuestion() {
-    if (idx + 1 < DEBATES.length) {
-      idx++;
-      renderQuestion();
-    } else {
-      showSummary();
-    }
-  }
-
-  function showSummary() {
-    document.getElementById("quizArea").style.display = "none";
-    const agreedCount = history.filter(h => h.agreed).length;
-    document.getElementById("summaryScore").textContent = agreedCount + " / " + DEBATES.length;
-    document.getElementById("summaryDesc").textContent =
-      agreedCount >= 28 ? "You're right in sync with the theme park community!" :
-      agreedCount >= 18 ? "A balanced mix of popular opinions and hot takes!" :
-      "Certified hot-take machine — you march to your own beat!";
-
-    document.getElementById("summaryList").innerHTML = history.map((h, i) =>
-      '<div class="sum-item"><span><strong>#' + (i + 1) + '</strong> ' + h.picked + '</span><span style="color:var(--gold);font-weight:800;">' + h.pct + '% agreed</span></div>'
-    ).join("");
-
-    document.getElementById("summaryBox").classList.add("open");
+    document.getElementById("footer_" + qid).textContent =
+      (userPct >= 50 ? "🤝 " : "🔥 ") + userPct + "% of voters agree with you (" + total.toLocaleString() + " total real vote" + (total === 1 ? "" : "s") + ")";
   }
 
   function redoAll() {
-    idx = 0;
-    history = [];
-    document.getElementById("summaryBox").classList.remove("open");
-    document.getElementById("quizArea").style.display = "block";
-    renderQuestion();
+    renderFeed();
+    window.scrollTo({ top: 0, behavior: "smooth" });
   }
 
-  renderQuestion();
+  renderFeed();
 </script>
 </body>
 </html>
