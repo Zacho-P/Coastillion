@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Coastillion v3.3 - ZachoThemeParks</title>
+  <title>Coastillion v3.4 - ZachoThemeParks</title>
   <style>
     :root { --bg:#f1f5f9; --card:#fff; --panel:#e2e8f0; --border:#cbd5e1; --accent:#f43f5e; --cyan:#0284c7; --gold:#d97706; --text:#0f172a; --muted:#475569; }
     body.dark { --bg:#0b1120; --card:#1e293b; --panel:#0f172a; --border:#334155; --accent:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --text:#f8fafc; --muted:#94a3b8; }
@@ -13,12 +13,12 @@
     .top-group { display:flex; gap:.4rem; pointer-events:auto; flex-wrap:wrap; }
     .pill-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:.4rem .8rem; border-radius:999px; font-weight:700; font-size:.82rem; cursor:pointer; text-decoration:none; }
     .pill-gold { border-color:var(--gold); color:var(--gold); }
-    .game-shell { max-width:860px; width:100%; background:var(--card); border:1.5px solid var(--border); border-radius:20px; padding:1.4rem; display:grid; grid-template-columns:1.45fr 1fr; gap:1.25rem; box-shadow:0 15px 35px rgba(0,0,0,.35); }
+    .game-shell { max-width:880px; width:100%; background:var(--card); border:1.5px solid var(--border); border-radius:20px; padding:1.5rem; display:grid; grid-template-columns:1.5fr 1fr; gap:1.35rem; box-shadow:0 15px 35px rgba(0,0,0,.35); }
     @media (max-width:720px) { .game-shell { grid-template-columns:1fr; } }
     .header-row { display:flex; justify-content:space-between; align-items:center; gap:.5rem; flex-wrap:wrap; }
-    h1 { margin:0; font-size:1.75rem; color:var(--cyan); }
+    h1 { margin:0; font-size:1.75rem; color:var(--cyan); display:flex; align-items:center; gap:.45rem; }
     .rounds-badge { background:var(--panel); border:1px solid var(--border); padding:.32rem .75rem; border-radius:999px; font-size:.82rem; font-weight:800; color:var(--cyan); }
-    .sub { font-size:.86rem; color:var(--muted); margin:.35rem 0 .9rem; }
+    .sub { font-size:.86rem; color:var(--muted); margin:.35rem 0 .9rem; font-style:italic; }
     .day-nav { display:flex; justify-content:space-between; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:.45rem .65rem; margin-bottom:.85rem; }
     .nav-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:.38rem .75rem; border-radius:8px; font-weight:800; font-size:.82rem; cursor:pointer; }
     .nav-btn:disabled { opacity:.4; cursor:not-allowed; }
@@ -49,20 +49,20 @@
 
 <div class="top-bar">
   <div class="top-group">
-    <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">☀️ Light</button>
-    <a class="pill-btn" href="index.html">← Hub</a>
+    <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">Light Mode</button>
+    <a class="pill-btn" href="index.html">&larr; Hub</a>
   </div>
   <div class="top-group">
-    <span class="pill-btn" id="userBadgeBtn">👤 Guest</span>
-    <button class="pill-btn pill-gold" onclick="openLeaderboard()">🏆 Daily Top 25</button>
+    <span class="pill-btn" id="userBadgeBtn">Guest</span>
+    <button class="pill-btn pill-gold" onclick="openLeaderboard()">Daily Top 25</button>
   </div>
 </div>
 
 <div class="modal-backdrop" id="lbModal" onclick="if(event.target===this) this.classList.remove('open')">
   <div class="modal-box">
     <div class="modal-header">
-      <h2 id="lbModalTitle">🏆 Daily Leaderboard</h2>
-      <button class="close-modal" onclick="document.getElementById('lbModal').classList.remove('open')">✕</button>
+      <h2 id="lbModalTitle">Daily Leaderboard</h2>
+      <button class="close-modal" onclick="document.getElementById('lbModal').classList.remove('open')">&times;</button>
     </div>
     <div class="lb-list" id="lbList"></div>
   </div>
@@ -71,21 +71,27 @@
 <div class="game-shell">
   <div>
     <div class="header-row">
-      <h1>🎢 Coastillion</h1>
-      <div class="rounds-badge" id="roundsBadge">🌍 Global Rounds: ...</div>
+      <h1>
+        <svg width="26" height="26" viewBox="0 0 36 36">
+          <path d="M 8 32 L 8 12 A 8 8 0 0 1 24 12 C 24 20, 20 26, 21 32" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
+          <line x1="8" y1="12" x2="8" y2="32" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+        Coastillion
+      </h1>
+      <div class="rounds-badge" id="roundsBadge">Rounds Played: ...</div>
     </div>
-    <div class="sub">Once per day challenge — rarer answers climb higher (50s per question)</div>
+    <div class="sub">Once per day challenge - rarer answers climb higher (50s per question)</div>
 
     <div class="day-nav">
-      <button class="nav-btn" id="prevDayBtn" onclick="changeDay(-1)">◀ Prev Day</button>
+      <button class="nav-btn" id="prevDayBtn" onclick="changeDay(-1)">&larr; Prev Day</button>
       <strong id="dayLabel">--/--/--</strong>
-      <button class="nav-btn" id="nextDayBtn" onclick="changeDay(1)">Next Day ▶</button>
+      <button class="nav-btn" id="nextDayBtn" onclick="changeDay(1)">Next Day &rarr;</button>
     </div>
 
     <div class="meta-row">
       <span style="color:var(--cyan)" id="qCounter">Question 1 of 10</span>
       <div style="display:flex;gap:.45rem;">
-        <span class="timer-pill" id="timerPill">⏱ 50s</span>
+        <span class="timer-pill" id="timerPill">50s</span>
         <span class="timer-pill" style="color:var(--gold)" id="totalPill">Total: 0 / 1000 ft</span>
       </div>
     </div>
@@ -95,27 +101,49 @@
     <div class="input-row">
       <input type="text" id="answerInput" placeholder="Type your answer..." autocomplete="off">
       <button class="btn-climb" id="climbBtn" onclick="submitAnswer()">Climb!</button>
-      <button class="btn-giveup" id="giveUpBtn" onclick="giveUpQuestion()">🏳 Give Up</button>
+      <button class="btn-giveup" id="giveUpBtn" onclick="giveUpQuestion()">Give Up</button>
     </div>
 
     <div class="feedback-box" id="feedbackBox">Enter a valid answer before the 50s timer runs out!</div>
 
     <div class="q-nav-row">
-      <button class="nav-btn" id="prevQBtn" onclick="changeQ(-1)">← Prev Question</button>
-      <button class="nav-btn" id="nextQBtn" onclick="changeQ(1)">Next Question →</button>
+      <button class="nav-btn" id="prevQBtn" onclick="changeQ(-1)">&larr; Prev Question</button>
+      <button class="nav-btn" id="nextQBtn" onclick="changeQ(1)">Next Question &rarr;</button>
     </div>
 
     <div class="footer-row">
       <span>By ZachoThemeParks</span>
-      <span>Version 3.3</span>
+      <span>Version 3.4</span>
     </div>
   </div>
 
   <div class="tower-panel">
-    <svg width="170" height="320" viewBox="0 0 180 340">
-      <path d="M 55 300 L 55 75 A 38 38 0 0 1 131 75 C 131 155, 112 225, 118 300" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
-      <line x1="55" y1="75" x2="55" y2="300" stroke="#334155" stroke-width="8" stroke-linecap="round"/>
-      <line id="liftFillLine" x1="55" y1="300" x2="55" y2="300" stroke="#f43f5e" stroke-width="8" stroke-linecap="round"/>
+    <svg width="180" height="330" viewBox="0 0 180 340">
+      <!-- Steel Lattice Cross-Bracing -->
+      <g stroke="#334155" stroke-width="2" opacity="0.75">
+        <line x1="55" y1="80" x2="131" y2="80"/>
+        <line x1="55" y1="120" x2="128" y2="120"/>
+        <line x1="55" y1="160" x2="123" y2="160"/>
+        <line x1="55" y1="200" x2="117" y2="200"/>
+        <line x1="55" y1="240" x2="115" y2="240"/>
+        <line x1="55" y1="280" x2="117" y2="280"/>
+        <line x1="55" y1="80" x2="128" y2="120"/>
+        <line x1="131" y1="80" x2="55" y2="120"/>
+        <line x1="55" y1="120" x2="123" y2="160"/>
+        <line x1="128" y1="120" x2="55" y2="160"/>
+        <line x1="55" y1="160" x2="117" y2="200"/>
+        <line x1="123" y1="160" x2="55" y2="200"/>
+        <line x1="55" y1="200" x2="115" y2="240"/>
+        <line x1="117" y1="200" x2="55" y2="240"/>
+        <line x1="55" y1="240" x2="117" y2="280"/>
+        <line x1="115" y1="240" x2="55" y2="280"/>
+      </g>
+      <!-- Top Hat Track -->
+      <path d="M 55 300 L 55 75 A 38 38 0 0 1 131 75 C 131 155, 112 225, 118 300" fill="none" stroke="#38bdf8" stroke-width="6.5" stroke-linecap="round"/>
+      <!-- Lift Hill Track -->
+      <line x1="55" y1="75" x2="55" y2="300" stroke="#475569" stroke-width="7" stroke-linecap="round"/>
+      <line id="liftFillLine" x1="55" y1="300" x2="55" y2="300" stroke="#f43f5e" stroke-width="7" stroke-linecap="round"/>
+      <!-- Coaster Car -->
       <rect id="coasterCar" x="43" y="288" width="24" height="15" rx="4" fill="#fbbf24"/>
     </svg>
     <div style="font-weight:900;color:var(--accent);font-size:1.05rem;" id="towerLabel">0 ft / 100 ft</div>
@@ -155,14 +183,14 @@
   function applyTheme() {
     const d = (localStorage.getItem("airtime_theme") || "dark") === "dark";
     document.body.classList.toggle("dark", d);
-    document.getElementById("themeBtn").textContent = d ? "☀️ Light" : "🌙 Dark";
+    document.getElementById("themeBtn").textContent = d ? "Light Mode" : "Dark Mode";
   }
   function toggleTheme() { localStorage.setItem("airtime_theme", document.body.classList.contains("dark") ? "light" : "dark"); applyTheme(); }
   applyTheme();
 
   let deviceId = localStorage.getItem("coastillion_device_id") || ("dev_" + Math.random().toString(36).slice(2));
   let playerUsername = localStorage.getItem("coastillion_username") || ("Guest-" + deviceId.slice(-4));
-  document.getElementById("userBadgeBtn").textContent = "👤 " + playerUsername;
+  document.getElementById("userBadgeBtn").textContent = playerUsername;
 
   function getTodayStr() {
     const now = new Date();
@@ -177,16 +205,9 @@
   let qIdx = 0, timeLeft = 50, timerId = null;
 
   function getStorageKey() { return "coastillion_v3_" + DAYS[dayIdx].date; }
-  function loadState() {
-    try { return JSON.parse(localStorage.getItem(getStorageKey()) || "{}"); } catch (e) { return {}; }
-  }
-  function saveState(st) {
-    try { localStorage.setItem(getStorageKey(), JSON.stringify(st)); } catch (e) {}
-  }
-
-  function normStr(s) {
-    return s.toLowerCase().replace(/[^a-z0-9]/g, "");
-  }
+  function loadState() { try { return JSON.parse(localStorage.getItem(getStorageKey()) || "{}"); } catch (e) { return {}; } }
+  function saveState(st) { try { localStorage.setItem(getStorageKey(), JSON.stringify(st)); } catch (e) {} }
+  function normStr(s) { return s.toLowerCase().replace(/[^a-z0-9]/g, ""); }
 
   function renderQuestion() {
     clearInterval(timerId);
@@ -226,18 +247,18 @@
       gBtn.disabled = false;
       updateTower(0);
       if (window.QUESTIONS_JS_ERR && DAYS === BUILTIN_BACKUP) {
-        document.getElementById("feedbackBox").textContent = "Backup mode active (questions.js " + window.QUESTIONS_JS_ERR + ")";
+        document.getElementById("feedbackBox").textContent = "Fix syntax in questions.js (" + window.QUESTIONS_JS_ERR + ") to unlock all days!";
       } else {
         document.getElementById("feedbackBox").textContent = "Enter a valid answer before the 50s timer runs out!";
       }
       timeLeft = 50;
-      document.getElementById("timerPill").textContent = "⏱ 50s";
+      document.getElementById("timerPill").textContent = "50s";
       timerId = setInterval(() => {
         timeLeft--;
-        document.getElementById("timerPill").textContent = "⏱ " + timeLeft + "s";
+        document.getElementById("timerPill").textContent = timeLeft + "s";
         if (timeLeft <= 0) {
           clearInterval(timerId);
-          recordResult(0, "", "⏰ Time's up! 0 ft on this question.");
+          recordResult(0, "", "Time's up! 0 ft on this question.");
         }
       }, 1000);
       inp.focus();
@@ -260,8 +281,7 @@
 
     let matched = null;
     for (const row of items) {
-      const mainNorm = normStr(row[0]);
-      if (norm === mainNorm) { matched = row; break; }
+      if (norm === normStr(row[0])) { matched = row; break; }
       for (let i = 2; i < row.length; i++) {
         if (norm === normStr(row[i])) { matched = row; break; }
       }
@@ -271,16 +291,16 @@
     if (matched) {
       clearInterval(timerId);
       const ft = matched[1];
-      recordResult(ft, matched[0], "✅ " + matched[0] + " climbed " + ft + " ft!" + (ft === 100 ? " 🎉 MAX 100 FT!" : ""));
+      recordResult(ft, matched[0], matched[0] + " climbed " + ft + " ft!" + (ft === 100 ? " MAX 100 FT!" : ""));
     } else {
-      document.getElementById("feedbackBox").textContent = "❌ \"" + raw + "\" wasn't recognized — try another or check spelling!";
+      document.getElementById("feedbackBox").textContent = "\"" + raw + "\" wasn't recognized - try another!";
     }
   }
 
   function giveUpQuestion() {
     clearInterval(timerId);
     const topRare = DAYS[dayIdx].questions[qIdx].items.slice(-1)[0][0];
-    recordResult(0, "", "🏳 Gave up! A rare 100 ft answer was: " + topRare);
+    recordResult(0, "", "Gave up! A rare answer was: " + topRare);
   }
 
   function recordResult(ft, text, msg) {
@@ -322,7 +342,7 @@
   async function openLeaderboard() {
     const dateStr = DAYS[dayIdx].date;
     const safeDate = dateStr.replace(/\//g, "-");
-    document.getElementById("lbModalTitle").textContent = "🏆 Top 25 (" + dateStr + ")";
+    document.getElementById("lbModalTitle").textContent = "Top 25 (" + dateStr + ")";
     const box = document.getElementById("lbList");
     box.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--muted);">Loading scores...</div>';
     document.getElementById("lbModal").classList.add("open");
@@ -335,7 +355,7 @@
     const top25 = entries.slice(0, 25);
     if (!top25.length) { box.innerHTML = '<div style="text-align:center;padding:1.2rem;color:var(--muted);">No scores for ' + dateStr + ' yet!</div>'; return; }
     box.innerHTML = top25.map((it, i) => {
-      const m = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "#" + (i + 1);
+      const m = i === 0 ? "#1" : i === 1 ? "#2" : i === 2 ? "#3" : "#" + (i + 1);
       const me = it.id === deviceId || it.name === playerUsername;
       return '<div class="lb-row ' + (me ? "me" : "") + '"><span style="font-weight:800;width:2.1rem;color:var(--gold);">' + m + '</span><span style="flex:1;font-weight:700;text-align:left;">' + it.name + '</span><span style="font-weight:800;color:var(--cyan);">' + it.score + ' ft</span></div>';
     }).join("");
@@ -344,7 +364,7 @@
   async function loadGlobalRounds() {
     try {
       const v = await (await fetch(FIREBASE_DB_URL + "/globalRounds.json")).json();
-      document.getElementById("roundsBadge").textContent = "🌍 Global Rounds: " + (typeof v === "number" ? v : 0).toLocaleString();
+      document.getElementById("roundsBadge").textContent = "Rounds Played: " + (typeof v === "number" ? v : 0).toLocaleString();
     } catch (e) {}
   }
 
