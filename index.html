@@ -13,7 +13,7 @@
     .brand { display:flex; align-items:center; gap:.65rem; font-size:1.35rem; font-weight:900; letter-spacing:.5px; color:#fff; text-decoration:none; }
     .brand span { color:var(--cyan); }
     .nav-actions { display:flex; align-items:center; gap:.55rem; flex-wrap:wrap; }
-    .pill { background:var(--card); border:1px solid var(--border); color:var(--text); padding:.45rem .9rem; border-radius:999px; font-weight:700; font-size:.84rem; cursor:pointer; transition:border-color .15s, transform .1s; }
+    .pill { background:var(--card); border:1px solid var(--border); color:var(--text); padding:.45rem .9rem; border-radius:999px; font-weight:700; font-size:.84rem; cursor:pointer; transition:border-color .15s, transform .1s; text-decoration:none; }
     .pill:hover { border-color:var(--cyan); transform:translateY(-1px); }
     .pill-gold { border-color:var(--gold); color:var(--gold); }
 
@@ -34,14 +34,19 @@
     .play-btn:hover { filter:brightness(1.1); }
 
     .daily-box { margin-top:2.2rem; background:var(--card); border:1.5px solid var(--border); border-radius:18px; padding:1.4rem; }
-    .daily-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; }
+    .daily-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.65rem; margin-bottom:1rem; }
     .daily-header h3 { margin:0; font-size:1.15rem; color:var(--gold); }
+    .date-controls { display:flex; align-items:center; gap:.45rem; }
+    .date-btn { background:#0b1220; border:1px solid #334155; color:#fff; padding:.32rem .65rem; border-radius:8px; font-weight:800; cursor:pointer; }
+    .date-btn:disabled { opacity:.35; cursor:not-allowed; }
+    .date-input { background:#0b1220; border:1px solid #334155; color:#fff; padding:.3rem .55rem; border-radius:8px; font-family:monospace; font-size:.84rem; }
     .quiz-q { font-size:1.05rem; font-weight:700; margin-bottom:.9rem; }
     .quiz-opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:.65rem; }
     .opt-btn { background:#0b1220; border:1.5px solid #334155; color:var(--text); padding:.75rem 1rem; border-radius:12px; font-weight:700; text-align:left; cursor:pointer; }
     .opt-btn:hover:not(:disabled) { border-color:var(--cyan); }
     .opt-btn.correct { background:rgba(34,197,94,.2); border-color:var(--green); color:#86efac; }
     .opt-btn.wrong { background:rgba(239,68,68,.2); border-color:var(--rose); color:#fca5a5; }
+    .next-row { margin-top:1rem; display:flex; justify-content:space-between; align-items:center; }
 
     .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.8); z-index:100; align-items:center; justify-content:center; padding:1rem; }
     .modal-bg.open { display:flex; }
@@ -81,11 +86,11 @@
 
     <article class="game-card">
       <div>
-        <span class="tag">Daily Challenge</span>
+        <span class="tag">Daily 5-Question Run</span>
         <h2>Coaster Trivia &amp; Stats</h2>
-        <p>Answer today's coaster engineering question below to build your daily streak and earn operator points.</p>
+        <p>Play through all 5 daily coaster engineering questions below or replay past days—future dates are locked until they arrive.</p>
       </div>
-      <button class="play-btn" onclick="document.getElementById('dailyCard').scrollIntoView({behavior:'smooth'})">Jump to Daily Question &darr;</button>
+      <button class="play-btn" onclick="document.getElementById('dailyCard').scrollIntoView({behavior:'smooth'})">Jump to Daily Challenge &darr;</button>
     </article>
 
     <article class="game-card">
@@ -100,119 +105,199 @@
 
   <section class="daily-box" id="dailyCard">
     <div class="daily-header">
-      <h3>Daily Coaster Engineering Check</h3>
-      <span style="font-size:.82rem;color:var(--muted);" id="dailyStatus">1 question per day</span>
+      <h3 id="dailyTitle">Daily Coaster Challenge (Question 1 / 5)</h3>
+      <div class="date-controls">
+        <button class="date-btn" onclick="shiftDate(-1)">&larr; Prev Day</button>
+        <input type="date" class="date-input" id="quizDateInput" onchange="pickDate(this.value)">
+        <button class="date-btn" id="nextDayBtn" onclick="shiftDate(1)">Next Day &rarr;</button>
+      </div>
     </div>
     <div class="quiz-q" id="quizQuestion">Loading question...</div>
     <div class="quiz-opts" id="quizOptions"></div>
+    <div class="next-row">
+      <span style="font-size:.86rem;color:var(--muted);font-weight:700;" id="dailyStatus">Select an answer to continue</span>
+      <button class="pill pill-gold" id="nextQBtn" style="display:none;" onclick="nextQuestion()">Next Question &rarr;</button>
+    </div>
   </section>
 </main>
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Coastillion - Theme Park & Coaster Hub</title>
-  <style>
-    :root { --bg:#070b12; --card:#111827; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --cyan:#38bdf8; --gold:#fbbf24; --green:#22c55e; --rose:#f43f5e; }
-    * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:radial-gradient(circle at top,#0f172a 0%,var(--bg) 70%); color:var(--text); min-height:100vh; display:flex; flex-direction:column; }
-
-    header { padding:1.1rem 1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.8rem; border-bottom:1px solid var(--border); background:rgba(7,11,18,.88); backdrop-filter:blur(10px); position:sticky; top:0; z-index:50; }
-    .brand { display:flex; align-items:center; gap:.65rem; font-size:1.35rem; font-weight:900; letter-spacing:.5px; color:#fff; text-decoration:none; }
-    .brand span { color:var(--cyan); }
-    .nav-actions { display:flex; align-items:center; gap:.55rem; flex-wrap:wrap; }
-    .pill { background:var(--card); border:1px solid var(--border); color:var(--text); padding:.45rem .9rem; border-radius:999px; font-weight:700; font-size:.84rem; cursor:pointer; transition:border-color .15s, transform .1s; }
-    .pill:hover { border-color:var(--cyan); transform:translateY(-1px); }
-    .pill-gold { border-color:var(--gold); color:var(--gold); }
-
-    main { flex:1; max-width:1100px; width:100%; margin:0 auto; padding:2rem 1.25rem 3rem; }
-    .hero { text-align:center; margin-bottom:2.2rem; }
-    .hero h1 { font-size:clamp(1.9rem,4vw,2.75rem); margin:0 0 .5rem; font-weight:900; }
-    .hero p { color:var(--muted); margin:0 auto; max-width:600px; font-size:1rem; line-height:1.5; }
-
-    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.25rem; }
-    .game-card { background:var(--card); border:1.5px solid var(--border); border-radius:18px; padding:1.4rem; display:flex; flex-direction:column; justify-content:space-between; gap:1rem; box-shadow:0 12px 30px rgba(0,0,0,.45); transition:transform .16s, border-color .16s; }
-    .game-card:hover { transform:translateY(-4px); border-color:var(--cyan); }
-    .tag { display:inline-block; font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.6px; padding:.22rem .6rem; border-radius:999px; background:rgba(56,189,248,.14); color:var(--cyan); width:fit-content; }
-    .tag-gold { background:rgba(251,191,36,.15); color:var(--gold); }
-    .tag-green { background:rgba(34,197,94,.15); color:var(--green); }
-    .game-card h2 { margin:.35rem 0; font-size:1.3rem; }
-    .game-card p { margin:0; color:var(--muted); font-size:.9rem; line-height:1.45; }
-    .play-btn { display:block; text-align:center; background:linear-gradient(135deg,#0284c7,#38bdf8); color:#04101d; font-weight:900; text-decoration:none; padding:.75rem 1rem; border-radius:12px; font-size:.95rem; border:none; cursor:pointer; }
-    .play-btn:hover { filter:brightness(1.1); }
-
-    .daily-box { margin-top:2.2rem; background:var(--card); border:1.5px solid var(--border); border-radius:18px; padding:1.4rem; }
-    .daily-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; }
-    .daily-header h3 { margin:0; font-size:1.15rem; color:var(--gold); }
-    .quiz-q { font-size:1.05rem; font-weight:700; margin-bottom:.9rem; }
-    .quiz-opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:.65rem; }
-    .opt-btn { background:#0b1220; border:1.5px solid #334155; color:var(--text); padding:.75rem 1rem; border-radius:12px; font-weight:700; text-align:left; cursor:pointer; }
-    .opt-btn:hover:not(:disabled) { border-color:var(--cyan); }
-    .opt-btn.correct { background:rgba(34,197,94,.2); border-color:var(--green); color:#86efac; }
-    .opt-btn.wrong { background:rgba(239,68,68,.2); border-color:var(--rose); color:#fca5a5; }
-
-    .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.8); z-index:100; align-items:center; justify-content:center; padding:1rem; }
-    .modal-bg.open { display:flex; }
-    .modal { background:var(--card); border:1.5px solid #334155; border-radius:18px; max-width:420px; width:100%; padding:1.35rem; }
-    .modal h2 { margin:0 0 .65rem; font-size:1.2rem; color:var(--cyan); }
-    .modal input { width:100%; padding:.65rem .85rem; border-radius:10px; border:1px solid #334155; background:#090d16; color:#fff; font-size:.95rem; margin-bottom:.85rem; }
-    .modal-row { display:flex; justify-content:flex-end; gap:.5rem; }
-    footer { text-align:center; padding:1.25rem; color:var(--muted); font-size:.82rem; border-top:1px solid var(--border); }
-  </style>
-</head>
-<body>
-
-<header>
-  <a class="brand" href="index.html">COAST<span>ILLION</span></a>
-  <div class="nav-actions">
-    <span class="pill" id="streakBadge">Streak: 0d</span>
-    <button class="pill" id="userBtn" onclick="openProfileModal()">Set Username</button>
-    <a class="pill pill-gold" href="dispatch.html">Launch 3D Dispatch</a>
+<div class="modal-bg" id="profileModal" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="modal">
+    <h2>Operator Profile</h2>
+    <p style="color:var(--muted);font-size:.86rem;margin:0 0 .75rem;">Choose the name displayed on the Top 25 PPH Leaderboard.</p>
+    <input type="text" id="usernameInput" maxlength="22" placeholder="Enter operator name...">
+    <div class="modal-row">
+      <button class="pill" onclick="document.getElementById('profileModal').classList.remove('open')">Cancel</button>
+      <button class="pill pill-gold" onclick="saveUsername()">Save Name</button>
+    </div>
   </div>
-</header>
+</div>
 
-<main>
-  <section class="hero">
-    <h1>Welcome to Coastillion</h1>
-    <p>Operate real coaster stations in 3D, test your theme park knowledge, and climb the live operator leaderboards.</p>
-  </section>
+<footer>Coastillion &bull; Built by ZachoThemeParks</footer>
 
-  <section class="grid">
-    <article class="game-card">
-      <div>
-        <span class="tag tag-gold">Featured 3D Sim</span>
-        <h2>Dispatch Operator 3D</h2>
-        <p>Take control of a live coaster station booth. Open air gates, board guests, lock individual restraints, drop the floor, and dispatch trains for max PPH.</p>
-      </div>
-      <a class="play-btn" href="dispatch.html">Play Dispatch 3D &rarr;</a>
-    </article>
+<script>
+  const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
+  let deviceId = localStorage.getItem("coastillion_device_id");
+  if (!deviceId) {
+    deviceId = "dev_" + Math.random().toString(36).slice(2) + Date.now().toString(36);
+    localStorage.setItem("coastillion_device_id", deviceId);
+  }
+  let username = localStorage.getItem("coastillion_username") || ("Operator-" + deviceId.slice(-4));
+  document.getElementById("userBtn").textContent = username;
 
-    <article class="game-card">
-      <div>
-        <span class="tag">Daily Challenge</span>
-        <h2>Coaster Trivia &amp; Stats</h2>
-        <p>Answer today's coaster engineering question below to build your daily streak and earn operator points.</p>
-      </div>
-      <button class="play-btn" onclick="document.getElementById('dailyCard').scrollIntoView({behavior:'smooth'})">Jump to Daily Question &darr;</button>
-    </article>
+  function openProfileModal() {
+    document.getElementById("usernameInput").value = username;
+    document.getElementById("profileModal").classList.add("open");
+  }
 
-    <article class="game-card">
-      <div>
-        <span class="tag tag-green">Live Sync</span>
-        <h2>Operator Profile &amp; Ranks</h2>
-        <p>Your username and best PPH shift scores sync automatically across Coastillion and the Top 25 Dispatch Leaderboard.</p>
-      </div>
-      <button class="play-btn" onclick="openProfileModal()">Edit Operator Name</button>
-    </article>
-  </section>
+  async function saveUsername() {
+    const clean = document.getElementById("usernameInput").value.trim().slice(0, 22);
+    if (!clean) return;
+    username = clean;
+    localStorage.setItem("coastillion_username", username);
+    document.getElementById("userBtn").textContent = username;
+    document.getElementById("profileModal").classList.remove("open");
+    try {
+      await fetch(FIREBASE_DB_URL + "/users/" + deviceId + ".json", {
+        method: "PATCH",
+        body: JSON.stringify({ name: username, updated: Date.now() })
+      });
+    } catch (e) {}
+  }
 
-  <section class="daily-box" id="dailyCard">
-    <div class="daily-header">
-      <h3>Daily Coaster Engineering Check</h3>
-      <span style="font-size:.82rem;color:var(--muted);" id="dailyStatus">1 question per day</span>
-    </div>
-    <div class="quiz-q" id="quizQuestion">Loading question...</div>
-    <div class="quiz-opts" id="quizOptions"></div>
-  </section>
-</main>
+  const QUESTION_BANK = [
+    { q: "Which manufacturer is famous for wide four-across box-spine track coasters like Nemesis and Silver Star?", opts: ["Bolliger & Mabillard (B&M)", "Arrow Dynamics", "Vekoma", "Gerstlauer"], ans: 0 },
+    { q: "What does PPH stand for in roller coaster station operations?", opts: ["Passengers Per Hour", "Peak Propulsion Height", "Pneumatic Piston Hold", "Platform Power Hub"], ans: 0 },
+    { q: "What component prevents a coaster train from rolling backward on a traditional chain lift hill?", opts: ["Anti-rollback dog", "Trim brake fin", "Upstop wheel", "Eddy current stator"], ans: 0 },
+    { q: "Which wheel set sits underneath the running rail to keep the train locked on the track during airtime hills?", opts: ["Upstop wheels", "Road wheels", "Side-friction wheels", "Drive tires"], ans: 0 },
+    { q: "What keeps two trains from ever entering the same section of track simultaneously?", opts: ["Block zone system", "Magnetic trim fins", "Station air gates", "Catch car dog"], ans: 0 },
+    { q: "Which coaster at Alton Towers features a world-record 14 inversions?", opts: ["The Smiler", "Nemesis Reborn", "Oblivion", "Galactica"], ans: 0 },
+    { q: "What type of brakes use copper or aluminum fins passing through permanent magnets without physical contact?", opts: ["Eddy current magnetic brakes", "Pneumatic pinch brakes", "Skid brakes", "Drum friction brakes"], ans: 0 },
+    { q: "Which UK theme park is home to Hyperia, the UK's tallest and fastest roller coaster?", opts: ["Thorpe Park", "Alton Towers", "Blackpool Pleasure Beach", "Chessington World of Adventures"], ans: 0 },
+    { q: "What does MCBR stand for in roller coaster layout design?", opts: ["Mid-Course Brake Run", "Main Chain Booster Rail", "Magnetic Car Block Release", "Motorized Control Bay Relay"], ans: 0 },
+    { q: "Which ride element turns a train 180 degrees at the top of a half-loop before twisting back upright?", opts: ["Immelmann loop", "Zero-G stall", "Heartline roll", "Cobra roll"], ans: 0 }
+  ];
+
+  // STRICT LOCAL DATE CAP (PREVENTS SELECTING ANY FUTURE DATE)
+  function getTodayLocalStr() {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, "0");
+    const d = String(now.getDate()).padStart(2, "0");
+    return y + "-" + m + "-" + d;
+  }
+
+  const TODAY_STR = getTodayLocalStr();
+  let selectedDateStr = TODAY_STR;
+  let qIndex = 0;
+  let dayScore = 0;
+  let answeredCurrent = false;
+
+  const dateInput = document.getElementById("quizDateInput");
+  dateInput.max = TODAY_STR;
+  dateInput.value = TODAY_STR;
+
+  let streak = parseInt(localStorage.getItem("coastillion_streak") || "0", 10);
+  document.getElementById("streakBadge").textContent = "Streak: " + streak + "d";
+
+  function clampToToday(dateStr) {
+    if (!dateStr || dateStr > TODAY_STR) return TODAY_STR;
+    return dateStr;
+  }
+
+  function pickDate(val) {
+    selectedDateStr = clampToToday(val);
+    dateInput.value = selectedDateStr;
+    qIndex = 0;
+    dayScore = 0;
+    renderDailyQuiz();
+  }
+
+  function shiftDate(deltaDays) {
+    const parts = selectedDateStr.split("-").map(Number);
+    const dt = new Date(parts[0], parts[1] - 1, parts[2] + deltaDays);
+    const nextStr = dt.getFullYear() + "-" + String(dt.getMonth() + 1).padStart(2, "0") + "-" + String(dt.getDate()).padStart(2, "0");
+    if (nextStr > TODAY_STR) return;
+    pickDate(nextStr);
+  }
+
+  function getDayQuestions(dateStr) {
+    const seed = dateStr.split("-").reduce((acc, n) => acc * 31 + Number(n), 7);
+    const list = [];
+    for (let i = 0; i < 5; i++) {
+      list.push(QUESTION_BANK[(seed + i * 3) % QUESTION_BANK.length]);
+    }
+    return list;
+  }
+
+  function renderDailyQuiz() {
+    document.getElementById("nextDayBtn").disabled = (selectedDateStr >= TODAY_STR);
+    const qs = getDayQuestions(selectedDateStr);
+    const titleEl = document.getElementById("dailyTitle");
+    const qEl = document.getElementById("quizQuestion");
+    const optsEl = document.getElementById("quizOptions");
+    const statusEl = document.getElementById("dailyStatus");
+    const nextBtn = document.getElementById("nextQBtn");
+
+    if (qIndex >= qs.length) {
+      titleEl.textContent = "Daily Run Complete (" + selectedDateStr + ")";
+      qEl.textContent = "You scored " + dayScore + " / " + qs.length + " on " + selectedDateStr + "!";
+      optsEl.innerHTML = "";
+      statusEl.textContent = selectedDateStr === TODAY_STR ? "Today's streak is locked in!" : "Past archive day completed!";
+      nextBtn.style.display = "inline-block";
+      nextBtn.textContent = "Replay This Day";
+      nextBtn.onclick = function() { qIndex = 0; dayScore = 0; renderDailyQuiz(); };
+      return;
+    }
+
+    answeredCurrent = false;
+    const item = qs[qIndex];
+    titleEl.textContent = "Daily Coaster Challenge (" + selectedDateStr + ") • Question " + (qIndex + 1) + " / " + qs.length;
+    qEl.textContent = item.q;
+    statusEl.textContent = "Score: " + dayScore + " / " + qs.length;
+    nextBtn.style.display = "none";
+
+    optsEl.innerHTML = item.opts.map((opt, idx) =>
+      '<button class="opt-btn" onclick="answerQuiz(' + idx + ',' + item.ans + ',this)">' + opt + '</button>'
+    ).join("");
+  }
+
+  function answerQuiz(picked, correct, btn) {
+    if (answeredCurrent) return;
+    answeredCurrent = true;
+    const buttons = document.querySelectorAll(".opt-btn");
+    buttons.forEach((b, i) => {
+      b.disabled = true;
+      if (i === correct) b.classList.add("correct");
+    });
+    if (picked === correct) {
+      dayScore++;
+      document.getElementById("dailyStatus").textContent = "Correct! Score: " + dayScore + " / 5";
+    } else {
+      btn.classList.add("wrong");
+      document.getElementById("dailyStatus").textContent = "Incorrect! Score: " + dayScore + " / 5";
+    }
+
+    const nextBtn = document.getElementById("nextQBtn");
+    nextBtn.style.display = "inline-block";
+    nextBtn.textContent = (qIndex < 4) ? "Next Question →" : "Finish Day →";
+    nextBtn.onclick = nextQuestion;
+  }
+
+  function nextQuestion() {
+    qIndex++;
+    if (qIndex >= 5 && selectedDateStr === TODAY_STR) {
+      const lastDone = localStorage.getItem("coastillion_last_quiz");
+      if (lastDone !== TODAY_STR) {
+        streak++;
+        localStorage.setItem("coastillion_streak", String(streak));
+        localStorage.setItem("coastillion_last_quiz", TODAY_STR);
+        document.getElementById("streakBadge").textContent = "Streak: " + streak + "d";
+      }
+    }
+    renderDailyQuiz();
+  }
+
+  renderDailyQuiz();
+</script>
+</body>
+</html>
