@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dispatch Operator 3D v4.4 - ZachoThemeParks</title>
+  <title>Dispatch Operator 3D v5.0 - ZachoThemeParks</title>
   <style>
     :root { --bg:#070b12; --panel:#111827; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --green:#22c55e; --red:#ef4444; --yellow:#eab308; --cyan:#38bdf8; --gold:#fbbf24; }
     * { box-sizing:border-box; user-select:none; }
@@ -22,11 +22,12 @@
     .status-banner { width:100%; background:rgba(15,23,42,.9); border:2px solid #334155; border-radius:12px; padding:.48rem 1rem; font-family:monospace; font-size:.9rem; font-weight:900; text-align:center; color:var(--green); box-shadow:0 8px 24px rgba(0,0,0,.6); }
     .status-banner.warn { border-color:var(--yellow); color:var(--yellow); }
     .status-banner.alarm { border-color:var(--red); color:#fff; background:rgba(127,29,29,.95); animation:flashAlarm .45s infinite alternate; }
-    .look-hint { font-family:monospace; font-size:.7rem; color:rgba(248,250,252,.72); background:rgba(15,23,42,.65); padding:2px 10px; border-radius:999px; }
+    .look-hint { font-family:monospace; font-size:.7rem; color:rgba(248,250,252,.78); background:rgba(15,23,42,.7); padding:2px 10px; border-radius:999px; }
     @keyframes flashAlarm { from{opacity:1;} to{opacity:.65;} }
 
-    .desk-perspective { position:fixed; bottom:0; left:0; right:0; z-index:30; display:flex; justify-content:center; padding:0 .6rem; perspective:1000px; pointer-events:none; }
-    .operator-desk { pointer-events:auto; width:100%; max-width:1180px; background:linear-gradient(180deg,#cbd5e1 0%,#94a3b8 65%,#64748b 100%); border-top:6px solid #f1f5f9; border-left:5px solid #64748b; border-right:5px solid #64748b; border-radius:24px 24px 0 0; padding:.85rem 1.2rem 1.1rem; box-shadow:0 -18px 50px rgba(0,0,0,.8); transform:rotateX(10deg); transform-origin:bottom center; display:grid; grid-template-columns:1fr 1.65fr 1fr; gap:1rem; align-items:center; color:#0f172a; }
+    /* FIXED OPERATOR DESK LOCKED AT BOTTOM */
+    .desk-perspective { position:fixed; bottom:0; left:0; right:0; z-index:40; display:flex; justify-content:center; padding:0 .6rem; perspective:1000px; pointer-events:none; }
+    .operator-desk { pointer-events:auto; width:100%; max-width:1180px; background:linear-gradient(180deg,#cbd5e1 0%,#94a3b8 65%,#64748b 100%); border-top:6px solid #f1f5f9; border-left:5px solid #64748b; border-right:5px solid #64748b; border-radius:24px 24px 0 0; padding:.85rem 1.2rem 1.1rem; box-shadow:0 -18px 50px rgba(0,0,0,.85); transform:rotateX(10deg); transform-origin:bottom center; display:grid; grid-template-columns:1fr 1.65fr 1fr; gap:1rem; align-items:center; color:#0f172a; }
     @media (max-width:820px) {
       .operator-desk { grid-template-columns:1fr; transform:none; max-height:56vh; overflow-y:auto; padding:.7rem; gap:.65rem; }
     }
@@ -99,7 +100,7 @@
 
 <div class="window-hud">
   <div class="status-banner" id="statusBanner">BOOTH READY — TURN 'CONTROL POWER' SWITCH TO ON</div>
-  <div class="look-hint">Drag anywhere on the window to look up &amp; around the station!</div>
+  <div class="look-hint">Drag on window or use Arrow keys to look up &amp; around the station!</div>
 </div>
 
 <div class="modal-backdrop" id="lbModal" onclick="if(event.target===this) this.classList.remove('open')">
@@ -226,8 +227,36 @@
   let gatesOpen = false;
   let barsOpen = true;
   let floorLowered = false;
-  let seats = [false,false,false,false,false,false,false,false];
   let firstPressed = null;
+
+  const SHIRT_COLS = ["#ef4444","#3b82f6","#10b981","#f59e0b","#8b5cf6","#ec4899","#06b6d4","#f97316"];
+  const PANTS_COLS = ["#1e293b","#334155","#1d4ed8","#475569","#3f3f46","#0f172a","#1e3a8a","#374151"];
+  const SKIN_COLS = ["#fde68a","#fcd34d","#f59e0b","#d97706","#92400e","#fed7aa","#f3c69f","#e0ac69"];
+  const HAIR_COLS = ["#0f172a","#451a03","#78350f","#d97706","#facc15","#334155","#7f1d1d","#1e293b"];
+
+  let guests = [];
+  function initGuests() {
+    guests = [];
+    for (let i = 0; i < 8; i++) {
+      const row = Math.floor(i / 2);
+      const isRight = (i % 2 === 0);
+      const qx = isRight ? 2.45 : -2.45;
+      const qz = 1.9 + row * 1.95;
+      const sx = isRight ? 0.36 : -0.36;
+      const sz = 1.85 + row * 1.95;
+      guests.push({
+        id: i,
+        seated: false,
+        walkProg: 0,
+        qx, qz, sx, sz,
+        x: qx, z: qz,
+        shirt: SHIRT_COLS[(i + trainsDispatched) % SHIRT_COLS.length],
+        pants: PANTS_COLS[(i * 2 + trainsDispatched) % PANTS_COLS.length],
+        skin: SKIN_COLS[(i * 3) % SKIN_COLS.length],
+        hair: HAIR_COLS[(i + 1) % HAIR_COLS.length]
+      });
+    }
+  }
 
   let shiftTime = 120;
   let shiftActive = false;
@@ -239,6 +268,8 @@
     { id: 1, progress: 0, color: "#38bdf8" },
     { id: 2, progress: 0.54, color: "#f43f5e" }
   ];
+
+  initGuests();
 
   function setTrainCount(n) {
     sfx("click");
@@ -257,7 +288,7 @@
     barsOpen = true;
     floorLowered = false;
     firstPressed = null;
-    seats = [false,false,false,false,false,false,false,false];
+    initGuests();
     stationWaitStart = Date.now();
   }
 
@@ -339,7 +370,7 @@
     const stTrain = trains.find(t => t.progress === 0);
     if (!stTrain) return false;
     if (gatesOpen || barsOpen || !floorLowered) return false;
-    if (!seats.some(Boolean)) return false;
+    if (!guests.some(g => g.seated)) return false;
     return isBlock1Clear();
   }
 
@@ -359,7 +390,7 @@
     const stTrain = trains.find(t => t.progress === 0);
     if (!stTrain) return;
     sfx("horn");
-    const riders = seats.filter(Boolean).length;
+    const riders = guests.filter(g => g.seated).length;
     const secs = Math.max(2, (Date.now() - stationWaitStart) / 1000);
     const speedBonus = Math.max(50, Math.round(240 - secs * 5));
     totalScore += (riders * 30) + speedBonus;
@@ -367,7 +398,6 @@
     stTrain.progress = 0.005;
     barsOpen = true;
     floorLowered = false;
-    seats = [false,false,false,false,false,false,false,false];
     setStatus("DISPATCHED! " + riders + "/8 RIDERS (+" + speedBonus + " SPEED BONUS)", "ok");
     updateUI();
   }
@@ -380,7 +410,7 @@
 
   function updateUI() {
     const stTrain = trains.find(t => t.progress === 0);
-    const seatedCount = seats.filter(Boolean).length;
+    const seatedCount = guests.filter(g => g.seated).length;
     const blk1Clear = isBlock1Clear();
 
     document.getElementById("timerBox").textContent = "SHIFT: " + shiftTime + "s";
@@ -441,7 +471,7 @@
     if (powerOn && !estopActive && !faultAlarmActive) {
       if (!stTrain) setStatus("TRAIN ON CIRCUIT — NEXT TRAIN APPROACHING STATION...", "warn");
       else if (!gatesOpen && barsOpen && seatedCount === 0) setStatus("TURN 'GATES' SWITCH TO OPEN TO BOARD GUESTS", "ok");
-      else if (gatesOpen && seatedCount < 8) setStatus("GUESTS BOARDING (" + seatedCount + "/8)...", "ok");
+      else if (gatesOpen && seatedCount < 8) setStatus("GUESTS WALKING TO SEATS (" + seatedCount + "/8)...", "ok");
       else if (gatesOpen) setStatus("ALL 8 SEATS FULL — TURN 'GATES' SWITCH TO CLOSE", "warn");
       else if (barsOpen) setStatus("TURN 'RESTRAINTS' SWITCH TO CLOSE & LOCK BARS", "warn");
       else if (!floorLowered) setStatus("PRESS GLOWING YELLOW 'FLOOR' BUTTON TO LOWER", "warn");
@@ -452,7 +482,6 @@
   }
 
   let lastTick = performance.now();
-  let boardAcc = 0;
 
   function simStep(now) {
     const dt = Math.min(0.05, (now - lastTick) / 1000);
@@ -461,18 +490,19 @@
     if (powerOn && !estopActive && shiftActive) {
       const stTrain = trains.find(t => t.progress === 0);
       if (stTrain && gatesOpen) {
-        boardAcc += dt;
-        if (boardAcc >= 0.32) {
-          boardAcc = 0;
-          const emptyIdx = seats.findIndex(s => !s);
-          if (emptyIdx !== -1) {
-            seats[emptyIdx] = true;
+        // Walk unseated guests into their seats one by one smoothly!
+        const nextWalker = guests.find(g => !g.seated);
+        if (nextWalker) {
+          nextWalker.walkProg += dt * 1.45;
+          const t = Math.min(1, nextWalker.walkProg);
+          nextWalker.x = nextWalker.qx + (nextWalker.sx - nextWalker.qx) * t;
+          nextWalker.z = nextWalker.qz + (nextWalker.sz - nextWalker.qz) * t;
+          if (nextWalker.walkProg >= 1) {
+            nextWalker.seated = true;
             sfx("click");
             updateUI();
           }
         }
-      } else {
-        boardAcc = 0;
       }
 
       trains.forEach(t => {
@@ -545,7 +575,7 @@
   window.addEventListener("resize", resize3D);
   resize3D();
 
-  const DEFAULT_CAM = { x: 0.0, y: 4.9, z: -2.2, pitch: -0.42, yaw: 0.0, fov: 650 };
+  const DEFAULT_CAM = { x: 0.0, y: 4.8, z: -2.2, pitch: -0.38, yaw: 0.0, fov: 660 };
   const cam = Object.assign({}, DEFAULT_CAM);
 
   function resetCamera() {
@@ -560,7 +590,7 @@
     if (!dragging) return;
     cam.yaw += (e.clientX - lastMX) * 0.0045;
     cam.pitch += (lastMY - e.clientY) * 0.0045;
-    cam.yaw = Math.max(-1.15, Math.min(1.15, cam.yaw));
+    cam.yaw = Math.max(-1.25, Math.min(1.25, cam.yaw));
     cam.pitch = Math.max(-0.78, Math.min(0.68, cam.pitch));
     lastMX = e.clientX;
     lastMY = e.clientY;
@@ -573,7 +603,7 @@
     if (!dragging || e.touches.length !== 1) return;
     cam.yaw += (e.touches[0].clientX - lastMX) * 0.005;
     cam.pitch += (lastMY - e.touches[0].clientY) * 0.005;
-    cam.yaw = Math.max(-1.15, Math.min(1.15, cam.yaw));
+    cam.yaw = Math.max(-1.25, Math.min(1.25, cam.yaw));
     cam.pitch = Math.max(-0.78, Math.min(0.68, cam.pitch));
     lastMX = e.touches[0].clientX;
     lastMY = e.touches[0].clientY;
@@ -623,9 +653,7 @@
     let x, y, z;
     if (u < 0.18) {
       const t = u / 0.18;
-      x = 0;
-      y = 0.55;
-      z = 1.0 + t * 20.0;
+      x = 0; y = 0.55; z = 1.0 + t * 20.0;
     } else if (u < 0.36) {
       const t = (u - 0.18) / 0.18;
       x = Math.sin(t * Math.PI * 0.5) * 8.0;
@@ -643,9 +671,7 @@
       z = 31.0 - t * 38.0;
     } else {
       const t = (u - 0.84) / 0.16;
-      x = 0;
-      y = 0.55;
-      z = -7.0 + t * 8.0;
+      x = 0; y = 0.55; z = -7.0 + t * 8.0;
     }
     CIRCUIT_3D.push([x, y, z]);
   }
@@ -655,119 +681,133 @@
     const nextIdx = (idx + 1) % CIRCUIT_3D.length;
     const frac = ((progress % 1) * (CIRCUIT_3D.length - 1)) - idx;
     const a = CIRCUIT_3D[idx], b = CIRCUIT_3D[nextIdx];
-    return [
-      a[0] + (b[0] - a[0]) * frac,
-      a[1] + (b[1] - a[1]) * frac,
-      a[2] + (b[2] - a[2]) * frac
-    ];
+    return [a[0] + (b[0] - a[0]) * frac, a[1] + (b[1] - a[1]) * frac, a[2] + (b[2] - a[2]) * frac];
   }
 
-  const GUEST_PALETTE = ["#38bdf8","#4ade80","#facc15","#c084fc","#fb923c","#2dd4bf","#f472b6","#f8fafc"];
   let smoothFloorY = 0.52;
   let smoothGateAngle = 0;
-  let smoothBarAngle = 0;
+  let smoothBarAngle = 0.9;
 
   function render3DBooth(now) {
     const sky = ctx.createLinearGradient(0, 0, 0, H);
-    sky.addColorStop(0, "#1d4ed8");
+    sky.addColorStop(0, "#0284c7");
     sky.addColorStop(0.45, "#38bdf8");
-    sky.addColorStop(0.75, "#bae6fd");
-    sky.addColorStop(1, "#334155");
+    sky.addColorStop(0.75, "#e0f2fe");
+    sky.addColorStop(1, "#1e293b");
     ctx.fillStyle = sky;
     ctx.fillRect(0, 0, W, H);
 
-    poly3D([[-45, 0, 14], [45, 0, 14], [45, 0, 60], [-45, 0, 60]], "#1e293b");
+    poly3D([[-55, 0, 14], [55, 0, 14], [55, 0, 65], [-55, 0, 65]], "#15803d");
+    poly3D([[-55, 0, 48], [-15, 7, 58], [20, 5, 58], [55, 0, 48]], "#166534");
 
     for (let i = 22; i < CIRCUIT_3D.length - 20; i += 6) {
       const p = CIRCUIT_3D[i];
       if (p[1] > 1.0) {
-        line3D([p[0], 0, p[2]], [p[0], p[1], p[2]], "rgba(71,85,105,0.75)", 3.5);
+        line3D([p[0], 0, p[2]], [p[0], p[1], p[2]], "#64748b", 4);
+        line3D([p[0] - 0.5, 0, p[2]], [p[0], p[1] * 0.6, p[2]], "#475569", 2.5);
       }
     }
-    for (let i = 15; i < CIRCUIT_3D.length - 15; i++) {
+    for (let i = 16; i < CIRCUIT_3D.length - 16; i++) {
       const p1 = CIRCUIT_3D[i], p2 = CIRCUIT_3D[i + 1];
-      line3D([p1[0] - 0.4, p1[1], p1[2]], [p2[0] - 0.4, p2[1], p2[2]], "#0284c7", 3.5);
-      line3D([p1[0] + 0.4, p1[1], p1[2]], [p2[0] + 0.4, p2[1], p2[2]], "#0284c7", 3.5);
+      line3D([p1[0] - 0.42, p1[1], p1[2]], [p2[0] - 0.42, p2[1], p2[2]], "#0369a1", 4);
+      line3D([p1[0] + 0.42, p1[1], p1[2]], [p2[0] + 0.42, p2[1], p2[2]], "#0369a1", 4);
+      line3D([p1[0], p1[1] - 0.25, p1[2]], [p2[0], p2[1] - 0.25, p2[2]], "#38bdf8", 5);
     }
 
-    poly3D([[-6.5, 0.52, -3], [-1.35, 0.52, -3], [-1.35, 0.52, 14.5], [-6.5, 0.52, 14.5]], "#64748b", "#475569", 1.5);
-    poly3D([[1.35, 0.52, -3], [6.5, 0.52, -3], [6.5, 0.52, 14.5], [1.35, 0.52, 14.5]], "#64748b", "#475569", 1.5);
+    poly3D([[-6.2, 0.52, -3.5], [-6.2, 5.4, -3.5], [-6.2, 5.4, 14.5], [-6.2, 0.52, 14.5]], "#1e293b", "#475569", 2);
+    poly3D([[-6.18, 0.52, -3.5], [-6.18, 2.1, -3.5], [-6.18, 2.1, 14.5], [-6.18, 0.52, 14.5]], "#7f1d1d", "#991b1b", 1.5);
+    poly3D([[6.2, 0.52, -3.5], [6.2, 5.4, -3.5], [6.2, 5.4, 14.5], [6.2, 0.52, 14.5]], "#1e293b", "#475569", 2);
+    poly3D([[6.18, 0.52, -3.5], [6.18, 2.1, -3.5], [6.18, 2.1, 14.5], [6.18, 0.52, 14.5]], "#7f1d1d", "#991b1b", 1.5);
+    poly3D([[-6.2, 0.52, -3.5], [6.2, 0.52, -3.5], [6.2, 5.4, -3.5], [-6.2, 5.4, -3.5]], "#0f172a", "#334155", 2);
 
-    for (let z = -2; z <= 14; z += 1.6) {
-      line3D([1.35, 0.53, z], [6.5, 0.53, z], "rgba(15,23,42,0.22)", 1);
-      line3D([-6.5, 0.53, z], [-1.35, 0.53, z], "rgba(15,23,42,0.22)", 1);
+    for (let wz = 1.0; wz <= 12.0; wz += 3.6) {
+      poly3D([[-6.15, 2.5, wz], [-6.15, 4.2, wz], [-6.15, 4.2, wz + 2.1], [-6.15, 2.5, wz + 2.1]], "#38bdf8", "#cbd5e1", 2);
+      poly3D([[6.15, 2.5, wz], [6.15, 4.2, wz], [6.15, 4.2, wz + 2.1], [6.15, 2.5, wz + 2.1]], "#38bdf8", "#cbd5e1", 2);
     }
-    poly3D([[1.35, 0.54, -3], [1.62, 0.54, -3], [1.62, 0.54, 14.5], [1.35, 0.54, 14.5]], "#facc15");
-    poly3D([[-1.62, 0.54, -3], [-1.35, 0.54, -3], [-1.35, 0.54, 14.5], [-1.62, 0.54, 14.5]], "#facc15");
 
-    poly3D([[-1.35, 0.0, -3], [1.35, 0.0, -3], [1.35, 0.0, 16], [-1.35, 0.0, 16]], "#0f172a");
-    poly3D([[-0.92, 0.42, -3], [0.92, 0.42, -3], [0.92, 0.42, 21], [-0.92, 0.42, 21]], "#0284c7", "#38bdf8", 2);
-    line3D([-0.78, 0.52, -3], [-0.78, 0.52, 21], "#e2e8f0", 5);
-    line3D([0.78, 0.52, -3], [0.78, 0.52, 21], "#e2e8f0", 5);
-    poly3D([[-0.32, 0.45, -3], [0.32, 0.45, -3], [0.32, 0.45, 20], [-0.32, 0.45, 20]], "#38bdf8");
-    const wheelSpin = (powerOn && !estopActive) ? (now * 0.01) % 1 : 0;
-    for (let wz = 0.5; wz <= 19.5; wz += 1.5) {
-      poly3D([[-0.22, 0.50, wz - 0.28], [0.22, 0.50, wz - 0.28], [0.22, 0.50, wz + 0.28], [-0.22, 0.50, wz + 0.28]], "#090d16", "#475569", 1.5);
+    poly3D([[-6.2, 4.15, 14.5], [6.2, 4.15, 14.5], [6.2, 5.4, 14.5], [-6.2, 5.4, 14.5]], "#0f172a", "#38bdf8", 2.5);
+    poly3D([[-2.4, 4.35, 14.45], [2.4, 4.35, 14.45], [2.4, 4.95, 14.45], [-2.4, 4.95, 14.45]], "#020617", "#38bdf8", 1.5);
+    const signPt = proj(0, 4.65, 14.4);
+    if (signPt) {
+      ctx.fillStyle = estopActive ? "#ef4444" : canDispatch() ? "#22c55e" : "#38bdf8";
+      ctx.font = "900 " + Math.max(10, Math.round(signPt.s * 0.28)) + "px monospace";
+      ctx.textAlign = "center";
+      ctx.fillText(estopActive ? "E-STOP ACTIVE" : canDispatch() ? "ALL CLEAR - DISPATCH" : "STATION BOARDING", signPt.x, signPt.y + 4);
+    }
+    poly3D([[-6.2, 0.52, -3.5], [-1.35, 0.52, -3.5], [-1.35, 0.52, 14.5], [-6.2, 0.52, 14.5]], "#64748b", "#475569", 1.5);
+    poly3D([[1.35, 0.52, -3.5], [6.2, 0.52, -3.5], [6.2, 0.52, 14.5], [1.35, 0.52, 14.5]], "#64748b", "#475569", 1.5);
+
+    for (let z = -2.5; z <= 14; z += 1.6) {
+      line3D([1.35, 0.53, z], [6.2, 0.53, z], "rgba(15,23,42,0.22)", 1);
+      line3D([-6.2, 0.53, z], [-1.35, 0.53, z], "rgba(15,23,42,0.22)", 1);
+    }
+    poly3D([[1.35, 0.54, -3.5], [1.62, 0.54, -3.5], [1.62, 0.54, 14.5], [1.35, 0.54, 14.5]], "#facc15");
+    poly3D([[-1.62, 0.54, -3.5], [-1.35, 0.54, -3.5], [-1.35, 0.54, 14.5], [-1.62, 0.54, 14.5]], "#facc15");
+
+    line3D([3.6, 1.35, 0.5], [3.6, 1.35, 11.5], "#cbd5e1", 3.5);
+    line3D([-3.6, 1.35, 0.5], [-3.6, 1.35, 11.5], "#cbd5e1", 3.5);
+    for (let qz = 0.5; qz <= 11.5; qz += 2.2) {
+      line3D([3.6, 0.52, qz], [3.6, 1.4, qz], "#94a3b8", 4);
+      line3D([-3.6, 0.52, qz], [-3.6, 1.4, qz], "#94a3b8", 4);
+    }
+
+    poly3D([[-1.35, 0.0, -3.5], [1.35, 0.0, -3.5], [1.35, 0.0, 15.5], [-1.35, 0.0, 15.5]], "#0f172a");
+    poly3D([[-0.94, 0.42, -3.5], [0.94, 0.42, -3.5], [0.94, 0.42, 21], [-0.94, 0.42, 21]], "#0284c7", "#38bdf8", 2);
+    for (let tz = -2.0; tz <= 20.5; tz += 0.9) {
+      line3D([-0.86, 0.46, tz], [0.86, 0.46, tz], "#0369a1", 3.5);
+    }
+    line3D([-0.80, 0.52, -3.5], [-0.80, 0.52, 21], "#f1f5f9", 5.5);
+    line3D([0.80, 0.52, -3.5], [0.80, 0.52, 21], "#f1f5f9", 5.5);
+    poly3D([[-0.34, 0.45, -3.5], [0.34, 0.45, -3.5], [0.34, 0.45, 20.5], [-0.34, 0.45, 20.5]], "#38bdf8");
+    const wheelSpin = (powerOn && !estopActive) ? (now * 0.012) % 1 : 0;
+    for (let wz = 0.4; wz <= 19.8; wz += 1.4) {
+      poly3D([[-0.24, 0.50, wz - 0.28], [0.24, 0.50, wz - 0.28], [0.24, 0.50, wz + 0.28], [-0.24, 0.50, wz + 0.28]], "#090d16", "#475569", 1.5);
       const treadZ = wz - 0.22 + wheelSpin * 0.44;
-      line3D([-0.18, 0.51, treadZ], [0.18, 0.51, treadZ], "#94a3b8", 2);
+      line3D([-0.20, 0.52, treadZ], [0.20, 0.52, treadZ], "#cbd5e1", 2.2);
     }
 
-    const targetFloorY = floorLowered ? 0.05 : 0.50;
+    const targetFloorY = floorLowered ? 0.04 : 0.50;
     smoothFloorY += (targetFloorY - smoothFloorY) * 0.16;
     if (!floorLowered) {
       poly3D([[-1.32, smoothFloorY, 0.6], [-0.85, smoothFloorY, 0.6], [-0.85, smoothFloorY, 9.2], [-1.32, smoothFloorY, 9.2]], "#475569", "#94a3b8", 1);
       poly3D([[0.85, smoothFloorY, 0.6], [1.32, smoothFloorY, 0.6], [1.32, smoothFloorY, 9.2], [0.85, smoothFloorY, 9.2]], "#475569", "#94a3b8", 1);
     }
 
-    poly3D([[-6.5, 0.52, -3], [-6.5, 5.2, -3], [-6.5, 5.2, 14.5], [-6.5, 0.52, 14.5]], "rgba(30,41,59,0.85)", "#475569", 2);
-    poly3D([[6.5, 0.52, -3], [6.5, 5.2, -3], [6.5, 5.2, 14.5], [6.5, 0.52, 14.5]], "rgba(30,41,59,0.85)", "#475569", 2);
-    poly3D([[-6.5, 4.3, 14.5], [6.5, 4.3, 14.5], [6.5, 5.2, 14.5], [-6.5, 5.2, 14.5]], "#1e293b", "#38bdf8", 2);
-
     const stTrain = trains.find(t => t.progress === 0);
-    for (let i = 0; i < 8; i++) {
-      if (!stTrain || seats[i]) continue;
-      const row = Math.floor(i / 2);
-      const isRightSide = (i % 2 === 0);
-      const gx = isRightSide ? 2.45 : -2.45;
-      const gz = 2.0 + row * 1.95;
-      const bob = Math.abs(Math.sin(now * 0.004 + i)) * 0.05;
-      drawGuest3D(gx, 0.52 + bob, gz, GUEST_PALETTE[(i + trainsDispatched) % GUEST_PALETTE.length]);
-    }
+    guests.forEach((g, idx) => {
+      if (!stTrain || g.seated) return;
+      const isWalking = (g.walkProg > 0 && g.walkProg < 1);
+      const stride = isWalking ? Math.sin(now * 0.018) : 0;
+      const bob = isWalking ? Math.abs(Math.cos(now * 0.018)) * 0.05 : Math.abs(Math.sin(now * 0.004 + idx)) * 0.03;
+      drawDetailedGuest(g.x, 0.52 + bob, g.z, g, false, stride);
+    });
 
-    const targetGateAngle = gatesOpen ? 1.15 : 0;
+    const targetGateAngle = gatesOpen ? 1.18 : 0;
     smoothGateAngle += (targetGateAngle - smoothGateAngle) * 0.18;
     for (let row = 0; row < 4; row++) {
-      const gz = 1.3 + row * 1.95;
-      line3D([1.52, 0.52, gz], [1.52, 1.48, gz], "#e2e8f0", 4);
-      const rzEnd = gz + Math.cos(smoothGateAngle) * 1.45;
-      const rxEnd = 1.52 + Math.sin(smoothGateAngle) * 1.45;
-      poly3D(
-        [[1.52, 0.72, gz], [rxEnd, 0.72, rzEnd], [rxEnd, 1.38, rzEnd], [1.52, 1.38, gz]],
-        gatesOpen ? "rgba(34,197,94,0.4)" : "rgba(226,232,240,0.45)",
-        gatesOpen ? "#4ade80" : "#f8fafc",
-        2
-      );
+      const gz = 1.2 + row * 1.95;
+      line3D([1.52, 0.52, gz], [1.52, 1.52, gz], "#f8fafc", 4.5);
+      const rzEnd = gz + Math.cos(smoothGateAngle) * 1.48;
+      const rxEnd = 1.52 + Math.sin(smoothGateAngle) * 1.48;
+      poly3D([[1.52, 0.72, gz], [rxEnd, 0.72, rzEnd], [rxEnd, 1.42, rzEnd], [1.52, 1.42, gz]], gatesOpen ? "rgba(34,197,94,0.35)" : "rgba(226,232,240,0.45)", gatesOpen ? "#4ade80" : "#f8fafc", 2);
+      line3D([1.52, 1.07, gz], [rxEnd, 1.07, rzEnd], gatesOpen ? "#4ade80" : "#cbd5e1", 2);
 
-      line3D([-1.52, 0.52, gz], [-1.52, 1.48, gz], "#e2e8f0", 4);
-      const lzEnd = gz + Math.cos(smoothGateAngle) * 1.45;
-      const lxEnd = -1.52 - Math.sin(smoothGateAngle) * 1.45;
-      poly3D(
-        [[-1.52, 0.72, gz], [lxEnd, 0.72, lzEnd], [lxEnd, 1.38, lzEnd], [-1.52, 1.38, gz]],
-        gatesOpen ? "rgba(34,197,94,0.4)" : "rgba(226,232,240,0.45)",
-        gatesOpen ? "#4ade80" : "#f8fafc",
-        2
-      );
+      line3D([-1.52, 0.52, gz], [-1.52, 1.52, gz], "#f8fafc", 4.5);
+      const lzEnd = gz + Math.cos(smoothGateAngle) * 1.48;
+      const lxEnd = -1.52 - Math.sin(smoothGateAngle) * 1.48;
+      poly3D([[-1.52, 0.72, gz], [lxEnd, 0.72, lzEnd], [lxEnd, 1.42, lzEnd], [-1.52, 1.42, gz]], gatesOpen ? "rgba(34,197,94,0.35)" : "rgba(226,232,240,0.45)", gatesOpen ? "#4ade80" : "#f8fafc", 2);
+      line3D([-1.52, 1.07, gz], [lxEnd, 1.07, lzEnd], gatesOpen ? "#4ade80" : "#cbd5e1", 2);
     }
 
-    const targetBarAngle = barsOpen ? 0.85 : 0.0;
+    const targetBarAngle = barsOpen ? 0.9 : 0.0;
     smoothBarAngle += (targetBarAngle - smoothBarAngle) * 0.2;
 
     trains.forEach(t => {
       if (t.progress === 0) {
-        drawStationTrain3D(1.2);
+        drawStationTrain3D(1.1, true);
       } else if (t.progress < 0.16) {
-        const zStart = 1.2 + (t.progress / 0.16) * 20.0;
-        drawStationTrain3D(zStart);
+        const zStart = 1.1 + (t.progress / 0.16) * 20.0;
+        drawStationTrain3D(zStart, false);
       } else {
         const pt = sampleCircuit(t.progress);
         const pProj = proj(pt[0], pt[1] + 0.35, pt[2]);
@@ -783,53 +823,105 @@
       }
     });
 
-    for (let rz = 0; rz <= 14; rz += 2.8) {
-      line3D([-6.5, 5.2, rz], [6.5, 5.2, rz], "#0f172a", 7);
-      line3D([-6.5, 5.15, rz], [6.5, 5.15, rz], "#38bdf8", 1.5);
+    for (let rz = -1.0; rz <= 13.5; rz += 2.9) {
+      line3D([-6.2, 5.4, rz], [6.2, 5.4, rz], "#090d16", 8);
+      line3D([-6.2, 4.9, rz], [6.2, 4.9, rz], "#334155", 3);
+      for (let tx = -4.5; tx <= 4.5; tx += 3.0) {
+        line3D([tx, 4.9, rz], [tx + 1.5, 5.4, rz], "#475569", 2);
+      }
+      poly3D([[-1.2, 4.86, rz - 0.2], [1.2, 4.86, rz - 0.2], [1.2, 4.86, rz + 0.2], [-1.2, 4.86, rz + 0.2]], "#fef08a", "#facc15", 1.5);
     }
+
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.9)";
+    ctx.lineWidth = 14;
+    ctx.strokeRect(0, 0, W, H * 0.85);
+    ctx.beginPath();
+    ctx.moveTo(W * 0.12, 0);
+    ctx.lineTo(W * 0.08, H * 0.85);
+    ctx.moveTo(W * 0.88, 0);
+    ctx.lineTo(W * 0.92, H * 0.85);
+    ctx.stroke();
   }
 
-  function drawGuest3D(x, y, z, color) {
+  function drawDetailedGuest(x, y, z, g, isSeated, stride) {
     const pFoot = proj(x, y, z);
-    const pHead = proj(x, y + 0.92, z);
-    if (!pFoot || !pHead) return;
-    const h = pFoot.y - pHead.y;
-    if (h <= 2) return;
-    const w = h * 0.45;
-    ctx.fillStyle = color;
+    const pHeadTop = proj(x, y + (isSeated ? 0.88 : 1.12), z);
+    if (!pFoot || !pHeadTop) return;
+    const h = pFoot.y - pHeadTop.y;
+    if (h <= 4) return;
+    const w = h * 0.42;
+    const cx = pFoot.x;
+    const topY = pHeadTop.y;
+
+    if (!isSeated) {
+      const legShift = stride * (h * 0.08);
+      ctx.fillStyle = g.pants;
+      ctx.fillRect(cx - w * 0.28, topY + h * 0.58 - legShift, w * 0.22, h * 0.36);
+      ctx.fillRect(cx + w * 0.06, topY + h * 0.58 + legShift, w * 0.22, h * 0.36);
+      ctx.fillStyle = "#0f172a";
+      ctx.fillRect(cx - w * 0.30, topY + h * 0.93 - legShift, w * 0.25, h * 0.07);
+      ctx.fillRect(cx + w * 0.05, topY + h * 0.93 + legShift, w * 0.25, h * 0.07);
+    }
+
+    ctx.fillStyle = g.shirt;
     ctx.beginPath();
-    ctx.roundRect(pFoot.x - w * 0.5, pHead.y + h * 0.28, w, h * 0.68, 4);
+    ctx.roundRect(cx - w * 0.34, topY + h * 0.26, w * 0.68, h * (isSeated ? 0.52 : 0.35), 4);
     ctx.fill();
-    ctx.fillStyle = "#fde68a";
+
+    ctx.fillStyle = g.shirt;
+    ctx.fillRect(cx - w * 0.48, topY + h * 0.27, w * 0.14, h * 0.15);
+    ctx.fillRect(cx + w * 0.34, topY + h * 0.27, w * 0.14, h * 0.15);
+    ctx.fillStyle = g.skin;
+    ctx.fillRect(cx - w * 0.47, topY + h * 0.42, w * 0.12, h * 0.14);
+    ctx.fillRect(cx + w * 0.35, topY + h * 0.42, w * 0.12, h * 0.14);
+
+    ctx.fillStyle = g.skin;
+    ctx.fillRect(cx - w * 0.10, topY + h * 0.21, w * 0.20, h * 0.06);
     ctx.beginPath();
-    ctx.arc(pHead.x, pHead.y + h * 0.16, w * 0.36, 0, Math.PI * 2);
+    ctx.arc(cx, topY + h * 0.13, w * 0.24, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = g.hair;
+    ctx.beginPath();
+    ctx.arc(cx, topY + h * 0.11, w * 0.25, Math.PI, Math.PI * 2);
     ctx.fill();
   }
 
-  function drawStationTrain3D(zBase) {
+  function drawStationTrain3D(zBase, checkSeats) {
     for (let row = 0; row < 4; row++) {
       const cz = zBase + row * 1.95;
-      poly3D([[-0.76, 0.62, cz - 0.8], [0.76, 0.62, cz - 0.8], [0.76, 0.62, cz + 0.8], [-0.76, 0.62, cz + 0.8]], "#1e293b", "#64748b", 1.5);
-      poly3D([[-0.76, 0.62, cz + 0.8], [0.76, 0.62, cz + 0.8], [0.76, 1.05, cz + 0.8], [-0.76, 1.05, cz + 0.8]], "#f43f5e", "#fda4af", 1.5);
+      poly3D([[-0.88, 0.48, cz - 0.55], [-0.70, 0.48, cz - 0.55], [-0.70, 0.64, cz + 0.55], [-0.88, 0.64, cz + 0.55]], "#0f172a", "#94a3b8", 1);
+      poly3D([[0.70, 0.48, cz - 0.55], [0.88, 0.48, cz - 0.55], [0.88, 0.64, cz + 0.55], [0.70, 0.64, cz + 0.55]], "#0f172a", "#94a3b8", 1);
+
+      poly3D([[-0.78, 0.62, cz - 0.82], [0.78, 0.62, cz - 0.82], [0.78, 0.62, cz + 0.82], [-0.78, 0.62, cz + 0.82]], "#1e293b", "#64748b", 1.5);
+      poly3D([[-0.78, 0.62, cz + 0.82], [0.78, 0.62, cz + 0.82], [0.78, 1.06, cz + 0.82], [-0.78, 1.06, cz + 0.82]], "#e11d48", "#fda4af", 1.5);
+      poly3D([[-0.78, 0.62, cz - 0.82], [-0.78, 0.62, cz + 0.82], [-0.78, 1.02, cz + 0.82], [-0.78, 1.02, cz - 0.82]], "#be123c", "#fda4af", 1);
+      poly3D([[0.78, 0.62, cz - 0.82], [0.78, 0.62, cz + 0.82], [0.78, 1.02, cz + 0.82], [0.78, 1.02, cz - 0.82]], "#be123c", "#fda4af", 1);
+
       if (row === 3) {
-        poly3D([[-0.76, 0.62, cz + 0.8], [0.76, 0.62, cz + 0.8], [0, 0.72, cz + 1.45]], "#e11d48", "#fda4af", 1.5);
-      }
-      poly3D([[-0.65, 0.72, cz - 0.42], [0.65, 0.72, cz - 0.42], [0.65, 1.48, cz - 0.42], [-0.65, 1.48, cz - 0.42]], "#0f172a", "#475569", 1.5);
-
-      const sLeft = row * 2;
-      const sRight = row * 2 + 1;
-      const colL = GUEST_PALETTE[(sLeft + trainsDispatched) % GUEST_PALETTE.length];
-      const colR = GUEST_PALETTE[(sRight + trainsDispatched) % GUEST_PALETTE.length];
-      if (zBase < 2.0) {
-        if (seats[sLeft]) drawGuest3D(-0.36, 0.68, cz - 0.08, colL);
-        if (seats[sRight]) drawGuest3D(0.36, 0.68, cz - 0.08, colR);
-      } else {
-        drawGuest3D(-0.36, 0.68, cz - 0.08, colL);
-        drawGuest3D(0.36, 0.68, cz - 0.08, colR);
+        poly3D([[-0.78, 0.62, cz + 0.82], [0.78, 0.62, cz + 0.82], [0, 0.72, cz + 1.55]], "#be123c", "#fda4af", 1.5);
+        poly3D([[-0.78, 1.06, cz + 0.82], [0.78, 1.06, cz + 0.82], [0, 0.72, cz + 1.55]], "#f43f5e", "#fda4af", 1.5);
+        poly3D([[-0.45, 0.76, cz + 1.15], [-0.25, 0.76, cz + 1.25], [-0.25, 0.84, cz + 1.25], [-0.45, 0.84, cz + 1.15]], "#fef08a");
+        poly3D([[0.25, 0.76, cz + 1.25], [0.45, 0.76, cz + 1.15], [0.45, 0.84, cz + 1.15], [0.25, 0.84, cz + 1.25]], "#fef08a");
       }
 
-      const barY = 1.08 + smoothBarAngle * 0.42;
-      line3D([-0.62, barY, cz + 0.22], [0.62, barY, cz + 0.22], "#facc15", 5);
+      poly3D([[-0.66, 0.70, cz - 0.44], [-0.08, 0.70, cz - 0.44], [-0.08, 1.52, cz - 0.44], [-0.66, 1.52, cz - 0.44]], "#0f172a", "#475569", 1.5);
+      poly3D([[0.08, 0.70, cz - 0.44], [0.66, 0.70, cz - 0.44], [0.66, 1.52, cz - 0.44], [0.08, 1.52, cz - 0.44]], "#0f172a", "#475569", 1.5);
+
+      const gLeft = guests[row * 2 + 1];
+      const gRight = guests[row * 2];
+      if (!checkSeats || (gLeft && gLeft.seated)) drawDetailedGuest(-0.36, 0.68, cz - 0.08, gLeft, true, 0);
+      if (!checkSeats || (gRight && gRight.seated)) drawDetailedGuest(0.36, 0.68, cz - 0.08, gRight, true, 0);
+
+      const barY = 1.06 + smoothBarAngle * 0.46;
+      const barZ = cz + 0.22 - smoothBarAngle * 0.24;
+      line3D([-0.56, 1.38, cz - 0.36], [-0.56, barY, barZ], "#facc15", 4.5);
+      line3D([-0.56, barY, barZ], [-0.16, barY, barZ], "#fef08a", 5);
+      line3D([-0.16, barY, barZ], [-0.16, 1.38, cz - 0.36], "#facc15", 4.5);
+
+      line3D([0.16, 1.38, cz - 0.36], [0.16, barY, barZ], "#facc15", 4.5);
+      line3D([0.16, barY, barZ], [0.56, barY, barZ], "#fef08a", 5);
+      line3D([0.56, barY, barZ], [0.56, 1.38, cz - 0.36], "#facc15", 4.5);
     }
   }
 
@@ -842,8 +934,8 @@
     if (e.key === "d" || e.key === "D") pressDispatch("R");
     if (e.key === "ArrowUp") cam.pitch = Math.min(0.68, cam.pitch + 0.06);
     if (e.key === "ArrowDown") cam.pitch = Math.max(-0.78, cam.pitch - 0.06);
-    if (e.key === "ArrowLeft") cam.yaw = Math.max(-1.15, cam.yaw - 0.06);
-    if (e.key === "ArrowRight") cam.yaw = Math.min(1.15, cam.yaw + 0.06);
+    if (e.key === "ArrowLeft") cam.yaw = Math.max(-1.25, cam.yaw - 0.06);
+    if (e.key === "ArrowRight") cam.yaw = Math.min(1.25, cam.yaw + 0.06);
   });
 
   async function syncScore(score) {
