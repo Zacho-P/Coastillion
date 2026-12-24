@@ -1,0 +1,699 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>The Scale of Coasters - ZachoThemeParks</title>
+  <style>
+    :root {
+      --bg: #f6f5f0;
+      --surface: #ffffff;
+      --ink: #18181b;
+      --muted: #71717a;
+      --rule: #e4e4e7;
+      --accent: #e11d48;
+      --steel: #3f3f46;
+      --track: #18181b;
+      --ground: #d4d4d8;
+    }
+    body.dark {
+      --bg: #0f1115;
+      --surface: #181b20;
+      --ink: #f4f4f5;
+      --muted: #a1a1aa;
+      --rule: #27272a;
+      --accent: #fb7185;
+      --steel: #52525b;
+      --track: #e4e4e7;
+      --ground: #27272a;
+    }
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      transition: background-color 0.25s, color 0.25s;
+    }
+
+    header {
+      position: fixed;
+      top: 0; left: 0; right: 0;
+      padding: 1rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 40;
+      pointer-events: none;
+    }
+    .header-left, .header-right {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      pointer-events: auto;
+    }
+    .nav-pill {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--rule);
+      padding: 0.45rem 0.9rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.06);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+    .nav-pill:hover { transform: translateY(-1px); border-color: var(--ink); }
+
+    .title-block {
+      position: fixed;
+      top: 4.1rem;
+      left: 1.5rem;
+      z-index: 30;
+      pointer-events: none;
+    }
+    .title-block h1 {
+      margin: 0;
+      font-size: clamp(1.4rem, 2.8vw, 2.1rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+    }
+    .title-block p {
+      margin: 0.2rem 0 0;
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    /* Active Coaster Spec Card (Editorial minimal) */
+    .spec-card {
+      position: fixed;
+      top: 4.1rem;
+      right: 1.5rem;
+      width: min(320px, calc(100vw - 3rem));
+      background: var(--surface);
+      border: 1px solid var(--rule);
+      border-radius: 14px;
+      padding: 1.1rem 1.2rem;
+      z-index: 35;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.08);
+      transition: transform 0.25s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s;
+    }
+    @media (max-width: 720px) {
+      .title-block { display: none; }
+      .spec-card { top: 3.7rem; right: 1rem; left: 1rem; width: auto; padding: 0.85rem 1rem; }
+    }
+    .spec-park {
+      font-size: 0.74rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent);
+    }
+    .spec-name {
+      margin: 0.15rem 0 0.35rem;
+      font-size: 1.35rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .spec-desc {
+      margin: 0 0 0.85rem;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+    .spec-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      border-top: 1px solid var(--rule);
+      padding-top: 0.75rem;
+    }
+    .stat-label { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--muted); font-weight: 600; }
+    .stat-val { font-size: 0.98rem; font-weight: 800; margin-top: 0.1rem; font-variant-numeric: tabular-nums; }
+
+    #scaleCanvas {
+      flex: 1;
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: grab;
+    }
+    #scaleCanvas:active { cursor: grabbing; }
+
+    /* Bottom Scrubbing Timeline */
+    .scrubber-bar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--rule);
+      padding: 0.65rem 1rem 0.8rem;
+      z-index: 40;
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+    }
+    .scrubber-track {
+      display: flex;
+      gap: 0.4rem;
+      overflow-x: auto;
+      padding-bottom: 0.2rem;
+      scrollbar-width: none;
+    }
+    .scrubber-track::-webkit-scrollbar { display: none; }
+    .scrub-chip {
+      flex: 0 0 auto;
+      background: transparent;
+      border: 1px solid var(--rule);
+      color: var(--muted);
+      padding: 0.35rem 0.75rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s;
+      white-space: nowrap;
+    }
+    .scrub-chip:hover { border-color: var(--ink); color: var(--ink); }
+    .scrub-chip.active {
+      background: var(--ink);
+      color: var(--surface);
+      border-color: var(--ink);
+    }
+    .hint-line {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--muted);
+      padding: 0 0.2rem;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <a class="nav-pill" href="index.html">&larr; ZachoThemeParks</a>
+  </div>
+  <div class="header-right">
+    <button class="nav-pill" id="unitBtn" onclick="toggleUnits()">Units: Imperial (ft)</button>
+    <button class="nav-pill" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
+  </div>
+</header>
+
+<div class="title-block">
+  <h1>The Scale of Coasters</h1>
+  <p>Scroll, drag, or use &larr; &rarr; keys to slide from kiddie credits to record-breakers.</p>
+</div>
+
+<aside class="spec-card" id="specCard">
+  <div class="spec-park" id="specPark">Alton Towers &bull; Zierer</div>
+  <h2 class="spec-name" id="specName">Octonauts Rollercoaster Adventure</h2>
+  <p class="spec-desc" id="specDesc">A gentle CBeebies Land junior coaster — small enough to look eye-to-eye with a double-decker bus.</p>
+  <div class="spec-grid">
+    <div>
+      <div class="stat-label">Height</div>
+      <div class="stat-val" id="specHeight">13 ft</div>
+    </div>
+    <div>
+      <div class="stat-label">Top Speed</div>
+      <div class="stat-val" id="specSpeed">19 mph</div>
+    </div>
+    <div>
+      <div class="stat-label">Inversions</div>
+      <div class="stat-val" id="specInv">0</div>
+    </div>
+  </div>
+</aside>
+
+<canvas id="scaleCanvas"></canvas>
+
+<div class="scrubber-bar">
+  <div class="scrubber-track" id="scrubberTrack"></div>
+  <div class="hint-line">
+    <span>Drag or scroll horizontally to glide</span>
+    <span id="zoomReadout">Scale: 100%</span>
+  </div>
+</div>
+<script>
+  const COASTERS = [
+    {
+      name: "Octonauts Adventure",
+      park: "Alton Towers",
+      maker: "Zierer",
+      heightFt: 13,
+      speedMph: 19,
+      inversions: 0,
+      color: "#0284c7",
+      type: "junior",
+      desc: "A gentle CBeebies Land family coaster — slightly shorter than a London double-decker bus."
+    },
+    {
+      name: "Vampire",
+      park: "Chessington",
+      maker: "Arrow / Vekoma",
+      heightFt: 69,
+      speedMph: 45,
+      inversions: 0,
+      color: "#991b1b",
+      type: "suspended",
+      desc: "Classic swinging suspended coaster weaving through the Transylvania treetops since 1990."
+    },
+    {
+      name: "Wicker Man",
+      park: "Alton Towers",
+      maker: "GCI",
+      heightFt: 72,
+      speedMph: 44,
+      inversions: 0,
+      color: "#b45309",
+      type: "wood",
+      desc: "The UK's first wooden coaster in over two decades, racing three times through a flaming effigy."
+    },
+    {
+      name: "The Smiler",
+      park: "Alton Towers",
+      maker: "Gerstlauer",
+      heightFt: 98,
+      speedMph: 53,
+      inversions: 14,
+      color: "#eab308",
+      type: "multiloop",
+      desc: "World record holder for the most inversions on any roller coaster, packed tightly into X-Sector."
+    },
+    {
+      name: "Nemesis Reborn",
+      park: "Alton Towers",
+      maker: "B&M",
+      heightFt: 104,
+      speedMph: 50,
+      inversions: 4,
+      color: "#dc2626",
+      type: "invert",
+      desc: "Built inside a deep blasted pit so its iconic corkscrews and zero-G roll stay below tree level."
+    },
+    {
+      name: "Oblivion (Drop)",
+      park: "Alton Towers",
+      maker: "B&M",
+      heightFt: 180,
+      speedMph: 68,
+      inversions: 0,
+      color: "#f97316",
+      type: "dive",
+      desc: "While its lift stands 65 ft above ground, the world's first Dive Coaster plunges 180 ft into a subterranean hole."
+    },
+    {
+      name: "Stealth",
+      park: "Thorpe Park",
+      maker: "Intamin",
+      heightFt: 205,
+      speedMph: 80,
+      inversions: 0,
+      color: "#e11d48",
+      type: "tophat",
+      desc: "Hydraulic launch catapulting trains from 0 to 80 mph in 1.8 seconds straight up a 205 ft top hat."
+    },
+    {
+      name: "The Big One",
+      park: "Blackpool Pleasure Beach",
+      maker: "Arrow Dynamics",
+      heightFt: 213,
+      speedMph: 74,
+      inversions: 0,
+      color: "#2563eb",
+      type: "hyper",
+      desc: "Held the UK height record for 30 years along the windy Irish Sea coast."
+    },
+    {
+      name: "Hyperia",
+      park: "Thorpe Park",
+      maker: "Mack Rides",
+      heightFt: 236,
+      speedMph: 81,
+      inversions: 2,
+      color: "#ca8a04",
+      type: "hyper",
+      desc: "The UK's tallest and fastest coaster, featuring a dramatic outer-banked twist into its 236 ft first drop."
+    },
+    {
+      name: "Fury 325",
+      park: "Carowinds",
+      maker: "B&M",
+      heightFt: 325,
+      speedMph: 95,
+      inversions: 0,
+      color: "#0d9488",
+      type: "giga",
+      desc: "One of the tallest traditional chain-lift giga coasters on Earth, towering 325 ft over the Carolina border."
+    },
+    {
+      name: "Top Thrill 2",
+      park: "Cedar Point",
+      maker: "Intamin / Zamperla",
+      heightFt: 420,
+      speedMph: 120,
+      inversions: 0,
+      color: "#dc2626",
+      type: "tophat",
+      desc: "Triple-launch strata coaster using a 420 ft vertical spike and the original 420 ft top hat."
+    },
+    {
+      name: "Kingda Ka",
+      park: "Six Flags Great Adventure",
+      maker: "Intamin",
+      heightFt: 456,
+      speedMph: 128,
+      inversions: 0,
+      color: "#16a34a",
+      type: "tophat",
+      desc: "Reigned for nearly two decades as the world's tallest roller coaster at 456 ft."
+    },
+    {
+      name: "Falcon's Flight",
+      park: "Six Flags Qiddiya City",
+      maker: "Intamin",
+      heightFt: 640,
+      speedMph: 155,
+      inversions: 0,
+      color: "#d97706",
+      type: "cliff",
+      desc: "The world's tallest and fastest coaster, diving off a real 640 ft desert cliff face at over 155 mph."
+    }
+  ];
+
+  let metric = false;
+  function toggleUnits() {
+    metric = !metric;
+    document.getElementById("unitBtn").textContent = metric ? "Units: Metric (m)" : "Units: Imperial (ft)";
+    updateSpecCard(activeIndex);
+  }
+
+  function applyTheme() {
+    const dark = (localStorage.getItem("airtime_theme") || "dark") === "dark";
+    document.body.classList.toggle("dark", dark);
+    document.getElementById("themeBtn").textContent = dark ? "Light Mode" : "Dark Mode";
+  }
+  function toggleTheme() {
+    localStorage.setItem("airtime_theme", document.body.classList.contains("dark") ? "light" : "dark");
+    applyTheme();
+  }
+  applyTheme();
+
+  function fmtHeight(ft) {
+    return metric ? (ft * 0.3048).toFixed(1) + " m" : ft + " ft";
+  }
+  function fmtSpeed(mph) {
+    return metric ? Math.round(mph * 1.60934) + " km/h" : mph + " mph";
+  }
+
+  // Build bottom scrubber chips
+  const trackEl = document.getElementById("scrubberTrack");
+  COASTERS.forEach((c, idx) => {
+    const btn = document.createElement("button");
+    btn.className = "scrub-chip" + (idx === 0 ? " active" : "");
+    btn.textContent = c.name;
+    btn.onclick = () => selectCoaster(idx);
+    trackEl.appendChild(btn);
+  });
+
+  // Camera & Sliding Physics State
+  let activeIndex = 0;
+  let camPos = 0;       // Continuous index position (0 .. COASTERS.length - 1)
+  let targetPos = 0;
+  let camScaleFt = 45;  // Visible vertical height range in feet
+  let targetScaleFt = 45;
+
+  function selectCoaster(idx) {
+    activeIndex = Math.max(0, Math.min(COASTERS.length - 1, idx));
+    targetPos = activeIndex;
+    targetScaleFt = Math.max(38, COASTERS[activeIndex].heightFt * 1.38);
+    updateSpecCard(activeIndex);
+  }
+
+  function updateSpecCard(idx) {
+    const c = COASTERS[idx];
+    document.getElementById("specPark").textContent = c.park + " • " + c.maker;
+    document.getElementById("specName").textContent = c.name;
+    document.getElementById("specDesc").textContent = c.desc;
+    document.getElementById("specHeight").textContent = fmtHeight(c.heightFt);
+    document.getElementById("specSpeed").textContent = fmtSpeed(c.speedMph);
+    document.getElementById("specInv").textContent = c.inversions;
+
+    document.querySelectorAll(".scrub-chip").forEach((el, i) => {
+      el.classList.toggle("active", i === idx);
+      if (i === idx) el.scrollIntoView({ behavior: "smooth", inline: "center", block: "nearest" });
+    });
+  }
+
+  // Input Handling: Wheel, Drag, and Arrow Keys
+  const canvas = document.getElementById("scaleCanvas");
+  const ctx = canvas.getContext("2d");
+  let W = 1280, H = 720;
+
+  function resize() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = window.innerWidth;
+    H = window.innerHeight;
+    canvas.width = W * dpr;
+    canvas.height = H * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", resize);
+  resize();
+
+  window.addEventListener("wheel", e => {
+    const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+    targetPos = Math.max(0, Math.min(COASTERS.length - 1, targetPos + delta * 0.0022));
+    const nearest = Math.round(targetPos);
+    if (nearest !== activeIndex) {
+      activeIndex = nearest;
+      updateSpecCard(activeIndex);
+    }
+    // Smoothly interpolate target height between neighboring coasters
+    const i0 = Math.floor(targetPos);
+    const i1 = Math.min(COASTERS.length - 1, i0 + 1);
+    const frac = targetPos - i0;
+    const interpFt = COASTERS[i0].heightFt * (1 - frac) + COASTERS[i1].heightFt * frac;
+    targetScaleFt = Math.max(38, interpFt * 1.38);
+  }, { passive: true });
+
+  let isDragging = false, dragStartX = 0, dragStartPos = 0;
+  canvas.addEventListener("pointerdown", e => {
+    isDragging = true;
+    dragStartX = e.clientX;
+    dragStartPos = targetPos;
+  });
+  window.addEventListener("pointermove", e => {
+    if (!isDragging) return;
+    const dx = e.clientX - dragStartX;
+    targetPos = Math.max(0, Math.min(COASTERS.length - 1, dragStartPos - dx / 260));
+    const nearest = Math.round(targetPos);
+    if (nearest !== activeIndex) {
+      activeIndex = nearest;
+      updateSpecCard(activeIndex);
+    }
+    const i0 = Math.floor(targetPos);
+    const i1 = Math.min(COASTERS.length - 1, i0 + 1);
+    const frac = targetPos - i0;
+    const interpFt = COASTERS[i0].heightFt * (1 - frac) + COASTERS[i1].heightFt * frac;
+    targetScaleFt = Math.max(38, interpFt * 1.38);
+  });
+  window.addEventListener("pointerup", () => {
+    if (!isDragging) return;
+    isDragging = false;
+    selectCoaster(Math.round(targetPos));
+  });
+
+  window.addEventListener("keydown", e => {
+    if (e.key === "ArrowRight") selectCoaster(activeIndex + 1);
+    if (e.key === "ArrowLeft") selectCoaster(activeIndex - 1);
+  });
+
+  // Architectural Silhouette Renderer
+  function drawCoasterProfile(c, cx, groundY, pxPerFt, isFocused) {
+    const h = c.heightFt * pxPerFt;
+    if (h < 2) return; // Too tiny at extreme zoom
+
+    const col = c.color;
+    const steelCol = document.body.classList.contains("dark") ? "rgba(255,255,255,0.14)" : "rgba(0,0,0,0.12)";
+    ctx.save();
+    ctx.strokeStyle = steelCol;
+    ctx.lineWidth = Math.max(1, Math.min(2.5, pxPerFt * 0.35));
+
+    // Support lattice lines
+    const span = Math.max(24, h * 0.75);
+    const cols = Math.min(8, Math.max(2, Math.floor(span / 18)));
+    for (let i = 1; i < cols; i++) {
+      const sx = cx - span * 0.45 + (span * 0.9 * i) / cols;
+      const topFrac = 1 - Math.abs((i / cols) - 0.5) * 1.4;
+      ctx.beginPath();
+      ctx.moveTo(sx, groundY);
+      ctx.lineTo(sx, groundY - h * Math.max(0.25, topFrac));
+      ctx.stroke();
+    }
+
+    // Signature Track Silhouette
+    ctx.strokeStyle = col;
+    ctx.lineWidth = Math.max(2.2, Math.min(5.5, pxPerFt * 0.65));
+    ctx.lineCap = "round";
+    ctx.lineJoin = "round";
+    ctx.beginPath();
+
+    if (c.type === "tophat") {
+      const w = Math.max(14, h * 0.22);
+      ctx.moveTo(cx - w * 1.4, groundY);
+      ctx.lineTo(cx - w * 0.5, groundY);
+      ctx.lineTo(cx - w * 0.5, groundY - h + w * 0.5);
+      ctx.arc(cx, groundY - h + w * 0.5, w * 0.5, Math.PI, 0, false);
+      ctx.lineTo(cx + w * 0.5, groundY);
+      ctx.lineTo(cx + w * 1.4, groundY);
+    } else if (c.type === "dive") {
+      // Oblivion: 65ft above ground, plunging 115ft underground!
+      const aboveH = 65 * pxPerFt;
+      const belowH = 115 * pxPerFt;
+      const w = aboveH * 0.6;
+      ctx.moveTo(cx - w * 1.3, groundY);
+      ctx.lineTo(cx - w * 0.4, groundY - aboveH);
+      ctx.quadraticCurveTo(cx + w * 0.2, groundY - aboveH, cx + w * 0.3, groundY + belowH);
+      ctx.stroke();
+      // Underground pit outline
+      ctx.strokeStyle = steelCol;
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(cx + w * 0.05, groundY, w * 0.55, belowH + 6);
+      ctx.restore();
+      return;
+    } else if (c.type === "multiloop") {
+      const w = h * 0.95;
+      ctx.moveTo(cx - w * 0.6, groundY);
+      ctx.lineTo(cx - w * 0.2, groundY - h);
+      ctx.lineTo(cx + w * 0.55, groundY - h * 0.22);
+      ctx.stroke();
+      // Dense inversion loops
+      for (let l = 0; l < 5; l++) {
+        const lx = cx - w * 0.1 + l * (w * 0.14);
+        const lr = h * (0.18 + (l % 2) * 0.06);
+        ctx.beginPath();
+        ctx.arc(lx, groundY - lr - 2, lr, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (c.type === "cliff") {
+      // Falcon's Flight cliff profile
+      const w = h * 0.68;
+      ctx.fillStyle = document.body.classList.contains("dark") ? "rgba(120,113,108,0.22)" : "rgba(168,162,158,0.28)";
+      ctx.beginPath();
+      ctx.moveTo(cx - w * 0.75, groundY);
+      ctx.lineTo(cx - w * 0.75, groundY - h * 0.96);
+      ctx.lineTo(cx - w * 0.1, groundY - h * 0.96);
+      ctx.lineTo(cx + w * 0.22, groundY);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.moveTo(cx - w * 0.7, groundY - h * 0.97);
+      ctx.lineTo(cx - w * 0.05, groundY - h);
+      ctx.quadraticCurveTo(cx + w * 0.12, groundY - h, cx + w * 0.32, groundY);
+      ctx.lineTo(cx + w * 0.75, groundY);
+      ctx.stroke();
+    } else {
+      // Classic Lift Hill + Airtime Profile
+      const w = Math.max(26, h * 0.78);
+      ctx.moveTo(cx - w * 0.6, groundY);
+      ctx.lineTo(cx - w * 0.12, groundY - h);
+      ctx.quadraticCurveTo(cx + w * 0.04, groundY - h, cx + w * 0.24, groundY - h * 0.15);
+      ctx.quadraticCurveTo(cx + w * 0.38, groundY - h * 0.55, cx + w * 0.56, groundY);
+      ctx.stroke();
+    }
+
+    // Height Callout Pin above Peak
+    if (isFocused || h > 28) {
+      const topY = c.type === "dive" ? groundY - 65 * pxPerFt : groundY - h;
+      ctx.fillStyle = document.body.classList.contains("dark") ? "#f4f4f5" : "#18181b";
+      ctx.font = (isFocused ? "700 13px" : "600 11px") + " -apple-system, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText(c.name, cx, topY - 22);
+
+      ctx.fillStyle = col;
+      ctx.font = "700 11px monospace";
+      ctx.fillText(fmtHeight(c.heightFt), cx, topY - 8);
+    }
+
+    ctx.restore();
+  }
+
+  function render() {
+    // Damped spring smoothing for sliding & zooming
+    camPos += (targetPos - camPos) * 0.12;
+    camScaleFt += (targetScaleFt - camScaleFt) * 0.1;
+
+    ctx.clearRect(0, 0, W, H);
+
+    const groundY = H * 0.76;
+    const usableH = H * 0.56;
+    const pxPerFt = usableH / camScaleFt;
+
+    document.getElementById("zoomReadout").textContent = "100 ft = " + Math.round(pxPerFt * 100) + " px";
+
+    // Horizontal Elevation Gridlines
+    const stepFt = camScaleFt > 350 ? 100 : camScaleFt > 140 ? 50 : 20;
+    ctx.strokeStyle = document.body.classList.contains("dark") ? "rgba(255,255,255,0.06)" : "rgba(0,0,0,0.06)";
+    ctx.fillStyle = document.body.classList.contains("dark") ? "#71717a" : "#a1a1aa";
+    ctx.font = "600 11px monospace";
+    ctx.textAlign = "left";
+
+    for (let ft = stepFt; ft <= 700; ft += stepFt) {
+      const y = groundY - ft * pxPerFt;
+      if (y < 55) break;
+      ctx.beginPath();
+      ctx.moveTo(0, y);
+      ctx.lineTo(W, y);
+      ctx.stroke();
+      ctx.fillText(fmtHeight(ft), 16, y - 4);
+    }
+
+    // Ground Datum Line
+    ctx.strokeStyle = document.body.classList.contains("dark") ? "#3f3f46" : "#a1a1aa";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(0, groundY);
+    ctx.lineTo(W, groundY);
+    ctx.stroke();
+
+    // Scale Reference: 6ft Human + 14.5ft London Double-Decker Bus beside first coaster
+    const spacing = Math.max(240, W * 0.34);
+    const refX = W * 0.5 - camPos * spacing - 95;
+    const busH = 14.5 * pxPerFt;
+    const busW = 31 * pxPerFt;
+    if (busH > 3 && refX + busW > -100 && refX < W + 100) {
+      ctx.fillStyle = "#dc2626";
+      ctx.beginPath();
+      ctx.roundRect(refX - busW, groundY - busH, busW, busH, 3);
+      ctx.fill();
+      if (busH > 14) {
+        ctx.fillStyle = "#71717a";
+        ctx.font = "600 10px sans-serif";
+        ctx.textAlign = "center";
+        ctx.fillText("London Bus (14.5 ft)", refX - busW * 0.5, groundY + 15);
+      }
+    }
+
+    // Draw All Coasters along Sliding Horizontal Track
+    COASTERS.forEach((c, idx) => {
+      const cx = W * 0.5 + (idx - camPos) * spacing;
+      if (cx < -350 || cx > W + 350) return;
+      drawCoasterProfile(c, cx, groundY, pxPerFt, idx === activeIndex);
+    });
+
+    requestAnimationFrame(render);
+  }
+
+  selectCoaster(0);
+  requestAnimationFrame(render);
+</script>
+</body>
+</html>
