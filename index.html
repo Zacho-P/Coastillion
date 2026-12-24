@@ -24,6 +24,7 @@
     .art-coastillion { background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#f43f5e 160%); }
     .art-conn { background:linear-gradient(135deg,#0284c7 0%,#38bdf8 100%); }
     .art-hl { background:linear-gradient(135deg,#7c3aed 0%,#c084fc 100%); }
+    .art-coastle { background:linear-gradient(135deg,#16a34a 0%,#eab308 100%); }
     .art-queue { background:linear-gradient(135deg,#0f766e 0%,#14b8a6 100%); }
     .card-body { padding:1.15rem 1.25rem 1.3rem; display:flex; flex-direction:column; flex:1; }
     .card-title { font-size:1.25rem; font-weight:800; margin:0 0 .35rem; display:flex; align-items:center; justify-content:space-between; }
@@ -97,11 +98,20 @@
       </div>
     </a>
 
+    <a href="coastle.html" class="game-card">
+      <div class="card-art art-coastle"><span style="font-size:3.2rem;">🎯</span></div>
+      <div class="card-body">
+        <h2 class="card-title"><span>🎯 Coastle</span><span class="badge-new" style="background:#16a34a;">New</span></h2>
+        <p class="card-desc">Pick from 250 coasters to deduce the mystery ride in 6 tries using height, speed &amp; park clues!</p>
+        <div class="play-pill" style="background:#16a34a;">Play Coastle →</div>
+      </div>
+    </a>
+
     <a href="connections.html" class="game-card">
       <div class="card-art art-conn"><span style="font-size:3.2rem;">🧩</span></div>
       <div class="card-body">
-        <h2 class="card-title"><span>🧩 Coaster Connections</span><span class="badge-new" style="background:#0284c7;">New</span></h2>
-        <p class="card-desc">Group 16 coaster &amp; theme park terms into 4 hidden categories across endless random boards!</p>
+        <h2 class="card-title"><span>🧩 Coaster Connections</span><span class="badge-new" style="background:#0284c7;">Modes</span></h2>
+        <p class="card-desc">Group 16 coaster &amp; theme park terms into 4 hidden categories across Easy, Medium &amp; Hard modes!</p>
         <div class="play-pill" style="background:#0284c7;">Play Connections →</div>
       </div>
     </a>
@@ -124,7 +134,7 @@
     </div>
   </main>
 
-  <footer>By ZachoThemeParks &bull; Version 2.6</footer>
+  <footer>By ZachoThemeParks &bull; Version 2.8</footer>
 
   <script>
     const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
