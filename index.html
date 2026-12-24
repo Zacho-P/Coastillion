@@ -19,15 +19,13 @@
     .global-home-pill { display:inline-block; margin-top:.7rem; background:var(--card); border:1px solid var(--border); padding:.35rem .85rem; border-radius:999px; font-size:.82rem; font-weight:700; color:var(--cyan); box-shadow:var(--shadow); }
     .games-grid { position:relative; z-index:2; width:100%; max-width:920px; padding:0 1.25rem; display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:1.5rem; margin-bottom:4rem; }
     .game-card { background:var(--card); border:1.5px solid var(--border); border-radius:18px; overflow:hidden; text-decoration:none; color:var(--text); box-shadow:var(--shadow); display:flex; flex-direction:column; transition:transform .25s,box-shadow .25s,background-color .25s; }
-    .game-card:hover:not(.coming-soon) { transform:translateY(-6px) scale(1.015); box-shadow:var(--shadow-hover); background:var(--card-hover); }
-    .coming-soon { opacity:.72; cursor:default; }
+    .game-card:hover { transform:translateY(-6px) scale(1.015); box-shadow:var(--shadow-hover); background:var(--card-hover); }
     .card-art { height:155px; display:flex; align-items:center; justify-content:center; }
     .art-coastillion { background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#f43f5e 160%); }
     .art-debates { background:linear-gradient(135deg,#f43f5e 0%,#0284c7 100%); }
     .art-conn { background:linear-gradient(135deg,#0284c7 0%,#38bdf8 100%); }
     .art-hl { background:linear-gradient(135deg,#7c3aed 0%,#c084fc 100%); }
     .art-coastle { background:linear-gradient(135deg,#16a34a 0%,#eab308 100%); }
-    .art-queue { background:linear-gradient(135deg,#0f766e 0%,#14b8a6 100%); }
     .card-body { padding:1.15rem 1.25rem 1.3rem; display:flex; flex-direction:column; flex:1; }
     .card-title { font-size:1.25rem; font-weight:800; margin:0 0 .35rem; display:flex; align-items:center; justify-content:space-between; }
     .badge-new { background:#f43f5e; color:#fff; font-size:.7rem; font-weight:800; padding:.2rem .55rem; border-radius:999px; text-transform:uppercase; }
@@ -140,26 +138,6 @@
         <h2 class="card-title"><span>⚡ Coaster Higher/Lower</span><span class="badge-new" style="background:#7c3aed;">Streak</span></h2>
         <p class="card-desc">Compare coaster heights, top speeds, and opening years to build an all-time streak!</p>
         <div class="play-pill" style="background:#7c3aed;">Play Higher/Lower →</div>
-      </div>
-    </a>
-
-    <a href="dispatch.html" class="game-card">
-      <div class="card-art art-queue"><span style="font-size:3.2rem;">🕹️</span></div>
-      <div class="card-body">
-        <h2 class="card-title"><span>🕹️ Dispatch 3D</span><span class="badge-new" style="background:#0f766e;">Sim</span></h2>
-        <p class="card-desc">Operate the coaster control booth—open gates, lock restraints, drop the floor, and dispatch!</p>
-        <div class="play-pill" style="background:#0f766e;">Play Dispatch 3D →</div>
-      </div>
-    </a>
-
-        <a href="coasterscale.html" class="game-card">
-      <div class="card-art" style="background:linear-gradient(135deg,#18181b 0%,#3f3f46 55%,#e11d48 150%);">
-        <span style="font-size:3.2rem;">📏</span>
-      </div>
-      <div class="card-body">
-        <h2 class="card-title"><span>📏 Scale of Coasters</span><span class="badge-new" style="background:#e11d48;">New</span></h2>
-        <p class="card-desc">Slide from a 13 ft kiddie coaster to a 640 ft cliff-diver in true-to-scale vector silhouettes!</p>
-        <div class="play-pill" style="background:#e11d48;">Explore Scale &rarr;</div>
       </div>
     </a>
   </main>
