@@ -3,146 +3,416 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ZachoThemeParks - Coaster &amp; Theme Park Games</title>
+  <title>ZachoThemeParks — Coaster &amp; Theme Park Games</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    :root { --bg:#f8fafc; --card:#fff; --card-hover:#f1f5f9; --border:#e2e8f0; --text:#0f172a; --muted:#64748b; --accent:#f43f5e; --cyan:#0284c7; --gold:#d97706; --panel:#e2e8f0; --shadow:0 10px 25px rgba(0,0,0,.06); --shadow-hover:0 18px 35px rgba(0,0,0,.12); }
-    body.dark { --bg:#0b1120; --card:#1e293b; --card-hover:#263349; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --panel:#0f172a; --shadow:0 10px 25px rgba(0,0,0,.35); --shadow-hover:0 18px 35px rgba(0,0,0,.55); }
-    * { box-sizing:border-box; }
-    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; transition:background-color .25s,color .25s; overflow-x:hidden; }
-    #snowCanvas { position:fixed; inset:0; pointer-events:none; z-index:1; display:none; }
-    .top-bar { position:fixed; top:0; left:0; right:0; padding:.85rem 1rem; display:flex; justify-content:space-between; align-items:center; z-index:100; pointer-events:none; gap:.5rem; }
-    .pill-btn { pointer-events:auto; background:var(--card); color:var(--text); border:1.5px solid var(--border); padding:.48rem .9rem; border-radius:999px; font-weight:700; font-size:.84rem; cursor:pointer; box-shadow:var(--shadow); display:inline-flex; align-items:center; gap:.35rem; transition:transform .2s; }
-    .pill-btn:hover { transform:scale(1.05); }
-    header { position:relative; z-index:2; text-align:center; margin-top:4.6rem; margin-bottom:2.4rem; padding:0 1rem; max-width:92%; }
-    .site-logo { font-size:clamp(1.35rem,3.8vw,2.3rem); font-weight:900; letter-spacing:-.8px; margin:0; word-break:break-word; }
-    .tagline { margin-top:.4rem; color:var(--muted); font-size:.98rem; font-weight:500; }
-    .global-home-pill { display:inline-block; margin-top:.7rem; background:var(--card); border:1px solid var(--border); padding:.35rem .85rem; border-radius:999px; font-size:.82rem; font-weight:700; color:var(--cyan); box-shadow:var(--shadow); }
-    .games-grid { position:relative; z-index:2; width:100%; max-width:920px; padding:0 1.25rem; display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:1.5rem; margin-bottom:4rem; }
-    .game-card { background:var(--card); border:1.5px solid var(--border); border-radius:18px; overflow:hidden; text-decoration:none; color:var(--text); box-shadow:var(--shadow); display:flex; flex-direction:column; transition:transform .25s,box-shadow .25s,background-color .25s; }
-    .game-card:hover { transform:translateY(-6px) scale(1.015); box-shadow:var(--shadow-hover); background:var(--card-hover); }
-    .card-art { height:155px; display:flex; align-items:center; justify-content:center; }
-    .art-coastillion { background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#f43f5e 160%); }
-    .art-debates { background:linear-gradient(135deg,#f43f5e 0%,#0284c7 100%); }
-    .art-conn { background:linear-gradient(135deg,#0284c7 0%,#38bdf8 100%); }
-    .art-hl { background:linear-gradient(135deg,#7c3aed 0%,#c084fc 100%); }
-    .art-coastle { background:linear-gradient(135deg,#16a34a 0%,#eab308 100%); }
-    .card-body { padding:1.15rem 1.25rem 1.3rem; display:flex; flex-direction:column; flex:1; }
-    .card-title { font-size:1.25rem; font-weight:800; margin:0 0 .35rem; display:flex; align-items:center; justify-content:space-between; }
-    .badge-new { background:#f43f5e; color:#fff; font-size:.7rem; font-weight:800; padding:.2rem .55rem; border-radius:999px; text-transform:uppercase; }
-    .card-desc { margin:0 0 1rem; font-size:.9rem; color:var(--muted); line-height:1.4; }
-    .play-pill { margin-top:auto; text-align:center; background:#f43f5e; color:#fff; font-weight:800; font-size:.9rem; padding:.6rem 1rem; border-radius:10px; }
-    footer { position:relative; z-index:2; margin-top:auto; padding:1.5rem; font-size:.82rem; color:var(--muted); text-align:center; }
-    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:200; align-items:center; justify-content:center; padding:1rem; }
-    .modal-backdrop.open { display:flex; }
-    .modal-box { background:var(--card); color:var(--text); border:1.5px solid var(--border); border-radius:16px; max-width:440px; width:100%; padding:1.3rem; box-shadow:0 20px 45px rgba(0,0,0,.45); }
-    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.65rem; }
-    .modal-header h2 { margin:0; font-size:1.2rem; color:var(--gold); }
-    .close-modal { background:var(--panel); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.28rem .6rem; font-weight:700; cursor:pointer; }
-    .name-preview { background:var(--panel); border:2px solid var(--cyan); border-radius:12px; padding:.8rem; text-align:center; font-size:1.22rem; font-weight:900; color:var(--cyan); margin-bottom:.75rem; }
-    .roll-grid { display:grid; grid-template-columns:1fr 1fr .75fr; gap:.45rem; margin-bottom:.6rem; }
-    .roll-btn { background:var(--panel); border:1.5px solid var(--border); color:var(--text); border-radius:8px; padding:.55rem .4rem; font-weight:700; font-size:.8rem; cursor:pointer; }
-    .roll-btn:hover { border-color:var(--cyan); color:var(--cyan); }
-    .action-row { display:flex; gap:.5rem; }
-    .reroll-all-btn { flex:1; padding:.72rem; border-radius:8px; border:1.5px solid var(--gold); background:var(--panel); color:var(--gold); font-weight:800; cursor:pointer; }
-    .save-btn { flex:1.2; padding:.72rem; border-radius:8px; border:none; background:var(--accent); color:#fff; font-weight:800; cursor:pointer; }
-    .name-err { color:var(--accent); font-size:.82rem; font-weight:700; margin-top:.45rem; min-height:1.1rem; text-align:center; }
+    :root {
+      --bg: #f4f1ea;
+      --paper-line: rgba(24, 24, 27, 0.045);
+      --card: #ffffff;
+      --card-hover: #faf9f6;
+      --border: #d6d3cb;
+      --text: #141416;
+      --muted: #57534e;
+      --accent: #d92638;
+      --steel: #0284c7;
+      --gold: #b45309;
+      --panel: #ebe7de;
+    }
+    body.dark {
+      --bg: #111215;
+      --paper-line: rgba(255, 255, 255, 0.03);
+      --card: #181a1f;
+      --card-hover: #1f2229;
+      --border: #2b2e36;
+      --text: #f4f4f5;
+      --muted: #9ca3af;
+      --accent: #f43f5e;
+      --steel: #38bdf8;
+      --gold: #fbbf24;
+      --panel: #101114;
+    }
+    * { box-sizing: border-box; }
+    body {
+      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--paper-line) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--paper-line) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: var(--text);
+      margin: 0;
+      padding: 0;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      transition: background-color 0.2s, color 0.2s;
+      overflow-x: hidden;
+    }
+    #snowCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 1; display: none; }
+
+    .top-bar {
+      width: 100%;
+      max-width: 1040px;
+      padding: 1rem 1.25rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      z-index: 50;
+      gap: 0.5rem;
+    }
+    .pill-btn {
+      background: var(--card);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      padding: 0.45rem 0.9rem;
+      border-radius: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 700;
+      font-size: 0.78rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      transition: border-color 0.15s, transform 0.15s;
+    }
+    .pill-btn:hover { border-color: var(--text); transform: translateY(-1px); }
+
+    header {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1040px;
+      padding: 1.5rem 1.25rem 2.2rem;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      border-bottom: 1.5px solid var(--border);
+      margin-bottom: 2rem;
+    }
+    .eyebrow {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 0.4rem;
+    }
+    .site-logo {
+      font-size: clamp(2rem, 5vw, 3.1rem);
+      font-weight: 800;
+      letter-spacing: -0.04em;
+      line-height: 1.05;
+      margin: 0;
+    }
+    .header-meta {
+      margin-top: 0.85rem;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+    }
+    .tagline { color: var(--muted); font-size: 1rem; font-weight: 500; margin: 0; }
+    .global-home-pill {
+      font-family: 'JetBrains Mono', monospace;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      padding: 0.38rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--steel);
+    }
+
+    /* Asymmetric 2-over-3 Editorial Bento Grid */
+    .games-grid {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1040px;
+      padding: 0 1.25rem;
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 4rem;
+    }
+    .game-card {
+      grid-column: span 2;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      text-decoration: none;
+      color: var(--text);
+      display: flex;
+      flex-direction: column;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, background-color 0.2s;
+    }
+    .game-card.featured { grid-column: span 3; }
+    @media (max-width: 860px) {
+      .game-card, .game-card.featured { grid-column: span 3; }
+    }
+    @media (max-width: 580px) {
+      .game-card, .game-card.featured { grid-column: span 6; }
+    }
+    .game-card:hover {
+      transform: translateY(-4px);
+      border-color: var(--text);
+      background: var(--card-hover);
+    }
+
+    /* 155px Architectural Vector Artwork Header */
+    .card-art {
+      height: 155px;
+      width: 100%;
+      background: var(--panel);
+      border-bottom: 1.5px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .card-art svg { width: 100%; height: 155px; display: block; }
+
+    .card-body {
+      padding: 1.15rem 1.25rem 1.25rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+    }
+    .card-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      margin: 0 0 0.4rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+    .tag-pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 0.2rem 0.52rem;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .card-desc {
+      margin: 0 0 1.15rem;
+      font-size: 0.92rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .play-pill {
+      margin-top: auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--text);
+      color: var(--card);
+      font-family: 'JetBrains Mono', monospace;
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 0.65rem 0.95rem;
+      border-radius: 8px;
+      transition: background-color 0.15s;
+    }
+    .game-card:hover .play-pill { background: var(--accent); color: #ffffff; }
+
+    footer {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 1040px;
+      margin-top: auto;
+      padding: 1.5rem 1.25rem;
+      border-top: 1.5px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    /* Username Modal */
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 200; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-backdrop.open { display: flex; }
+    .modal-box { background: var(--card); color: var(--text); border: 1.5px solid var(--border); border-radius: 12px; max-width: 420px; width: 100%; padding: 1.35rem; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; }
+    .modal-header h2 { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
+    .close-modal { background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 0.25rem 0.55rem; font-family: 'JetBrains Mono', monospace; font-weight: 700; cursor: pointer; }
+    .name-preview { background: var(--panel); border: 1.5px solid var(--border); border-radius: 8px; padding: 0.85rem; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 1.15rem; font-weight: 800; color: var(--steel); margin-bottom: 0.75rem; }
+    .roll-grid { display: grid; grid-template-columns: 1fr 1fr 78px; gap: 0.45rem; margin-bottom: 0.6rem; }
+    .roll-btn { background: var(--panel); border: 1.5px solid var(--border); color: var(--text); border-radius: 7px; padding: 0.55rem 0.4rem; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.76rem; cursor: pointer; }
+    .roll-btn:hover { border-color: var(--text); }
+    .action-row { display: flex; gap: 0.5rem; }
+    .reroll-all-btn { flex: 1; padding: 0.7rem; border-radius: 7px; border: 1.5px solid var(--border); background: var(--panel); color: var(--text); font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.8rem; cursor: pointer; }
+    .save-btn { flex: 1.2; padding: 0.7rem; border-radius: 7px; border: none; background: var(--accent); color: #fff; font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.8rem; cursor: pointer; }
+    .name-err { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700; margin-top: 0.45rem; min-height: 1.1rem; text-align: center; }
   </style>
 </head>
-<body>
+<body class="dark">
 
   <canvas id="snowCanvas"></canvas>
 
   <div class="top-bar">
-    <button class="pill-btn" id="themeToggle" onclick="toggleTheme()">🌙 Night Mode</button>
-    <button class="pill-btn" id="userBadgeBtn" onclick="openUsernameModal()">👤 Roll Name</button>
+    <button class="pill-btn" id="themeToggle" onclick="toggleTheme()">LIGHT MODE</button>
+    <button class="pill-btn" id="userBadgeBtn" onclick="openUsernameModal()">SET HANDLE</button>
   </div>
 
   <div class="modal-backdrop" id="usernameModal">
     <div class="modal-box">
       <div class="modal-header">
-        <h2>🎢 Coaster Name Generator</h2>
-        <button class="close-modal" onclick="closeModal('usernameModal')">✕</button>
+        <h2>Rider Handle Generator</h2>
+        <button class="close-modal" onclick="closeModal('usernameModal')">ESC</button>
       </div>
-      <p style="font-size:.85rem;color:var(--muted);margin:0 0 .7rem;">Reroll any of the 3 parts to build your unique site-wide name:</p>
+      <p style="font-size:0.86rem;color:var(--muted);margin:0 0 0.75rem;">Roll any of the three segments to claim your leaderboard handle:</p>
       <div class="name-preview" id="namePreviewBox">Airtime Monster 42</div>
       <div class="roll-grid">
-        <button class="roll-btn" onclick="rollPart(1)">🎲 Word 1</button>
-        <button class="roll-btn" onclick="rollPart(2)">🎲 Word 2</button>
-        <button class="roll-btn" onclick="rollPart(3)">🎲 Number</button>
+        <button class="roll-btn" onclick="rollPart(1)">ROLL 1</button>
+        <button class="roll-btn" onclick="rollPart(2)">ROLL 2</button>
+        <button class="roll-btn" onclick="rollPart(3)">NUM</button>
       </div>
       <div class="action-row">
-        <button class="reroll-all-btn" onclick="rollAllParts()">🎲 Reroll All</button>
-        <button class="save-btn" onclick="saveUsername()">✅ Claim Name</button>
+        <button class="reroll-all-btn" onclick="rollAllParts()">REROLL ALL</button>
+        <button class="save-btn" onclick="saveUsername()">CLAIM HANDLE</button>
       </div>
       <div class="name-err" id="nameErrorMsg"></div>
     </div>
   </div>
 
   <header>
-    <h1 class="site-logo" id="liveUrlTitle">zacho-p.github.io</h1>
-    <div class="tagline">Theme park games &amp; coaster challenges by ZachoThemeParks</div>
-    <div class="global-home-pill" id="globalRoundsHome">🌍 Global Coastillion Rounds Played: ...</div>
+    <div class="eyebrow">UK Coaster &amp; Theme Park Games</div>
+    <h1 class="site-logo">ZachoThemeParks</h1>
+    <div class="header-meta">
+      <p class="tagline">Daily trivia, layout deduction, and park stats built for coaster enthusiasts.</p>
+      <div class="global-home-pill" id="globalRoundsHome">ROUNDS PLAYED: ...</div>
+    </div>
   </header>
-
   <main class="games-grid">
-    <a href="coastillion.html" class="game-card">
-      <div class="card-art art-coastillion">
-        <svg width="110" height="110" viewBox="0 0 120 120">
-          <path d="M 35 105 L 35 38 A 25 25 0 0 1 85 38 C 85 65, 72 85, 75 105" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
-          <line x1="35" y1="38" x2="35" y2="105" stroke="#f43f5e" stroke-width="5" stroke-linecap="round"/>
-          <rect x="26" y="48" width="18" height="12" rx="3" fill="#fbbf24"/>
+    <!-- Featured 1: Coastillion (Top Hat Vertical Lift Silhouette) -->
+    <a href="coastillion.html" class="game-card featured">
+      <div class="card-art">
+        <svg viewBox="0 0 320 155" preserveAspectRatio="xMidYMid slice">
+          <g stroke="#334155" stroke-width="1.2" opacity="0.55">
+            <line x1="128" y1="36" x2="192" y2="36"/>
+            <line x1="128" y1="64" x2="188" y2="64"/>
+            <line x1="128" y1="92" x2="182" y2="92"/>
+            <line x1="128" y1="120" x2="180" y2="120"/>
+            <line x1="128" y1="36" x2="188" y2="64"/>
+            <line x1="192" y1="36" x2="128" y2="64"/>
+            <line x1="128" y1="64" x2="182" y2="92"/>
+            <line x1="188" y1="64" x2="128" y2="92"/>
+            <line x1="128" y1="92" x2="180" y2="120"/>
+            <line x1="182" y1="92" x2="128" y2="120"/>
+          </g>
+          <path d="M 70 138 L 128 138 L 128 36 A 32 32 0 0 1 192 36 C 192 75, 176 105, 180 138 L 250 138" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="128" y1="46" x2="128" y2="138" stroke="#f43f5e" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="119" y="54" width="18" height="12" rx="2.5" fill="#fbbf24"/>
           <g id="coastillionSantaHat" style="display:none;">
-            <polygon points="27,48 43,48 31,32" fill="#ef4444"/>
-            <rect x="25" y="45" width="20" height="4.5" rx="2.2" fill="#ffffff"/>
-            <circle cx="30" cy="31" r="3.2" fill="#ffffff"/>
+            <polygon points="120,54 136,54 124,38" fill="#ef4444"/>
+            <rect x="118" y="51" width="20" height="4.5" rx="2.2" fill="#ffffff"/>
+            <circle cx="123" cy="37" r="3" fill="#ffffff"/>
           </g>
         </svg>
       </div>
       <div class="card-body">
-        <h2 class="card-title"><span id="coastillionCardTitle">🎢 Coastillion</span><span class="badge-new">Daily</span></h2>
-        <p class="card-desc">Climb the vertical lift hill with rarer theme park answers. Hit 100 ft to plunge over the top!</p>
-        <div class="play-pill">Play Coastillion →</div>
+        <h2 class="card-title"><span id="coastillionCardTitle">Coastillion</span><span class="tag-pill">Daily</span></h2>
+        <p class="card-desc">Answer 10 theme park prompts before the clock runs out. Obscure credits climb higher—hit 100 ft to clear the top hat.</p>
+        <div class="play-pill"><span>PLAY COASTILLION</span><span>&rarr;</span></div>
       </div>
     </a>
 
+    <!-- Featured 2: Coastle (Radar / Crosshair + Hyperia Outer-Bank Drop Silhouette) -->
+    <a href="coastle.html" class="game-card featured">
+      <div class="card-art">
+        <svg viewBox="0 0 320 155" preserveAspectRatio="xMidYMid slice">
+          <path d="M 35 138 L 115 32 Q 132 16 148 44 L 188 134 Q 212 72 238 104 L 285 138" fill="none" stroke="#22c55e" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <g stroke="#22c55e" stroke-width="1.5" opacity="0.55" fill="none">
+            <circle cx="132" cy="32" r="16"/>
+            <circle cx="132" cy="32" r="28" stroke-dasharray="4 4"/>
+            <line x1="100" y1="32" x2="164" y2="32"/>
+            <line x1="132" y1="6" x2="132" y2="62"/>
+          </g>
+        </svg>
+      </div>
+      <div class="card-body">
+        <h2 class="card-title"><span>Coastle</span><span class="tag-pill">250 Rides</span></h2>
+        <p class="card-desc">Deduce the mystery coaster in 6 guesses using height, top speed, manufacturer, and park location clues.</p>
+        <div class="play-pill"><span>PLAY COASTLE</span><span>&rarr;</span></div>
+      </div>
+    </a>
+
+    <!-- Card 3: Coaster Debates (Dual Duelling Track Curves) -->
     <a href="debates.html" class="game-card">
-      <div class="card-art art-debates"><span style="font-size:3.2rem;">⚖️</span></div>
+      <div class="card-art">
+        <svg viewBox="0 0 280 155" preserveAspectRatio="xMidYMid slice">
+          <path d="M 25 132 C 85 132, 95 36, 140 36 C 185 36, 195 132, 255 132" fill="none" stroke="#f43f5e" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M 25 36 C 85 36, 95 132, 140 132 C 185 132, 195 36, 255 36" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="140" cy="84" r="6" fill="#fbbf24"/>
+        </svg>
+      </div>
       <div class="card-body">
-        <h2 class="card-title"><span>⚖️ Coaster Debates</span><span class="badge-new" style="background:#f43f5e;">New</span></h2>
-        <p class="card-desc">Pick a side across 40 theme park dilemmas and see what % of coaster fans agree with you!</p>
-        <div class="play-pill" style="background:#f43f5e;">Settle Debates →</div>
+        <h2 class="card-title"><span>Coaster Debates</span><span class="tag-pill">40 Prompts</span></h2>
+        <p class="card-desc">Pick a side on 40 theme park dilemmas and see how your takes compare with other riders.</p>
+        <div class="play-pill"><span>OPEN DEBATES</span><span>&rarr;</span></div>
       </div>
     </a>
 
-    <a href="coastle.html" class="game-card">
-      <div class="card-art art-coastle"><span style="font-size:3.2rem;">🎯</span></div>
-      <div class="card-body">
-        <h2 class="card-title"><span>🎯 Coastle</span><span class="badge-new" style="background:#16a34a;">250</span></h2>
-        <p class="card-desc">Pick from 250 coasters to deduce the mystery ride in 6 tries using height, speed &amp; park clues!</p>
-        <div class="play-pill" style="background:#16a34a;">Play Coastle →</div>
-      </div>
-    </a>
-
+    <!-- Card 4: Coaster Connections (4 Interlocking Track Loops) -->
     <a href="connections.html" class="game-card">
-      <div class="card-art art-conn"><span style="font-size:3.2rem;">🧩</span></div>
+      <div class="card-art">
+        <svg viewBox="0 0 280 155" preserveAspectRatio="xMidYMid slice">
+          <g fill="none" stroke-width="4.2">
+            <circle cx="86" cy="78" r="28" stroke="#38bdf8"/>
+            <circle cx="122" cy="78" r="28" stroke="#22c55e"/>
+            <circle cx="158" cy="78" r="28" stroke="#fbbf24"/>
+            <circle cx="194" cy="78" r="28" stroke="#f43f5e"/>
+          </g>
+          <line x1="35" y1="106" x2="245" y2="106" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+        </svg>
+      </div>
       <div class="card-body">
-        <h2 class="card-title"><span>🧩 Coaster Connections</span><span class="badge-new" style="background:#0284c7;">Modes</span></h2>
-        <p class="card-desc">Group 16 coaster &amp; theme park terms into 4 hidden categories across Easy, Medium &amp; Hard modes!</p>
-        <div class="play-pill" style="background:#0284c7;">Play Connections →</div>
+        <h2 class="card-title"><span>Connections</span><span class="tag-pill">3 Modes</span></h2>
+        <p class="card-desc">Sort 16 coaster and park terms into 4 hidden groups across Easy, Medium, and Hard grids.</p>
+        <div class="play-pill"><span>PLAY CONNECTIONS</span><span>&rarr;</span></div>
       </div>
     </a>
 
+    <!-- Card 5: Higher / Lower (Stepped Elevation Comparison Bars) -->
     <a href="higherlower.html" class="game-card">
-      <div class="card-art art-hl"><span style="font-size:3.2rem;">⚡</span></div>
+      <div class="card-art">
+        <svg viewBox="0 0 280 155" preserveAspectRatio="xMidYMid slice">
+          <line x1="30" y1="132" x2="250" y2="132" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
+          <path d="M 55 132 L 85 74 Q 95 58 105 74 L 130 132" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
+          <path d="M 145 132 L 182 32 Q 194 14 206 32 L 235 132" fill="none" stroke="#a855f7" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="85" y1="64" x2="182" y2="22" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 4"/>
+        </svg>
+      </div>
       <div class="card-body">
-        <h2 class="card-title"><span>⚡ Coaster Higher/Lower</span><span class="badge-new" style="background:#7c3aed;">Streak</span></h2>
-        <p class="card-desc">Compare coaster heights, top speeds, and opening years to build an all-time streak!</p>
-        <div class="play-pill" style="background:#7c3aed;">Play Higher/Lower →</div>
+        <h2 class="card-title"><span>Higher / Lower</span><span class="tag-pill">Streak</span></h2>
+        <p class="card-desc">Compare coaster heights, top speeds, and opening years to build an unbroken streak.</p>
+        <div class="play-pill"><span>PLAY STREAK</span><span>&rarr;</span></div>
       </div>
     </a>
   </main>
 
-  <footer>By ZachoThemeParks &bull; Version 3.0</footer>
+  <footer>
+    <span>ZACHOTHEMEPARKS</span>
+    <span>BUILD 3.1</span>
+  </footer>
 
   <script>
     const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
@@ -153,7 +423,6 @@
       const now = new Date();
       if (now.getMonth() === 11 && now.getDate() >= 10 && now.getDate() <= 26) {
         document.getElementById("coastillionSantaHat").style.display = "block";
-        document.getElementById("coastillionCardTitle").textContent = "🎅 Coastillion";
         startSnowfall();
       }
     }
@@ -164,13 +433,13 @@
       const ctx = canvas.getContext("2d");
       let w = canvas.width = window.innerWidth, h = canvas.height = window.innerHeight;
       window.addEventListener("resize", () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; });
-      const flakes = Array.from({ length: 75 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.8 + 1.2, vy: Math.random() * 1.1 + 0.45, vx: (Math.random() - 0.5) * 0.5, phase: Math.random() * Math.PI * 2 }));
+      const flakes = Array.from({ length: 65 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.5 + 1.1, vy: Math.random() * 1.0 + 0.4, vx: (Math.random() - 0.5) * 0.45, phase: Math.random() * Math.PI * 2 }));
       function drawSnow() {
         ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = document.body.classList.contains("dark") ? "rgba(255,255,255,0.72)" : "rgba(148,163,184,0.65)";
+        ctx.fillStyle = document.body.classList.contains("dark") ? "rgba(255,255,255,0.68)" : "rgba(120,113,108,0.55)";
         ctx.beginPath();
         for (const f of flakes) {
-          f.y += f.vy; f.phase += 0.015; f.x += f.vx + Math.sin(f.phase) * 0.35;
+          f.y += f.vy; f.phase += 0.015; f.x += f.vx + Math.sin(f.phase) * 0.3;
           if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
           if (f.x > w + 5) f.x = -5;
           if (f.x < -5) f.x = w + 5;
@@ -190,13 +459,10 @@
     function rollPart(n) { if (n === 1) p1 = randItem(WORDS_1); if (n === 2) p2 = randItem(WORDS_2); if (n === 3) p3 = randNum(); document.getElementById("nameErrorMsg").textContent = ""; updatePreview(); }
     function rollAllParts() { p1 = randItem(WORDS_1); p2 = randItem(WORDS_2); p3 = randNum(); document.getElementById("nameErrorMsg").textContent = ""; updatePreview(); }
 
-    const cleanUrl = (window.location.host + window.location.pathname).replace(/\/index\.html$/, "").replace(/\/$/, "");
-    if (cleanUrl) { document.getElementById("liveUrlTitle").textContent = cleanUrl; document.title = cleanUrl + " - ZachoThemeParks"; }
-
     function applyTheme() {
       const isDark = (localStorage.getItem("airtime_theme") || "dark") === "dark";
       document.body.classList.toggle("dark", isDark);
-      document.getElementById("themeToggle").textContent = isDark ? "☀️ Light Mode" : "🌙 Night Mode";
+      document.getElementById("themeToggle").textContent = isDark ? "LIGHT MODE" : "DARK MODE";
     }
     function toggleTheme() { localStorage.setItem("airtime_theme", document.body.classList.contains("dark") ? "light" : "dark"); applyTheme(); }
     applyTheme();
@@ -206,7 +472,7 @@
     if (!deviceId) { deviceId = "dev_" + Math.random().toString(36).slice(2) + Date.now(); localStorage.setItem("coastillion_device_id", deviceId); }
     let playerUsername = localStorage.getItem("coastillion_username") || "";
 
-    function updateUsernameBadge() { document.getElementById("userBadgeBtn").textContent = playerUsername ? `👤 ${playerUsername}` : "👤 Roll Name"; }
+    function updateUsernameBadge() { document.getElementById("userBadgeBtn").textContent = playerUsername ? playerUsername.toUpperCase() : "SET HANDLE"; }
     function openUsernameModal() {
       document.getElementById("nameErrorMsg").textContent = "";
       if (playerUsername) {
@@ -222,11 +488,11 @@
       const candidate = `${p1} ${p2} ${p3}`;
       const norm = candidate.toLowerCase().replace(/[^a-z0-9]/g, "");
       const errEl = document.getElementById("nameErrorMsg");
-      errEl.textContent = "Checking availability...";
+      errEl.textContent = "CHECKING HANDLE...";
       try {
         const res = await fetch(`${FIREBASE_DB_URL}/usernames/${norm}.json`);
         const owner = await res.json();
-        if (owner && owner !== deviceId) { errEl.textContent = "Someone already claimed that exact combo! Reroll one part."; return; }
+        if (owner && owner !== deviceId) { errEl.textContent = "HANDLE TAKEN — ROLL ONE PART."; return; }
         await fetch(`${FIREBASE_DB_URL}/usernames/${norm}.json`, { method: "PUT", body: JSON.stringify(deviceId) });
       } catch (e) {}
       playerUsername = candidate;
@@ -238,9 +504,9 @@
     async function loadGlobalRounds() {
       try {
         const v = await (await fetch(`${FIREBASE_DB_URL}/globalRounds.json`)).json();
-        document.getElementById("globalRoundsHome").textContent = `🌍 Global Coastillion Rounds Played: ${(typeof v === "number" ? v : 0).toLocaleString()}`;
+        document.getElementById("globalRoundsHome").textContent = `ROUNDS PLAYED: ${(typeof v === "number" ? v : 0).toLocaleString()}`;
       } catch (e) {
-        document.getElementById("globalRoundsHome").textContent = "🌍 Global Coastillion Rounds Played: 0";
+        document.getElementById("globalRoundsHome").textContent = "ROUNDS PLAYED: 0";
       }
     }
 
