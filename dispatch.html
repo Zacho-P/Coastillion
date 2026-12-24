@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dispatch Operator 3D v4.2 - ZachoThemeParks</title>
+  <title>Dispatch Operator 3D v4.3 - ZachoThemeParks</title>
   <style>
     :root { --bg:#070b12; --panel:#111827; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --green:#22c55e; --red:#ef4444; --yellow:#eab308; --cyan:#38bdf8; --gold:#fbbf24; }
     * { box-sizing:border-box; user-select:none; }
@@ -15,24 +15,20 @@
     .pill-gold { border-color:var(--gold); color:var(--gold); }
     .tele-pill { background:rgba(15,23,42,.92); border:1px solid #334155; padding:.36rem .75rem; border-radius:999px; font-family:monospace; font-size:.82rem; font-weight:900; }
 
-    /* FULLSCREEN 3D VIEWPORT */
-    #scene3d { position:fixed; inset:0; width:100%; height:100%; z-index:1; }
+    #scene3d { position:fixed; inset:0; width:100%; height:100%; z-index:1; display:block; }
 
-    /* BOOTH WINDOW STATUS HUD */
     .window-hud { position:fixed; top:3.3rem; left:50%; transform:translateX(-50%); z-index:25; width:min(94%, 720px); pointer-events:none; }
     .status-banner { background:rgba(15,23,42,.9); border:2px solid #334155; border-radius:12px; padding:.5rem 1rem; font-family:monospace; font-size:.92rem; font-weight:900; text-align:center; color:var(--green); box-shadow:0 8px 24px rgba(0,0,0,.6); }
     .status-banner.warn { border-color:var(--yellow); color:var(--yellow); }
     .status-banner.alarm { border-color:var(--red); color:#fff; background:rgba(127,29,29,.95); animation:flashAlarm .45s infinite alternate; }
     @keyframes flashAlarm { from{opacity:1;} to{opacity:.65;} }
 
-    /* LARGER, FULL-WIDTH ANGLED OPERATOR DESK */
     .desk-perspective { position:fixed; bottom:0; left:0; right:0; z-index:30; display:flex; justify-content:center; padding:0 .6rem; perspective:1000px; pointer-events:none; }
-    .operator-desk { pointer-events:auto; width:100%; max-width:1180px; background:linear-gradient(180deg,#cbd5e1 0%,#94a3b8 65%,#64748b 100%); border-top:6px solid #f1f5f9; border-left:5px solid #64748b; border-right:5px solid #64748b; border-radius:24px 24px 0 0; padding:.9rem 1.2rem 1.15rem; box-shadow:0 -18px 50px rgba(0,0,0,.8); transform:rotateX(10deg); transform-origin:bottom center; display:grid; grid-template-columns:1fr 1.65fr 1fr; gap:1rem; align-items:center; color:#0f172a; }
+    .operator-desk { pointer-events:auto; width:100%; max-width:1180px; background:linear-gradient(180deg,#cbd5e1 0%,#94a3b8 65%,#64748b 100%); border-top:6px solid #f1f5f9; border-left:5px solid #64748b; border-right:5px solid #64748b; border-radius:24px 24px 0 0; padding:.85rem 1.2rem 1.1rem; box-shadow:0 -18px 50px rgba(0,0,0,.8); transform:rotateX(10deg); transform-origin:bottom center; display:grid; grid-template-columns:1fr 1.65fr 1fr; gap:1rem; align-items:center; color:#0f172a; }
     @media (max-width:820px) {
       .operator-desk { grid-template-columns:1fr; transform:none; max-height:56vh; overflow-y:auto; padding:.7rem; gap:.65rem; }
     }
 
-    /* EMBEDDED TOUCHSCREEN PLC MONITOR */
     .embedded-screen { background:#060a12; border:7px solid #1e293b; border-radius:14px; padding:.6rem; box-shadow:inset 0 0 22px #000, 0 5px 12px rgba(0,0,0,.55); position:relative; }
     .screen-off { position:absolute; inset:0; background:#030508; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#64748b; font-family:monospace; font-size:.86rem; text-align:center; padding:.5rem; border-radius:7px; }
     .screen-top { display:flex; justify-content:space-between; align-items:center; font-family:monospace; font-size:.74rem; color:var(--cyan); margin-bottom:.35rem; }
@@ -40,13 +36,11 @@
     .tc-mini.active { background:#0284c7; color:#fff; border-color:#38bdf8; }
     svg#trackSvg { width:100%; height:142px; display:block; background:#0b1220; border-radius:8px; border:1px solid #1e293b; }
 
-    /* LEFT & RIGHT CONTROL CLUSTERS */
     .desk-cluster { display:grid; grid-template-columns:repeat(2,1fr); gap:.65rem; background:rgba(15,23,42,.09); border:2px solid #475569; border-radius:14px; padding:.7rem; }
     .ctrl-unit { display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:4px; padding:.25rem; }
     .ctrl-label { font-family:Georgia,serif; font-weight:900; font-size:.76rem; text-align:center; color:#0f172a; letter-spacing:.4px; }
     .ctrl-sub { display:flex; justify-content:space-between; width:84px; font-size:.62rem; font-weight:900; color:#1e293b; }
 
-    /* CHROME BEZEL BUTTONS */
     .bezel-btn { width:62px; height:62px; border-radius:50%; border:5px solid #f1f5f9; box-shadow:0 0 0 3px #334155, 0 5px 10px rgba(0,0,0,.45), inset 0 2px 6px rgba(255,255,255,.55); cursor:pointer; transition:transform .08s, filter .15s; }
     .bezel-btn:active:not(:disabled) { transform:scale(.93); }
     .bezel-btn:disabled { cursor:not-allowed; }
@@ -63,19 +57,16 @@
     @keyframes pulseGlow { from{filter:brightness(.92);} to{filter:brightness(1.24);} }
     @keyframes fastFlash { from{filter:brightness(.65);transform:scale(.96);} to{filter:brightness(1.35);transform:scale(1.05);} }
 
-    /* ROTARY SWITCHES */
     .rotary-wrap { width:62px; height:62px; border-radius:50%; background:radial-gradient(circle,#334155,#0f172a); border:4px solid #f1f5f9; box-shadow:0 0 0 3px #334155, 0 5px 10px rgba(0,0,0,.45); display:flex; align-items:center; justify-content:center; cursor:pointer; }
     .rotary-wrap.lit-switch { box-shadow:0 0 0 3.5px #38bdf8, 0 0 24px #38bdf8; animation:pulseGlow .85s infinite alternate; }
     .rotary-knob { width:14px; height:48px; background:#090d16; border-radius:6px; border:1.5px solid #475569; position:relative; transition:transform .2s cubic-bezier(.34,1.56,.64,1); transform:rotate(-35deg); }
     .rotary-knob::after { content:""; position:absolute; top:4px; left:4px; width:3.5px; height:14px; background:#fff; border-radius:2px; }
     .rotary-wrap.on .rotary-knob { transform:rotate(35deg); }
 
-    /* E-STOP MUSHROOM */
     .estop-mushroom { width:68px; height:68px; border-radius:50%; background:radial-gradient(circle at 35% 30%,#f87171,#dc2626 70%,#991b1b); border:4px solid #fef08a; box-shadow:0 6px 0 #7f1d1d, 0 8px 14px rgba(0,0,0,.5); cursor:pointer; display:flex; align-items:center; justify-content:center; color:#fff; font-weight:900; font-size:.72rem; }
     .estop-mushroom:active { transform:translateY(4px); box-shadow:0 2px 0 #7f1d1d; }
     .estop-mushroom.engaged { transform:translateY(4px) scale(.94); box-shadow:0 2px 0 #7f1d1d, 0 0 24px #ef4444; }
 
-    /* MODAL */
     .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.78); z-index:200; align-items:center; justify-content:center; padding:1rem; }
     .modal-backdrop.open { display:flex; }
     .modal-box { background:#1e293b; color:#f8fafc; border:1.5px solid #334155; border-radius:16px; max-width:430px; width:100%; padding:1.25rem; max-height:85vh; display:flex; flex-direction:column; }
@@ -162,15 +153,15 @@
         </div>
       </div>
       <svg id="trackSvg" viewBox="0 0 440 165">
-        <path id="mainTrackPath" d="M 28 138 L 122 138 L 158 26 C 166 12, 182 12, 190 26 L 222 115 C 232 128, 244 128, 248 110 C 254 78, 224 78, 232 110 C 238 128, 265 128, 282 98 L 315 64 C 325 55, 338 55, 348 66 L 385 84 L 415 84 C 425 84, 428 138, 405 138 L 28 138 Z" fill="none" stroke="#1e293b" stroke-width="8" stroke-linejoin="round"/>
-        <line x1="28" y1="138" x2="120" y2="138" stroke="#38bdf8" stroke-width="4" stroke-linecap="round"/>
-        <path d="M 122 138 L 158 26 C 166 12, 182 12, 190 26" fill="none" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/>
-        <path d="M 192 30 L 222 115 C 232 128, 244 128, 248 110 C 254 78, 224 78, 232 110 C 238 128, 265 128, 282 98 L 315 64 C 325 55, 338 55, 348 66 L 378 82" fill="none" stroke="#a855f7" stroke-width="4" stroke-linecap="round"/>
-        <path d="M 382 84 L 415 84 C 425 84, 428 138, 405 138 L 128 138" fill="none" stroke="#f59e0b" stroke-width="4" stroke-linecap="round"/>
-        <text x="45" y="155" fill="#38bdf8" font-size="8.5" font-family="monospace" font-weight="bold">STATION</text>
-        <text x="115" y="72" fill="#22c55e" font-size="8.5" font-family="monospace" font-weight="bold">BLK 1</text>
-        <text x="262" y="46" fill="#a855f7" font-size="8.5" font-family="monospace" font-weight="bold">BLK 2</text>
-        <text x="295" y="155" fill="#f59e0b" font-size="8.5" font-family="monospace" font-weight="bold">BLK 3</text>
+        <path id="mainTrackPath" d="M 32 134 L 130 134 C 155 134, 165 26, 188 26 C 210 26, 218 118, 242 118 C 264 118, 272 64, 294 64 C 316 64, 326 105, 350 96 C 374 87, 395 76, 412 96 C 425 112, 416 134, 392 134 L 32 134 Z" fill="none" stroke="#1e293b" stroke-width="8" stroke-linejoin="round"/>
+        <line x1="32" y1="134" x2="128" y2="134" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M 130 134 C 155 134, 165 26, 188 26 C 198 26, 205 48, 212 72" fill="none" stroke="#22c55e" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M 214 78 C 222 102, 230 118, 242 118 C 264 118, 272 64, 294 64 C 316 64, 326 105, 350 96 L 368 89" fill="none" stroke="#a855f7" stroke-width="4.5" stroke-linecap="round"/>
+        <path d="M 372 88 C 388 83, 402 84, 412 96 C 425 112, 416 134, 392 134 L 135 134" fill="none" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round"/>
+        <text x="52" y="152" fill="#38bdf8" font-size="8.5" font-family="monospace" font-weight="bold">STATION</text>
+        <text x="135" y="64" fill="#22c55e" font-size="8.5" font-family="monospace" font-weight="bold">BLK 1</text>
+        <text x="274" y="48" fill="#a855f7" font-size="8.5" font-family="monospace" font-weight="bold">BLK 2</text>
+        <text x="285" y="152" fill="#f59e0b" font-size="8.5" font-family="monospace" font-weight="bold">BLK 3 (MCBR)</text>
         <g id="trainsLayer"></g>
       </svg>
     </div>
@@ -242,7 +233,7 @@
 
   let trains = [
     { id: 1, progress: 0, color: "#38bdf8" },
-    { id: 2, progress: 0.52, color: "#f43f5e" }
+    { id: 2, progress: 0.54, color: "#f43f5e" }
   ];
 
   function setTrainCount(n) {
@@ -250,8 +241,8 @@
     trainCount = n;
     [1,2,3].forEach(i => document.getElementById("tc" + i).classList.toggle("active", i === n));
     if (n === 1) trains = [{ id: 1, progress: 0, color: "#38bdf8" }];
-    if (n === 2) trains = [{ id: 1, progress: 0, color: "#38bdf8" }, { id: 2, progress: 0.52, color: "#f43f5e" }];
-    if (n === 3) trains = [{ id: 1, progress: 0, color: "#38bdf8" }, { id: 2, progress: 0.36, color: "#f43f5e" }, { id: 3, progress: 0.70, color: "#fbbf24" }];
+    if (n === 2) trains = [{ id: 1, progress: 0, color: "#38bdf8" }, { id: 2, progress: 0.54, color: "#f43f5e" }];
+    if (n === 3) trains = [{ id: 1, progress: 0, color: "#38bdf8" }, { id: 2, progress: 0.36, color: "#f43f5e" }, { id: 3, progress: 0.72, color: "#fbbf24" }];
     resetStationTrain();
     renderRadarTrains();
     updateUI();
@@ -336,7 +327,7 @@
   }
 
   function isBlock1Clear() {
-    return !trains.some(t => t.progress > 0 && t.progress < 0.22);
+    return !trains.some(t => t.progress > 0 && t.progress < 0.24);
   }
 
   function canDispatch() {
@@ -369,7 +360,7 @@
     const speedBonus = Math.max(50, Math.round(240 - secs * 5));
     totalScore += (riders * 30) + speedBonus;
     trainsDispatched++;
-    stTrain.progress = 0.008;
+    stTrain.progress = 0.005;
     barsOpen = true;
     floorLowered = false;
     seats = [false,false,false,false,false,false,false,false];
@@ -456,41 +447,63 @@
     }
   }
 
-  setInterval(() => {
-    if (!powerOn || estopActive || !shiftActive) return;
+  let lastTick = performance.now();
+  let boardAcc = 0;
 
-    const stTrain = trains.find(t => t.progress === 0);
-    if (stTrain && gatesOpen) {
-      const emptyIdx = seats.findIndex(s => !s);
-      if (emptyIdx !== -1) {
-        seats[emptyIdx] = true;
-        sfx("click");
+  function simStep(now) {
+    const dt = Math.min(0.05, (now - lastTick) / 1000);
+    lastTick = now;
+
+    if (powerOn && !estopActive && shiftActive) {
+      const stTrain = trains.find(t => t.progress === 0);
+      if (stTrain && gatesOpen) {
+        boardAcc += dt;
+        if (boardAcc >= 0.34) {
+          boardAcc = 0;
+          const emptyIdx = seats.findIndex(s => !s);
+          if (emptyIdx !== -1) {
+            seats[emptyIdx] = true;
+            sfx("click");
+            updateUI();
+          }
+        }
+      } else {
+        boardAcc = 0;
       }
+
+      trains.forEach(t => {
+        if (t.progress > 0) {
+          let spd = 0.085;
+          if (t.progress < 0.14) spd = 0.05 + t.progress * 0.45;
+          else if (t.progress < 0.26) spd = 0.062;
+          else if (t.progress < 0.72) spd = 0.095;
+          else spd = 0.055;
+
+          if (t.progress > 0.88 && trains.some(o => o.id !== t.id && o.progress === 0)) {
+            spd = 0;
+          }
+          t.progress += spd * dt;
+          if (t.progress >= 1) {
+            t.progress = 0;
+            resetStationTrain();
+            updateUI();
+          }
+        }
+      });
+
+      if (!faultAlarmActive && trains.some(t => t.progress > 0.25) && Math.random() < 0.004 * dt) {
+        faultAlarmActive = true;
+        sfx("alarm");
+        setStatus("SENSOR FAULT ALARM! HIT RED E-STOP FOR +300 BONUS!", "alarm");
+        updateUI();
+      }
+
+      renderRadarTrains();
     }
 
-    trains.forEach(t => {
-      if (t.progress > 0) {
-        let speed = t.progress < 0.22 ? 0.025 : t.progress < 0.72 ? 0.020 : 0.018;
-        if (t.progress > 0.90 && trains.some(other => other.id !== t.id && other.progress === 0)) {
-          speed = 0;
-        }
-        t.progress += speed;
-        if (t.progress >= 1) {
-          t.progress = 0;
-          resetStationTrain();
-        }
-      }
-    });
-
-    if (!faultAlarmActive && trains.some(t => t.progress > 0.25) && Math.random() < 0.0018) {
-      faultAlarmActive = true;
-      sfx("alarm");
-      setStatus("SENSOR FAULT ALARM! HIT RED E-STOP FOR +300 BONUS!", "alarm");
-    }
-
-    renderRadarTrains();
-    updateUI();
-  }, 320);
+    render3DBooth(now);
+    requestAnimationFrame(simStep);
+  }
 
   setInterval(() => {
     if (!powerOn || !shiftActive) return;
@@ -518,230 +531,243 @@
     }).join("");
   }
 
-  // ==========================================
-  // DYNAMIC THREE.JS LOADER + 3D STATION SCENE
-  // ==========================================
-  function loadThreeAndStart() {
-    const s = document.createElement("script");
-    s.src = ["https://cloudflare.com", "ajax", "libs", "three.js", "r128", "three.min.js"].join("/");
-    s.onload = init3DScene;
-    document.head.appendChild(s);
+  const c3d = document.getElementById("scene3d");
+  const ctx = c3d.getContext("2d");
+  let W = 1280, H = 720;
+
+  function resize3D() {
+    W = c3d.width = window.innerWidth;
+    H = c3d.height = window.innerHeight;
+  }
+  window.addEventListener("resize", resize3D);
+  resize3D();
+
+  const cam = { x: -4.2, y: 4.5, z: -5.4, pitch: 0.34, yaw: 0.24, fov: 620 };
+
+  function proj(x, y, z) {
+    let dx = x - cam.x;
+    let dy = y - cam.y;
+    let dz = z - cam.z;
+    const cy = Math.cos(cam.yaw), sy = Math.sin(cam.yaw);
+    const rx = dx * cy - dz * sy;
+    const rz = dx * sy + dz * cy;
+    const cp = Math.cos(cam.pitch), sp = Math.sin(cam.pitch);
+    const ry = dy * cp - rz * sp;
+    const fz = dy * sp + rz * cp;
+    if (fz <= 0.2) return null;
+    const scale = (cam.fov * (W / 1280)) / fz;
+    return { x: W * 0.5 + rx * scale, y: H * 0.42 - ry * scale, s: scale, z: fz };
   }
 
-  function init3DScene() {
-    if (typeof THREE === "undefined") return;
-    const canvas = document.getElementById("scene3d");
-    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  function poly3D(pts, fill, stroke, lw) {
+    const p2 = pts.map(p => proj(p[0], p[1], p[2]));
+    if (p2.some(p => !p)) return;
+    ctx.beginPath();
+    ctx.moveTo(p2[0].x, p2[0].y);
+    for (let i = 1; i < p2.length; i++) ctx.lineTo(p2[i].x, p2[i].y);
+    ctx.closePath();
+    if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+    if (stroke) { ctx.strokeStyle = stroke; ctx.lineWidth = lw || 1.5; ctx.stroke(); }
+  }
 
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0f172a);
-    scene.fog = new THREE.FogExp2(0x0f172a, 0.014);
+  function line3D(a, b, stroke, lw) {
+    const pa = proj(a[0], a[1], a[2]);
+    const pb = proj(b[0], b[1], b[2]);
+    if (!pa || !pb) return;
+    ctx.beginPath();
+    ctx.moveTo(pa.x, pa.y);
+    ctx.lineTo(pb.x, pb.y);
+    ctx.strokeStyle = stroke;
+    ctx.lineWidth = lw || 2;
+    ctx.stroke();
+  }
 
-    // Booth camera overlooking station track & platform
-    const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.1, 140);
-    camera.position.set(-5.2, 5.2, 6.6);
-    camera.lookAt(1.8, 1.1, -1.2);
+  const CIRCUIT_3D = [];
+  for (let i = 0; i <= 160; i++) {
+    const u = i / 160;
+    let x, y, z;
+    if (u < 0.16) {
+      const t = u / 0.16;
+      x = -4.5 + t * 14.5;
+      y = 0.8;
+      z = 0;
+    } else if (u < 0.34) {
+      const t = (u - 0.16) / 0.18;
+      x = 10.0 + t * 14.0;
+      y = 0.8 + Math.sin(t * Math.PI) * 11.5;
+      z = t * 4.5;
+    } else if (u < 0.56) {
+      const t = (u - 0.34) / 0.22;
+      x = 24.0 + Math.sin(t * Math.PI) * 8.5;
+      y = 1.6 + Math.sin(t * Math.PI * 2) * 3.8 + 2.2;
+      z = 4.5 + t * 16.0;
+    } else if (u < 0.82) {
+      const t = (u - 0.56) / 0.26;
+      x = 24.0 - t * 36.0;
+      y = 1.4 + (1 - t) * 2.5;
+      z = 20.5 - Math.sin(t * Math.PI * 0.5) * 12.0;
+    } else {
+      const t = (u - 0.82) / 0.18;
+      x = -12.0 + t * 7.5;
+      y = 0.8;
+      z = 8.5 * (1 - t);
+    }
+    CIRCUIT_3D.push([x, y, z]);
+  }
 
-    window.addEventListener("resize", () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
-    scene.add(new THREE.HemisphereLight(0xbae6fd, 0x1e293b, 1.2));
-    const stationSpot1 = new THREE.PointLight(0xfffbeb, 1.8, 30);
-    stationSpot1.position.set(0, 7.2, 0.5);
-    scene.add(stationSpot1);
-
-    const stationSpot2 = new THREE.PointLight(0x38bdf8, 1.4, 30);
-    stationSpot2.position.set(10, 6.5, -3);
-    scene.add(stationSpot2);
-
-    // Station Boarding Platform
-    const platform = new THREE.Mesh(
-      new THREE.BoxGeometry(15, 1.2, 6.0),
-      new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.75 })
-    );
-    platform.position.set(0, 0.4, 3.8);
-    scene.add(platform);
-
-    // Yellow Safety Line
-    const safetyLine = new THREE.Mesh(
-      new THREE.BoxGeometry(14.5, 0.06, 0.25),
-      new THREE.MeshStandardMaterial({ color: 0xfacc15, emissive: 0xca8a04, emissiveIntensity: 0.45 })
-    );
-    safetyLine.position.set(0, 1.03, 1.05);
-    scene.add(safetyLine);
-
-    // Station Back Wall with Coaster Track Mural
-    const rightWall = new THREE.Mesh(
-      new THREE.BoxGeometry(20, 7.5, 0.5),
-      new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.65 })
-    );
-    rightWall.position.set(2, 3.6, -3.2);
-    scene.add(rightWall);
-
-    const wallStripe = new THREE.Mesh(
-      new THREE.BoxGeometry(19.5, 0.55, 0.56),
-      new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0xe11d48, emissiveIntensity: 0.4 })
-    );
-    wallStripe.position.set(2, 3.3, -3.15);
-    scene.add(wallStripe);
-
-    // Coaster Track Circuit
-    const trackPoints = [
-      new THREE.Vector3(-18, 1.1, 0),
-      new THREE.Vector3(0, 1.1, 0),
-      new THREE.Vector3(12, 1.1, 0),
-      new THREE.Vector3(24, 14, -4),
-      new THREE.Vector3(34, 18, -14),
-      new THREE.Vector3(42, 6, -24),
-      new THREE.Vector3(26, 2, -28),
-      new THREE.Vector3(-22, 1.1, -12),
-      new THREE.Vector3(-18, 1.1, 0)
+  function sampleCircuit(progress) {
+    const idx = Math.floor((progress % 1) * (CIRCUIT_3D.length - 1));
+    const nextIdx = (idx + 1) % CIRCUIT_3D.length;
+    const frac = ((progress % 1) * (CIRCUIT_3D.length - 1)) - idx;
+    const a = CIRCUIT_3D[idx], b = CIRCUIT_3D[nextIdx];
+    return [
+      a[0] + (b[0] - a[0]) * frac,
+      a[1] + (b[1] - a[1]) * frac,
+      a[2] + (b[2] - a[2]) * frac
     ];
-    const trackCurve = new THREE.CatmullRomCurve3(trackPoints, true);
-    const trackMesh = new THREE.Mesh(
-      new THREE.TubeGeometry(trackCurve, 120, 0.24, 8, true),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, metalness: 0.5, roughness: 0.25, emissive: 0x0284c7, emissiveIntensity: 0.25 })
-    );
-    scene.add(trackMesh);
+  }
 
-    // Drop Floor Platform
-    const dropFloor = new THREE.Mesh(
-      new THREE.BoxGeometry(8.8, 0.18, 1.9),
-      new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.4 })
-    );
-    dropFloor.position.set(0, 0.96, 0);
-    scene.add(dropFloor);
+  const GUEST_PALETTE = ["#38bdf8","#4ade80","#facc15","#c084fc","#fb923c","#2dd4bf","#f472b6","#f8fafc"];
+  let smoothFloorY = 0.78;
+  let smoothGateAngle = 0;
+  let smoothBarAngle = 0;
 
-    // 4 Animated Air Gates
-    const airGates3D = [];
-    const gatePostMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, metalness: 0.6 });
-    const gateBarMat = new THREE.MeshStandardMaterial({ color: 0xef4444, emissive: 0xb91c1c, emissiveIntensity: 0.4 });
-    for (let i = 0; i < 4; i++) {
-      const gx = -3.0 + i * 2.0;
-      const post = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.09, 1.15, 10), gatePostMat);
-      post.position.set(gx - 0.7, 1.55, 1.15);
-      scene.add(post);
+  function render3DBooth(now) {
+    const sky = ctx.createLinearGradient(0, 0, 0, H * 0.7);
+    sky.addColorStop(0, "#091124");
+    sky.addColorStop(0.55, "#172554");
+    sky.addColorStop(1, "#1e293b");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
 
-      const pivot = new THREE.Group();
-      pivot.position.set(gx - 0.7, 1.68, 1.15);
-      const bar = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.14, 0.09), gateBarMat);
-      bar.position.set(0.67, 0, 0);
-      pivot.add(bar);
-      scene.add(pivot);
-      airGates3D.push(pivot);
-    }
+    poly3D([[-35, 0, -10], [45, 0, -10], [45, 0, 35], [-35, 0, 35]], "#0f172a");
 
-    // 3D Coaster Train (4 cars x 2 seats)
-    const trainGroup = new THREE.Group();
-    const carMat = new THREE.MeshStandardMaterial({ color: 0xf43f5e, metalness: 0.35, roughness: 0.25, emissive: 0x881337, emissiveIntensity: 0.2 });
-    const seatMat = new THREE.MeshStandardMaterial({ color: 0x0f172a });
-    const barMat = new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.4, emissive: 0x854d0e, emissiveIntensity: 0.2 });
-
-    const lapBars3D = [];
-    const seatRiders3D = [];
-    const GUEST_HEX = [0x38bdf8, 0x4ade80, 0xfacc15, 0xc084fc, 0xfb923c, 0x2dd4bf, 0xf472b6, 0xe2e8f0];
-
-    function createGuestMesh(hexColor) {
-      const g = new THREE.Group();
-      const body = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.2, 0.24, 0.6, 10),
-        new THREE.MeshStandardMaterial({ color: hexColor })
-      );
-      body.position.y = 0.3;
-      const head = new THREE.Mesh(
-        new THREE.SphereGeometry(0.17, 10, 10),
-        new THREE.MeshStandardMaterial({ color: 0xfde68a })
-      );
-      head.position.y = 0.75;
-      g.add(body, head);
-      return g;
-    }
-
-    for (let row = 0; row < 4; row++) {
-      const rx = -3.0 + row * 2.0;
-      const chassis = new THREE.Mesh(new THREE.BoxGeometry(1.7, 0.46, 1.4), carMat);
-      chassis.position.set(rx, 1.36, 0);
-      trainGroup.add(chassis);
-
-      for (let side = 0; side < 2; side++) {
-        const sz = side === 0 ? 0.36 : -0.36;
-        const seatBack = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.7, 0.54), seatMat);
-        seatBack.position.set(rx - 0.36, 1.78, sz);
-        trainGroup.add(seatBack);
-
-        const rider = createGuestMesh(GUEST_HEX[(row * 2 + side) % GUEST_HEX.length]);
-        rider.position.set(rx - 0.05, 1.52, sz);
-        rider.visible = false;
-        trainGroup.add(rider);
-        seatRiders3D.push(rider);
-
-        const barPivot = new THREE.Group();
-        barPivot.position.set(rx + 0.34, 1.88, sz);
-        const bar = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.11, 0.5), barMat);
-        bar.position.set(-0.24, 0.26, 0);
-        barPivot.add(bar);
-        trainGroup.add(barPivot);
-        lapBars3D.push(barPivot);
+    for (let i = 20; i < CIRCUIT_3D.length - 10; i += 8) {
+      const p = CIRCUIT_3D[i];
+      if (p[1] > 1.2) {
+        line3D([p[0], 0, p[2]], [p[0], p[1], p[2]], "rgba(100,116,139,0.55)", 3);
       }
     }
-    scene.add(trainGroup);
+    for (let i = 0; i < CIRCUIT_3D.length - 1; i++) {
+      const p1 = CIRCUIT_3D[i], p2 = CIRCUIT_3D[i + 1];
+      const inStation = p1[2] < 0.5 && p1[0] < 9.5;
+      line3D([p1[0], p1[1], p1[2] - 0.35], [p2[0], p2[1], p2[2] - 0.35], inStation ? "#38bdf8" : "#0284c7", inStation ? 4.5 : 3);
+      line3D([p1[0], p1[1], p1[2] + 0.35], [p2[0], p2[1], p2[2] + 0.35], inStation ? "#38bdf8" : "#0284c7", inStation ? 4.5 : 3);
+    }
 
-    // 8 Little 3D Guests Standing in Queue Line on Platform
-    const queueGuests3D = [];
+    poly3D([[-8, 0, 3.6], [10.5, 0, 3.6], [10.5, 5.5, 3.6], [-8, 5.5, 3.6]], "#1e293b", "#334155", 2);
+    for (let m = -6; m <= 8; m += 3.5) {
+      line3D([m, 1.2, 3.55], [m + 1.8, 3.8, 3.55], "#f59e0b", 4);
+      line3D([m + 1.8, 3.8, 3.55], [m + 3.5, 1.4, 3.55], "#38bdf8", 4);
+    }
+
+    poly3D([[-8, 0.78, -4.8], [10.5, 0.78, -4.8], [10.5, 0.78, -1.05], [-8, 0.78, -1.05]], "#334155", "#475569", 2);
+    for (let gx = -7; gx <= 10; gx += 1.5) {
+      line3D([gx, 0.79, -4.8], [gx, 0.79, -1.05], "rgba(15,23,42,0.35)", 1);
+    }
+    poly3D([[-8, 0.80, -1.28], [10.5, 0.80, -1.28], [10.5, 0.80, -1.08], [-8, 0.80, -1.08]], "#facc15");
+
+    const targetFloorY = floorLowered ? 0.15 : 0.76;
+    smoothFloorY += (targetFloorY - smoothFloorY) * 0.16;
+    poly3D([[-5.2, smoothFloorY, -0.95], [5.2, smoothFloorY, -0.95], [5.2, smoothFloorY, 0.95], [-5.2, smoothFloorY, 0.95]], floorLowered ? "#1e293b" : "#475569", "#64748b", 1.5);
+
+    const stTrain = trains.find(t => t.progress === 0);
     for (let i = 0; i < 8; i++) {
-      const g = createGuestMesh(GUEST_HEX[i % GUEST_HEX.length]);
+      if (!stTrain || seats[i]) continue;
       const row = Math.floor(i / 2);
       const col = i % 2;
-      g.position.set(-3.0 + row * 2.0, 1.0, 2.05 + col * 0.85);
-      scene.add(g);
-      queueGuests3D.push(g);
+      const gx = -3.2 + row * 2.1;
+      const gz = -2.0 - col * 0.75;
+      const bob = Math.abs(Math.sin(now * 0.004 + i)) * 0.06;
+      drawGuest3D(gx, 0.78 + bob, gz, GUEST_PALETTE[(i + trainsDispatched) % GUEST_PALETTE.length]);
     }
 
-    let visualTrainX = 0;
-    function animate3D(now) {
-      requestAnimationFrame(animate3D);
+    const targetGateAngle = gatesOpen ? -1.15 : 0;
+    smoothGateAngle += (targetGateAngle - smoothGateAngle) * 0.18;
+    for (let i = 0; i < 4; i++) {
+      const gx = -3.9 + i * 2.1;
+      line3D([gx, 0.78, -1.12], [gx, 1.75, -1.12], "#cbd5e1", 5);
+      const len = 1.45;
+      const ex = gx + Math.cos(smoothGateAngle) * len;
+      const ez = -1.12 + Math.sin(smoothGateAngle) * len;
+      poly3D(
+        [[gx, 1.0, -1.12], [ex, 1.0, ez], [ex, 1.62, ez], [gx, 1.62, -1.12]],
+        gatesOpen ? "rgba(34,197,94,0.45)" : "rgba(239,68,68,0.55)",
+        gatesOpen ? "#4ade80" : "#f87171",
+        2
+      );
+    }
 
-      const targetGateRot = gatesOpen ? -1.15 : 0;
-      airGates3D.forEach(g => { g.rotation.y += (targetGateRot - g.rotation.y) * 0.16; });
+    const targetBarAngle = barsOpen ? 0.85 : 0.0;
+    smoothBarAngle += (targetBarAngle - smoothBarAngle) * 0.2;
 
-      const targetFloorY = floorLowered ? 0.25 : 0.96;
-      dropFloor.position.y += (targetFloorY - dropFloor.position.y) * 0.15;
-
-      const targetBarRot = barsOpen ? 0 : 0.95;
-      lapBars3D.forEach(b => { b.rotation.z += (targetBarRot - b.rotation.z) * 0.18; });
-
-      const stTrain = trains.find(t => t.progress === 0);
-      for (let i = 0; i < 8; i++) {
-        seatRiders3D[i].visible = Boolean(stTrain && seats[i]);
-        queueGuests3D[i].visible = Boolean(stTrain && !seats[i]);
-        if (queueGuests3D[i].visible) {
-          queueGuests3D[i].position.y = 1.0 + Math.abs(Math.sin(now * 0.004 + i)) * 0.06;
+    trains.forEach(t => {
+      if (t.progress === 0) {
+        drawStationTrain3D();
+      } else {
+        const pt = sampleCircuit(t.progress);
+        const pProj = proj(pt[0], pt[1] + 0.35, pt[2]);
+        if (pProj) {
+          ctx.fillStyle = t.color;
+          ctx.strokeStyle = "#ffffff";
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(pProj.x - pProj.s * 0.65, pProj.y - pProj.s * 0.25, pProj.s * 1.3, pProj.s * 0.45, 5);
+          ctx.fill();
+          ctx.stroke();
         }
       }
+    });
 
-      const leadTrain = stTrain || trains[0];
-      if (leadTrain.progress === 0) {
-        visualTrainX += (0 - visualTrainX) * 0.14;
-        trainGroup.position.set(visualTrainX, 0, 0);
-        trainGroup.rotation.set(0, 0, 0);
-      } else {
-        const u = (0.14 + leadTrain.progress * 0.86) % 1;
-        const pos = trackCurve.getPointAt(u);
-        const tangent = trackCurve.getTangentAt(u);
-        trainGroup.position.set(pos.x, pos.y - 1.1, pos.z);
-        trainGroup.lookAt(pos.clone().add(tangent));
-        trainGroup.rotateY(-Math.PI / 2);
-        visualTrainX = -14;
-      }
-
-      renderer.render(scene, camera);
+    for (let rx = -6; rx <= 9; rx += 3.5) {
+      line3D([rx, 5.2, -5.0], [rx, 5.5, 3.6], "rgba(15,23,42,0.8)", 6);
     }
-    requestAnimationFrame(animate3D);
+
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.88)";
+    ctx.lineWidth = 14;
+    ctx.strokeRect(0, 0, W, H * 0.82);
+    ctx.beginPath();
+    ctx.moveTo(W * 0.14, 0);
+    ctx.lineTo(W * 0.10, H * 0.82);
+    ctx.moveTo(W * 0.86, 0);
+    ctx.lineTo(W * 0.90, H * 0.82);
+    ctx.stroke();
+  }
+
+  function drawGuest3D(x, y, z, color) {
+    const pFoot = proj(x, y, z);
+    const pHead = proj(x, y + 0.95, z);
+    if (!pFoot || !pHead) return;
+    const h = pFoot.y - pHead.y;
+    const w = h * 0.46;
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.roundRect(pFoot.x - w * 0.5, pHead.y + h * 0.28, w, h * 0.68, 4);
+    ctx.fill();
+    ctx.fillStyle = "#fde68a";
+    ctx.beginPath();
+    ctx.arc(pHead.x, pHead.y + h * 0.16, w * 0.36, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawStationTrain3D() {
+    for (let row = 0; row < 4; row++) {
+      const cx = -3.2 + row * 2.1;
+      poly3D([[cx - 0.85, 0.95, -0.72], [cx + 0.85, 0.95, -0.72], [cx + 0.85, 0.95, 0.72], [cx - 0.85, 0.95, 0.72]], "#1e293b", "#64748b", 1.5);
+      poly3D([[cx - 0.85, 0.95, -0.72], [cx + 0.85, 0.95, -0.72], [cx + 0.85, 1.38, -0.72], [cx - 0.85, 1.38, -0.72]], "#f43f5e", "#fda4af", 1.5);
+      if (row === 3) {
+        poly3D([[cx + 0.85, 0.95, -0.72], [cx + 1.45, 1.05, 0], [cx + 0.85, 1.38, -0.72]], "#e11d48", "#fda4af", 1.5);
+      }
+      poly3D([[cx - 0.45, 1.1, -0.62], [cx - 0.45, 1.85, -0.62], [cx - 0.45, 1.85, 0.62], [cx - 0.45, 1.1, 0.62]], "#0f172a", "#475569", 1.5);
+
+      const sLeft = row * 2;
+      const sRight = row * 2 + 1;
+      if (seats[sLeft]) drawGuest3D(cx - 0.1, 1.05, -0.32, GUEST_PALETTE[(sLeft + trainsDispatched) % GUEST_PALETTE.length]);
+      if (seats[sRight]) drawGuest3D(cx - 0.1, 1.05, 0.32, GUEST_PALETTE[(sRight + trainsDispatched) % GUEST_PALETTE.length]);
+
+      const barY = 1.42 + smoothBarAngle * 0.45;
+      line3D([cx + 0.25, barY, -0.58], [cx + 0.25, barY, 0.58], "#facc15", 5);
+    }
   }
 
   document.addEventListener("keydown", e => {
@@ -788,7 +814,7 @@
 
   renderRadarTrains();
   updateUI();
-  loadThreeAndStart();
+  requestAnimationFrame(simStep);
 </script>
 </body>
 </html>
