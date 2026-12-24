@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coastle v2.8 - ZachoThemeParks</title>
+  <style>
+    :root { --bg:#f1f5f9; --card:#fff; --panel:#e2e8f0; --border:#cbd5e1; --accent:#f43f5e; --cyan:#0284c7; --gold:#d97706; --green:#16a34a; --yellow:#eab308; --text:#0f172a; --muted:#475569; }
+    body.dark { --bg:#0b1120; --card:#1e293b; --panel:#0f172a; --border:#334155; --accent:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --green:#22c55e; --yellow:#eab308; --text:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing:border-box; }
+    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:4.3rem .75rem 2.5rem; display:flex; flex-direction:column; align-items:center; min-height:100vh; }
+    .top-bar { position:fixed; top:0; left:0; right:0; padding:.7rem 1rem; display:flex; justify-content:space-between; align-items:center; z-index:50; pointer-events:none; gap:.4rem; flex-wrap:wrap; }
+    .top-group { display:flex; gap:.4rem; pointer-events:auto; flex-wrap:wrap; }
+    .pill-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:.4rem .8rem; border-radius:999px; font-weight:700; font-size:.82rem; cursor:pointer; text-decoration:none; }
+    .pill-gold { border-color:var(--gold); color:var(--gold); }
+    .wrap { max-width:860px; width:100%; text-align:center; }
+    h1 { margin:0; font-size:1.9rem; color:var(--cyan); }
+    .streak-bar { display:flex; justify-content:center; gap:.75rem; margin:.5rem 0 .9rem; flex-wrap:wrap; }
+    .stat-pill { background:var(--card); border:1.5px solid var(--border); padding:.35rem .85rem; border-radius:999px; font-weight:800; font-size:.85rem; }
+    .search-wrap { position:relative; max-width:520px; margin:0 auto 1rem; }
+    .search-input { width:100%; padding:.8rem 1rem; border-radius:12px; border:2px solid var(--cyan); background:var(--card); color:var(--text); font-size:1rem; font-weight:700; outline:none; }
+    .dropdown { position:absolute; left:0; right:0; top:105%; background:var(--card); border:1.5px solid var(--border); border-radius:12px; max-height:260px; overflow-y:auto; z-index:90; box-shadow:0 14px 30px rgba(0,0,0,.45); display:none; text-align:left; }
+    .dropdown.open { display:block; }
+    .drop-item { padding:.65rem .9rem; border-bottom:1px solid var(--border); cursor:pointer; display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
+    .drop-item:last-child { border-bottom:none; }
+    .drop-item:hover { background:var(--panel); }
+    .drop-name { font-weight:800; font-size:.92rem; }
+    .drop-meta { font-size:.76rem; color:var(--muted); font-weight:600; }
+    .table-scroll { width:100%; overflow-x:auto; padding-bottom:.5rem; }
+    .grid-header, .guess-row { display:grid; grid-template-columns:1.5fr 1.3fr .85fr 1fr .75fr .85fr .85fr .85fr; gap:.38rem; min-width:690px; margin-bottom:.42rem; }
+    .grid-header div { font-size:.72rem; font-weight:800; text-transform:uppercase; color:var(--muted); padding:.3rem .2rem; }
+    .cell { background:var(--card); border:1.5px solid var(--border); border-radius:10px; padding:.55rem .35rem; font-size:.8rem; font-weight:800; display:flex; align-items:center; justify-content:center; min-height:54px; line-height:1.2; animation:flipIn .25s ease; }
+    .cell.green { background:var(--green); border-color:var(--green); color:#fff; }
+    .cell.yellow { background:var(--yellow); border-color:var(--yellow); color:#0f172a; }
+    .cell.grey { background:var(--panel); border-color:var(--border); color:var(--text); }
+    @keyframes flipIn { from{transform:scale(.92);opacity:0;} to{transform:scale(1);opacity:1;} }
+    .result-banner { display:none; background:var(--card); border:2px solid var(--gold); border-radius:14px; padding:1.1rem; max-width:520px; margin:.8rem auto; }
+    .result-banner.open { display:block; }
+    .next-btn { background:var(--cyan); color:#0f172a; border:none; padding:.7rem 1.35rem; border-radius:999px; font-weight:900; font-size:.94rem; cursor:pointer; margin-top:.6rem; }
+    .credit { margin-top:1.5rem; font-size:.78rem; color:var(--muted); }
+    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:200; align-items:center; justify-content:center; padding:1rem; }
+    .modal-backdrop.open { display:flex; }
+    .modal-box { background:var(--card); color:var(--text); border:1.5px solid var(--border); border-radius:16px; max-width:430px; width:100%; padding:1.25rem; max-height:85vh; display:flex; flex-direction:column; }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.65rem; }
+    .modal-header h2 { margin:0; font-size:1.2rem; color:var(--gold); }
+    .close-modal { background:var(--panel); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.28rem .6rem; font-weight:700; cursor:pointer; }
+    .lb-list { overflow-y:auto; display:flex; flex-direction:column; gap:.38rem; }
+    .lb-row { display:flex; justify-content:space-between; align-items:center; background:var(--panel); padding:.5rem .75rem; border-radius:8px; font-size:.88rem; }
+    .lb-row.me { border:1.5px solid var(--cyan); }
+    .lb-rank { font-weight:800; width:2.1rem; color:var(--gold); }
+    .lb-name { flex:1; font-weight:700; text-align:left; }
+    .lb-score { font-weight:800; color:var(--cyan); }
+  </style>
+</head>
+<body class="dark">
+
+<div class="top-bar">
+  <div class="top-group">
+    <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">☀️ Light</button>
+    <a class="pill-btn" href="index.html">← Hub</a>
+  </div>
+  <div class="top-group">
+    <span class="pill-btn" id="userBadgeBtn">👤 Guest</span>
+    <button class="pill-btn pill-gold" onclick="openLeaderboard()">🏆 Streak Top 25</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="lbModal" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>🏆 Coastle Streak Top 25</h2>
+      <button class="close-modal" onclick="document.getElementById('lbModal').classList.remove('open')">✕</button>
+    </div>
+    <div style="font-size:.82rem;color:var(--muted);margin-bottom:.6rem;">Guess the mystery coaster in 6 tries — highest unbroken streak wins!</div>
+    <div class="lb-list" id="lbList"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <h1>🎯 Coastle</h1>
+  <div class="streak-bar">
+    <span class="stat-pill" style="color:var(--cyan)" id="streakPill">🔥 Streak: 0</span>
+    <span class="stat-pill" style="color:var(--gold)" id="bestPill">⭐ Best Streak: 0</span>
+    <span class="stat-pill" id="triesPill">Tries: 0 / 6</span>
+  </div>
+
+  <div class="search-wrap" id="searchWrap">
+    <input type="text" class="search-input" id="searchInput" placeholder="Type a coaster name (e.g. 'neme' or 'hyperia')..." autocomplete="off">
+    <div class="dropdown" id="dropdownList"></div>
+  </div>
+
+  <div class="result-banner" id="resultBanner">
+    <div id="resultTitle" style="font-size:1.2rem;font-weight:900;"></div>
+    <div id="resultSub" style="font-size:.88rem;color:var(--muted);margin-top:.25rem;"></div>
+    <button class="next-btn" onclick="startNewRound()">🎢 Next Mystery Coaster</button>
+  </div>
+
+  <div class="table-scroll">
+    <div class="grid-header">
+      <div>Coaster</div>
+      <div>Park</div>
+      <div>Country</div>
+      <div>Maker</div>
+      <div>Type</div>
+      <div>Height</div>
+      <div>Speed</div>
+      <div>Opened</div>
+    </div>
+    <div id="guessesContainer"></div>
+  </div>
+
+  <div class="credit">250 Coasters &bull; By ZachoThemeParks &bull; Version 2.8</div>
+</div>
+
+<script src="coastle_data.js"></script>
+<script>
+  const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
+  const EUROPE_SET = new Set(["UK", "Germany", "Netherlands", "Belgium", "France", "Spain", "Italy", "Poland", "Sweden", "Denmark", "Finland", "Austria"]);
+  const NA_SET = new Set(["USA", "Canada", "Mexico"]);
+  const ASIA_SET = new Set(["UAE", "Saudi Arabia", "Japan", "South Korea", "China"]);
+
+  function sameContinent(a, b) {
+    if (EUROPE_SET.has(a) && EUROPE_SET.has(b)) return true;
+    if (NA_SET.has(a) && NA_SET.has(b)) return true;
+    if (ASIA_SET.has(a) && ASIA_SET.has(b)) return true;
+    return false;
+  }
+
+  function applyTheme() {
+    const d = (localStorage.getItem("airtime_theme") || "dark") === "dark";
+    document.body.classList.toggle("dark", d);
+    document.getElementById("themeBtn").textContent = d ? "☀️ Light" : "🌙 Dark";
+  }
+  function toggleTheme() { localStorage.setItem("airtime_theme", document.body.classList.contains("dark") ? "light" : "dark"); applyTheme(); }
+  applyTheme();
+
+  let deviceId = localStorage.getItem("coastillion_device_id") || ("dev_" + Math.random().toString(36).slice(2));
+  let playerUsername = localStorage.getItem("coastillion_username") || ("Guest-" + deviceId.slice(-4));
+  let bestStreak = Number(localStorage.getItem("coastle_best_streak") || "0");
+  document.getElementById("userBadgeBtn").textContent = "👤 " + playerUsername;
+  document.getElementById("bestPill").textContent = "⭐ Best Streak: " + bestStreak;
+
+  let target = null, guesses = [], roundOver = false, streak = 0;
+
+  const searchInput = document.getElementById("searchInput");
+  const dropdownList = document.getElementById("dropdownList");
+
+  function renderDropdown(query) {
+    if (roundOver) { dropdownList.classList.remove("open"); return; }
+    const q = query.trim().toLowerCase();
+    const guessedNames = new Set(guesses.map(g => g.name));
+    const matches = COASTLE_DB.filter(c =>
+      !guessedNames.has(c.name) &&
+      (c.name.toLowerCase().includes(q) || c.park.toLowerCase().includes(q))
+    ).slice(0, 35);
+
+    if (!matches.length) {
+      dropdownList.innerHTML = '<div class="drop-item"><span class="drop-meta">No matching coasters found</span></div>';
+    } else {
+      dropdownList.innerHTML = matches.map(c => {
+        const safeName = c.name.replace(/"/g, "&quot;");
+        return '<div class="drop-item" data-name="' + safeName + '" onclick="selectCoaster(this.dataset.name)">' +
+               '<span class="drop-name">' + c.name + '</span>' +
+               '<span class="drop-meta">' + c.park + ' (' + c.country + ')</span></div>';
+      }).join("");
+    }
+    dropdownList.classList.add("open");
+  }
+
+  searchInput.addEventListener("focus", () => renderDropdown(searchInput.value));
+  searchInput.addEventListener("input", () => renderDropdown(searchInput.value));
+  document.addEventListener("click", e => {
+    if (!document.getElementById("searchWrap").contains(e.target)) dropdownList.classList.remove("open");
+  });
+
+  function startNewRound() {
+    target = COASTLE_DB[Math.floor(Math.random() * COASTLE_DB.length)];
+    guesses = [];
+    roundOver = false;
+    searchInput.value = "";
+    searchInput.disabled = false;
+    document.getElementById("resultBanner").classList.remove("open");
+    document.getElementById("guessesContainer").innerHTML = "";
+    document.getElementById("triesPill").textContent = "Tries: 0 / 6";
+    searchInput.focus();
+  }
+
+  function numCell(val, targVal, unit, closeDiff) {
+    if (val === targVal) return '<div class="cell green">' + val + unit + '</div>';
+    const arrow = val < targVal ? " ⬆️" : " ⬇️";
+    const cls = Math.abs(val - targVal) <= closeDiff ? "yellow" : "grey";
+    return '<div class="cell ' + cls + '">' + val + unit + arrow + '</div>';
+  }
+
+  function selectCoaster(name) {
+    if (roundOver) return;
+    const c = COASTLE_DB.find(x => x.name === name);
+    if (!c || guesses.some(g => g.name === c.name)) return;
+
+    guesses.push(c);
+    searchInput.value = "";
+    dropdownList.classList.remove("open");
+    document.getElementById("triesPill").textContent = "Tries: " + guesses.length + " / 6";
+
+    const nameCls = c.name === target.name ? "green" : "grey";
+    const parkCls = c.park === target.park ? "green" : "grey";
+    const countryCls = c.country === target.country ? "green" : (sameContinent(c.country, target.country) ? "yellow" : "grey");
+    const makerCls = c.maker === target.maker ? "green" : "grey";
+    const typeCls = c.type === target.type ? "green" : "grey";
+
+    const rowHtml =
+      '<div class="guess-row">' +
+      '<div class="cell ' + nameCls + '">' + c.name + '</div>' +
+      '<div class="cell ' + parkCls + '">' + c.park + '</div>' +
+      '<div class="cell ' + countryCls + '">' + c.country + '</div>' +
+      '<div class="cell ' + makerCls + '">' + c.maker + '</div>' +
+      '<div class="cell ' + typeCls + '">' + c.type + '</div>' +
+      numCell(c.height, target.height, " ft", 35) +
+      numCell(c.speed, target.speed, " mph", 10) +
+      numCell(c.year, target.year, "", 4) +
+      '</div>';
+
+    document.getElementById("guessesContainer").insertAdjacentHTML("afterbegin", rowHtml);
+
+    if (c.name === target.name) {
+      roundOver = true;
+      searchInput.disabled = true;
+      streak++;
+      document.getElementById("streakPill").textContent = "🔥 Streak: " + streak;
+      syncLeaderboard(streak);
+      document.getElementById("resultTitle").textContent = "🎉 You got it in " + guesses.length + (guesses.length === 1 ? " try!" : " tries!");
+      document.getElementById("resultSub").textContent = target.name + " at " + target.park + " (" + target.height + " ft • " + target.speed + " mph • " + target.year + ")";
+      document.getElementById("resultBanner").classList.add("open");
+    } else if (guesses.length >= 6) {
+      roundOver = true;
+      searchInput.disabled = true;
+      streak = 0;
+      document.getElementById("streakPill").textContent = "🔥 Streak: 0";
+      document.getElementById("resultTitle").textContent = "💥 Out of tries! It was " + target.name;
+      document.getElementById("resultSub").textContent = target.park + " (" + target.country + ") • " + target.maker + " • " + target.height + " ft • " + target.speed + " mph • " + target.year;
+      document.getElementById("resultBanner").classList.add("open");
+    }
+  }
+
+  async function syncLeaderboard(val) {
+    if (val > bestStreak) {
+      bestStreak = val;
+      localStorage.setItem("coastle_best_streak", String(bestStreak));
+      document.getElementById("bestPill").textContent = "⭐ Best Streak: " + bestStreak;
+    }
+    if (bestStreak <= 0) return;
+    try {
+      const res = await fetch(FIREBASE_DB_URL + "/coastle_leaderboard/" + deviceId + ".json");
+      const existing = await res.json();
+      if (!existing || bestStreak > existing.streak) {
+        await fetch(FIREBASE_DB_URL + "/coastle_leaderboard/" + deviceId + ".json", {
+          method: "PUT",
+          body: JSON.stringify({ id: deviceId, name: playerUsername, streak: bestStreak, ts: Date.now() })
+        });
+      }
+    } catch (e) {}
+  }
+
+  async function openLeaderboard() {
+    const box = document.getElementById("lbList");
+    box.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--muted);">Loading streaks...</div>';
+    document.getElementById("lbModal").classList.add("open");
+    let entries = [];
+    try {
+      const data = await (await fetch(FIREBASE_DB_URL + "/coastle_leaderboard.json")).json();
+      if (data) entries = Object.values(data);
+    } catch (e) {}
+    entries.sort((a, b) => b.streak - a.streak || a.ts - b.ts);
+    const top25 = entries.slice(0, 25);
+    if (!top25.length) {
+      box.innerHTML = '<div style="text-align:center;padding:1.2rem;color:var(--muted);">No streaks yet — guess a mystery coaster to claim #1!</div>';
+      return;
+    }
+    box.innerHTML = top25.map((it, i) => {
+      const m = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "#" + (i + 1);
+      const me = it.id === deviceId || it.name === playerUsername;
+      return '<div class="lb-row ' + (me ? "me" : "") + '"><span class="lb-rank">' + m + '</span><span class="lb-name">' + it.name + '</span><span class="lb-score">🔥 ' + it.streak + '</span></div>';
+    }).join("");
+  }
+
+  startNewRound();
+</script>
+</body>
+</html>
