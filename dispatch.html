@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dispatch Operator 3D v7.0 - ZachoThemeParks</title>
+  <title>Dispatch Operator 3D v8.0 - ZachoThemeParks</title>
   <style>
     :root { --bg:#070b12; --panel:#111827; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --green:#22c55e; --red:#ef4444; --yellow:#eab308; --cyan:#38bdf8; --gold:#fbbf24; }
     * { box-sizing:border-box; user-select:none; }
@@ -626,6 +626,21 @@
     ctx.stroke();
   }
 
+  // Draws crisp perspective-warped text directly onto any 3D wall surface!
+  function wallText3D(text, pTopLeft, pTopRight, pBotLeft, color, fontSize) {
+    const tl = proj(pTopLeft[0], pTopLeft[1], pTopLeft[2]);
+    const tr = proj(pTopRight[0], pTopRight[1], pTopRight[2]);
+    const bl = proj(pBotLeft[0], pBotLeft[1], pBotLeft[2]);
+    ctx.save();
+    ctx.transform((tr.x - tl.x) / 100, (tr.y - tl.y) / 100, (bl.x - tl.x) / 40, (bl.y - tl.y) / 40, tl.x, tl.y);
+    ctx.fillStyle = color;
+    ctx.font = "900 " + fontSize + "px monospace";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText(text, 50, 20);
+    ctx.restore();
+  }
+
   let smoothFloorY = 0.52;
   let smoothGateAngle = 0;
   let smoothBarAngle = 0.9;
@@ -634,12 +649,14 @@
     ctx.fillStyle = "#1e293b";
     ctx.fillRect(0, 0, W, H);
 
-    poly3D([[-6.4, 0.52, 14.5], [6.4, 0.52, 14.5], [6.4, 5.5, 14.5], [-6.4, 5.5, 14.5]], "#334155", "#475569", 2);
+    // 1. FRONT END WALL, ROLL-UP DISPATCH DOOR & SIGNAL BEACONS
+    poly3D([[-6.4, 0.52, 14.5], [6.4, 0.52, 14.5], [6.4, 5.5, 14.5], [-6.4, 5.5, 14.5]], "#2d3a4f", "#475569", 2);
     poly3D([[-6.4, 0.52, 14.48], [6.4, 0.52, 14.48], [6.4, 2.05, 14.48], [-6.4, 2.05, 14.48]], "#7f1d1d", "#991b1b", 1.5);
     for (let by = 0.8; by <= 1.9; by += 0.35) {
-      line3D([-6.4, by, 14.47], [6.4, by, 14.47], "rgba(15,23,42,0.35)", 1);
+      line3D([-6.4, by, 14.47], [6.4, by, 14.47], "rgba(15,23,42,0.4)", 1);
     }
 
+    // Steel Train Dispatch Roll-Up Door & Ribbed Drum
     poly3D([[-1.65, 0.0, 14.44], [1.65, 0.0, 14.44], [1.65, 3.35, 14.44], [-1.65, 3.35, 14.44]], "#020617", "#64748b", 3);
     poly3D([[-1.60, 2.85, 14.42], [1.60, 2.85, 14.42], [1.60, 3.32, 14.42], [-1.60, 3.32, 14.42]], "#475569", "#94a3b8", 1.5);
     for (let sy = 2.94; sy <= 3.26; sy += 0.08) {
@@ -651,11 +668,16 @@
       line3D([-1.85, hy, 14.44], [-1.65, hy + 0.18, 14.44], "#0f172a", 3);
       line3D([1.65, hy + 0.18, 14.44], [1.85, hy, 14.44], "#0f172a", 3);
     }
+
+    // Animated Dispatch Beacon & Block Signal Lights
     const blkClear = isBlock1Clear();
+    const beaconFlash = Math.sin(now * 0.015) > 0;
+    poly3D([[-2.18, 2.85, 14.42], [-1.95, 2.85, 14.42], [-1.95, 3.15, 14.42], [-2.18, 3.15, 14.42]], (canDispatch() && beaconFlash) ? "#facc15" : "#422006", "#94a3b8", 1.5);
     poly3D([[1.95, 2.55, 14.42], [2.22, 2.55, 14.42], [2.22, 3.15, 14.42], [1.95, 3.15, 14.42]], "#090d16", "#64748b", 1.5);
     poly3D([[2.0, 2.88, 14.40], [2.17, 2.88, 14.40], [2.17, 3.08, 14.40], [2.0, 3.08, 14.40]], blkClear ? "#1e293b" : "#ef4444");
     poly3D([[2.0, 2.62, 14.40], [2.17, 2.62, 14.40], [2.17, 2.82, 14.40], [2.0, 2.82, 14.40]], blkClear ? "#22c55e" : "#1e293b");
 
+    // 2. LEFT & RIGHT STATION WALLS WITH WARM LIGHTING CONES & PERSPECTIVE SIGNAGE
     poly3D([[-6.4, 0.52, -1.5], [-6.4, 5.5, -1.5], [-6.4, 5.5, 14.5], [-6.4, 0.52, 14.5]], "#293548", "#475569", 2);
     poly3D([[-6.38, 0.52, -1.5], [-6.38, 2.05, -1.5], [-6.38, 2.05, 14.5], [-6.38, 0.52, 14.5]], "#7f1d1d", "#991b1b", 1.5);
     poly3D([[6.4, 0.52, -1.5], [6.4, 5.5, -1.5], [6.4, 5.5, 14.5], [6.4, 0.52, 14.5]], "#293548", "#475569", 2);
@@ -666,35 +688,46 @@
       poly3D([[6.36, 0.52, wz - 0.18], [6.36, 5.5, wz - 0.18], [6.36, 5.5, wz + 0.18], [6.36, 0.52, wz + 0.18]], "#475569");
     }
 
+    // Left Wall: Double Steel EXIT Doors + Panic Push-Bars + Perspective-Aligned Glowing EXIT Sign
     poly3D([[-6.35, 0.52, 4.2], [-6.35, 2.85, 4.2], [-6.35, 2.85, 6.8], [-6.35, 0.52, 6.8]], "#0f172a", "#cbd5e1", 2.5);
     line3D([-6.34, 0.52, 5.5], [-6.34, 2.85, 5.5], "#94a3b8", 2);
-    poly3D([[-6.32, 2.98, 4.6], [-6.32, 3.48, 4.6], [-6.32, 3.48, 6.4], [-6.32, 2.98, 6.4]], "#15803d", "#4ade80", 2);
-    const exitSign = proj(-6.28, 3.22, 5.5);
-    ctx.fillStyle = "#ffffff";
-    ctx.font = "900 13px monospace";
-    ctx.textAlign = "center";
-    ctx.fillText("EXIT ->", exitSign.x, exitSign.y + 4);
+    line3D([-6.33, 1.55, 4.35], [-6.33, 1.55, 5.38], "#e2e8f0", 3);
+    line3D([-6.33, 1.55, 5.62], [-6.33, 1.55, 6.65], "#e2e8f0", 3);
+    poly3D([[-6.32, 2.98, 4.4], [-6.32, 3.55, 4.4], [-6.32, 3.55, 6.6], [-6.32, 2.98, 6.6]], "#15803d", "#4ade80", 2.5);
+    wallText3D("<-- EXIT", [-6.30, 3.55, 6.6], [-6.30, 3.55, 4.4], [-6.30, 2.98, 6.6], "#ffffff", 24);
 
+    // Right Wall: Detailed Ride Rules & Boarding Row Signboards
+    const rightLabels = ["ROW 1-2", "ROW 3-4", "SAFETY"];
+    let rIdx = 0;
     for (let pz = 2.0; pz <= 11.5; pz += 3.5) {
       poly3D([[6.34, 2.35, pz], [6.34, 3.85, pz], [6.34, 3.85, pz + 1.9], [6.34, 2.35, pz + 1.9]], "#0f172a", "#facc15", 2);
       poly3D([[6.32, 2.52, pz + 0.18], [6.32, 3.68, pz + 0.18], [6.32, 3.68, pz + 1.72], [6.32, 2.52, pz + 1.72]], "#1d4ed8");
+      wallText3D(rightLabels[rIdx % 3], [6.30, 3.55, pz + 0.2], [6.30, 3.55, pz + 1.7], [6.30, 2.65, pz + 0.2], "#fef08a", 18);
+      rIdx++;
     }
 
+    // Overhead LED Status Sign above Tunnel
     poly3D([[-2.8, 3.55, 14.38], [2.8, 3.55, 14.38], [2.8, 4.25, 14.38], [-2.8, 4.25, 14.38]], "#020617", "#38bdf8", 2.5);
     const signPt = proj(0, 3.9, 14.35);
     ctx.fillStyle = estopActive ? "#ef4444" : canDispatch() ? "#22c55e" : "#38bdf8";
     ctx.font = "900 15px monospace";
     ctx.textAlign = "center";
     ctx.fillText(estopActive ? "E-STOP ACTIVE" : canDispatch() ? "ALL CLEAR - DISPATCH" : "BOARD RIGHT • EXIT LEFT", signPt.x, signPt.y + 5);
+    // 3. CONCRETE STATION PLATFORMS WITH OVERHEAD LIGHTING POOLS
     poly3D([[-6.4, 0.52, -1.5], [-1.35, 0.52, -1.5], [-1.35, 0.52, 14.5], [-6.4, 0.52, 14.5]], "#64748b", "#475569", 1.5);
     poly3D([[1.35, 0.52, -1.5], [6.4, 0.52, -1.5], [6.4, 0.52, 14.5], [1.35, 0.52, 14.5]], "#64748b", "#475569", 1.5);
     for (let z = -1.0; z <= 14; z += 1.5) {
       line3D([1.35, 0.53, z], [6.4, 0.53, z], "rgba(15,23,42,0.28)", 1.2);
       line3D([-6.4, 0.53, z], [-1.35, 0.53, z], "rgba(15,23,42,0.28)", 1.2);
     }
+    for (let lz = 2.0; lz <= 11.0; lz += 4.5) {
+      poly3D([[-4.8, 0.53, lz - 1.2], [-2.0, 0.53, lz - 1.2], [-2.0, 0.53, lz + 1.2], [-4.8, 0.53, lz + 1.2]], "rgba(254,240,138,0.12)");
+      poly3D([[2.0, 0.53, lz - 1.2], [4.8, 0.53, lz - 1.2], [4.8, 0.53, lz + 1.2], [2.0, 0.53, lz + 1.2]], "rgba(254,240,138,0.12)");
+    }
     poly3D([[1.35, 0.54, -1.5], [1.62, 0.54, -1.5], [1.62, 0.54, 14.5], [1.35, 0.54, 14.5]], "#facc15");
     poly3D([[-1.62, 0.54, -1.5], [-1.35, 0.54, -1.5], [-1.35, 0.54, 14.5], [-1.62, 0.54, 14.5]], "#facc15");
 
+    // 4. LEFT EXIT GUARDRAILS & RIGHT QUEUE RAILS
     line3D([-1.52, 1.45, 0.8], [-1.52, 1.45, 9.5], "#e2e8f0", 4);
     line3D([-1.52, 1.02, 0.8], [-1.52, 1.02, 9.5], "#cbd5e1", 2.5);
     for (let ez = 0.8; ez <= 9.5; ez += 1.74) {
@@ -709,6 +742,7 @@
       line3D([3.65, 0.52, qz], [3.65, 1.38, qz], "#cbd5e1", 4);
     }
 
+    // 5. CENTER TRACK PIT + BRIGHT BLUE BOX SPINE, CROSS-TIES & SPINNING DRIVE TIRES
     poly3D([[-1.35, 0.0, -1.5], [1.35, 0.0, -1.5], [1.35, 0.0, 14.4], [-1.35, 0.0, 14.4]], "#0f172a");
     poly3D([[-0.94, 0.42, -1.5], [0.94, 0.42, -1.5], [0.94, 0.42, 14.4], [-0.94, 0.42, 14.4]], "#0284c7", "#38bdf8", 2);
     for (let tz = -1.2; tz <= 14.2; tz += 0.85) {
@@ -724,6 +758,7 @@
       line3D([-0.20, 0.52, treadZ], [0.20, 0.52, treadZ], "#cbd5e1", 2.2);
     }
 
+    // 6. RETRACTABLE DROP-FLOOR PANELS
     const targetFloorY = floorLowered ? 0.04 : 0.50;
     smoothFloorY += (targetFloorY - smoothFloorY) * 0.16;
     if (!floorLowered) {
@@ -731,6 +766,7 @@
       poly3D([[0.85, smoothFloorY, 0.6], [1.32, smoothFloorY, 0.6], [1.32, smoothFloorY, 9.2], [0.85, smoothFloorY, 9.2]], "#475569", "#94a3b8", 1);
     }
 
+    // 7. GUESTS WALKING ON LEFT (EXITING) & RIGHT (BOARDING)
     exitingGuests.forEach((eg, idx) => {
       const stride = Math.sin(now * 0.016 + idx);
       const bob = Math.abs(Math.cos(now * 0.016 + idx)) * 0.05;
@@ -746,6 +782,7 @@
       drawDetailedGuest(g.x, 0.52 + bob, g.z, g, false, stride);
     });
 
+    // 8. STAINLESS-STEEL SLATTED AIR GATES ON RIGHT PLATFORM
     const targetGateAngle = gatesOpen ? 1.18 : 0;
     smoothGateAngle += (targetGateAngle - smoothGateAngle) * 0.18;
     for (let row = 0; row < 4; row++) {
@@ -769,6 +806,7 @@
       }
     }
 
+    // 9. SOLID 3D COASTER TRAIN (BACK-TO-FRONT PAINTER ORDER SO HEADS NEVER GLITCH!)
     const targetBarAngle = barsOpen ? 0.9 : 0.0;
     smoothBarAngle += (targetBarAngle - smoothBarAngle) * 0.2;
 
@@ -781,12 +819,14 @@
       }
     });
 
+    // 10. STATION OVERHEAD STEEL TRUSSES & BRIGHT CEILING LIGHTS
     for (let rz = -0.5; rz <= 13.5; rz += 2.8) {
       line3D([-6.4, 5.5, rz], [6.4, 5.5, rz], "#0f172a", 8);
       line3D([-6.4, 4.95, rz], [6.4, 4.95, rz], "#475569", 3);
       poly3D([[-1.3, 4.90, rz - 0.22], [1.3, 4.90, rz - 0.22], [1.3, 4.90, rz + 0.22], [-1.3, 4.90, rz + 0.22]], "#fef08a", "#facc15", 1.5);
     }
 
+    // 11. CONTROL BOOTH WINDOW FRAME
     ctx.strokeStyle = "rgba(15, 23, 42, 0.94)";
     ctx.lineWidth = 14;
     ctx.strokeRect(0, 0, W, H * 0.85);
@@ -800,7 +840,7 @@
 
   function drawDetailedGuest(x, y, z, g, isSeated, stride) {
     const pFoot = proj(x, y, z);
-    const pHeadTop = proj(x, y + (isSeated ? 0.88 : 1.12), z);
+    const pHeadTop = proj(x, y + (isSeated ? 0.86 : 1.12), z);
     const h = pFoot.y - pHeadTop.y;
     if (h <= 4) return;
     const w = h * 0.42;
@@ -819,7 +859,7 @@
 
     ctx.fillStyle = g.shirt;
     ctx.beginPath();
-    ctx.roundRect(cx - w * 0.34, topY + h * 0.26, w * 0.68, h * (isSeated ? 0.52 : 0.35), 4);
+    ctx.roundRect(cx - w * 0.34, topY + h * 0.26, w * 0.68, h * (isSeated ? 0.54 : 0.35), 4);
     ctx.fill();
 
     ctx.fillStyle = g.shirt;
@@ -842,7 +882,7 @@
   }
 
   function drawStationTrain3D(zBase, checkSeats) {
-    for (let row = 0; row < 4; row++) {
+    for (let row = 3; row >= 0; row--) {
       const cz = zBase + row * 1.95;
       if (cz > 14.3) continue;
 
@@ -852,9 +892,8 @@
       poly3D([[-0.78, 0.62, cz - 0.82], [0.78, 0.62, cz - 0.82], [0.78, 0.62, cz + 0.82], [-0.78, 0.62, cz + 0.82]], "#1e293b", "#64748b", 1.5);
       poly3D([[-0.78, 0.62, cz - 0.82], [-0.78, 0.62, cz + 0.82], [-0.78, 1.06, cz + 0.82], [-0.78, 1.06, cz - 0.82]], "#be123c", "#fda4af", 1.2);
       poly3D([[0.78, 0.62, cz - 0.82], [0.78, 0.62, cz + 0.82], [0.78, 1.06, cz + 0.82], [0.78, 1.06, cz - 0.82]], "#be123c", "#fda4af", 1.2);
-      poly3D([[-0.78, 0.62, cz - 0.82], [0.78, 0.62, cz - 0.82], [0.78, 1.06, cz - 0.82], [-0.78, 1.06, cz - 0.82]], "#9f1239", "#fda4af", 1.2);
-      poly3D([[-0.78, 0.62, cz + 0.82], [0.78, 0.62, cz + 0.82], [0.78, 1.08, cz + 0.82], [-0.78, 1.08, cz + 0.82]], "#e11d48", "#fda4af", 1.5);
 
+      poly3D([[-0.78, 0.62, cz + 0.82], [0.78, 0.62, cz + 0.82], [0.78, 1.08, cz + 0.82], [-0.78, 1.08, cz + 0.82]], "#e11d48", "#fda4af", 1.5);
       if (row === 3 && cz + 1.5 < 14.4) {
         poly3D([[-0.78, 0.62, cz + 0.82], [0.78, 0.62, cz + 0.82], [0, 0.72, cz + 1.55]], "#be123c", "#fda4af", 1.5);
         poly3D([[-0.78, 1.08, cz + 0.82], [0.78, 1.08, cz + 0.82], [0, 0.72, cz + 1.55]], "#f43f5e", "#fda4af", 1.5);
@@ -862,16 +901,8 @@
         poly3D([[0.25, 0.76, cz + 1.25], [0.45, 0.76, cz + 1.15], [0.45, 0.84, cz + 1.15], [0.25, 0.84, cz + 1.25]], "#fef08a");
       }
 
-      poly3D([[-0.66, 0.70, cz - 0.44], [-0.08, 0.70, cz - 0.44], [-0.08, 1.54, cz - 0.44], [-0.66, 1.54, cz - 0.44]], "#0f172a", "#475569", 1.5);
-      poly3D([[0.08, 0.70, cz - 0.44], [0.66, 0.70, cz - 0.44], [0.66, 1.54, cz - 0.44], [0.08, 1.54, cz - 0.44]], "#0f172a", "#475569", 1.5);
-
-      const gLeft = boardingGuests[row * 2 + 1];
-      const gRight = boardingGuests[row * 2];
-      if (!checkSeats || (gLeft && gLeft.seated)) drawDetailedGuest(-0.36, 0.68, cz - 0.08, gLeft, true, 0);
-      if (!checkSeats || (gRight && gRight.seated)) drawDetailedGuest(0.36, 0.68, cz - 0.08, gRight, true, 0);
-
       const barY = 1.06 + smoothBarAngle * 0.46;
-      const barZ = cz + 0.22 - smoothBarAngle * 0.24;
+      const barZ = cz + 0.24 - smoothBarAngle * 0.22;
       line3D([-0.56, 1.38, cz - 0.36], [-0.56, barY, barZ], "#facc15", 4.5);
       line3D([-0.56, barY, barZ], [-0.16, barY, barZ], "#fef08a", 5);
       line3D([-0.16, barY, barZ], [-0.16, 1.38, cz - 0.36], "#facc15", 4.5);
@@ -879,6 +910,15 @@
       line3D([0.16, 1.38, cz - 0.36], [0.16, barY, barZ], "#facc15", 4.5);
       line3D([0.16, barY, barZ], [0.56, barY, barZ], "#fef08a", 5);
       line3D([0.56, barY, barZ], [0.56, 1.38, cz - 0.36], "#facc15", 4.5);
+
+      const gLeft = boardingGuests[row * 2 + 1];
+      const gRight = boardingGuests[row * 2];
+      if (!checkSeats || (gLeft && gLeft.seated)) drawDetailedGuest(-0.36, 0.66, cz - 0.08, gLeft, true, 0);
+      if (!checkSeats || (gRight && gRight.seated)) drawDetailedGuest(0.36, 0.66, cz - 0.08, gRight, true, 0);
+
+      poly3D([[-0.64, 0.68, cz - 0.44], [-0.08, 0.68, cz - 0.44], [-0.08, 1.28, cz - 0.44], [-0.64, 1.28, cz - 0.44]], "#0f172a", "#475569", 1.5);
+      poly3D([[0.08, 0.68, cz - 0.44], [0.64, 0.68, cz - 0.44], [0.64, 1.28, cz - 0.44], [0.08, 1.28, cz - 0.44]], "#0f172a", "#475569", 1.5);
+      poly3D([[-0.78, 0.62, cz - 0.82], [0.78, 0.62, cz - 0.82], [0.78, 0.98, cz - 0.82], [-0.78, 0.98, cz - 0.82]], "#9f1239", "#fda4af", 1.2);
     }
   }
 
