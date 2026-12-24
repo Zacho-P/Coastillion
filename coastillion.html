@@ -3,77 +3,46 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Coastillion v1.9 - ZachoThemeParks</title>
+  <title>Coastillion v3.3 - ZachoThemeParks</title>
   <style>
-    :root { --bg:#f1f5f9; --card:#fff; --panel:#e2e8f0; --border:#cbd5e1; --accent:#f43f5e; --cyan:#0284c7; --gold:#d97706; --green:#25D366; --text:#0f172a; --muted:#475569; }
-    body.dark { --bg:#0b1120; --card:#1e293b; --panel:#0f172a; --border:#334155; --accent:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --green:#25D366; --text:#f8fafc; --muted:#94a3b8; }
-    * { box-sizing:border-box; transition:background-color .2s,color .2s,border-color .2s; }
-    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:4.2rem 1rem 1.5rem; display:flex; justify-content:center; min-height:100vh; }
+    :root { --bg:#f1f5f9; --card:#fff; --panel:#e2e8f0; --border:#cbd5e1; --accent:#f43f5e; --cyan:#0284c7; --gold:#d97706; --text:#0f172a; --muted:#475569; }
+    body.dark { --bg:#0b1120; --card:#1e293b; --panel:#0f172a; --border:#334155; --accent:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --text:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing:border-box; }
+    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:4.2rem 1rem 2rem; display:flex; flex-direction:column; align-items:center; min-height:100vh; }
     .top-bar { position:fixed; top:0; left:0; right:0; padding:.7rem 1rem; display:flex; justify-content:space-between; align-items:center; z-index:50; pointer-events:none; gap:.4rem; flex-wrap:wrap; }
     .top-group { display:flex; gap:.4rem; pointer-events:auto; flex-wrap:wrap; }
-    .pill-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:.4rem .8rem; border-radius:999px; font-weight:700; font-size:.82rem; cursor:pointer; text-decoration:none; box-shadow:0 2px 8px rgba(0,0,0,.08); }
+    .pill-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:.4rem .8rem; border-radius:999px; font-weight:700; font-size:.82rem; cursor:pointer; text-decoration:none; }
     .pill-gold { border-color:var(--gold); color:var(--gold); }
-    .container { max-width:840px; width:100%; background:var(--card); border:1px solid var(--border); border-radius:16px; padding:1.4rem 1.6rem; box-shadow:0 15px 35px rgba(0,0,0,.12); display:grid; grid-template-columns:1fr 220px; gap:1.5rem; align-items:start; }
-    .title-row { display:flex; justify-content:space-between; align-items:center; gap:.5rem; flex-wrap:wrap; }
-    h1 { margin:0; color:var(--cyan); font-size:1.85rem; }
-    .global-pill { background:var(--panel); border:1px solid var(--border); padding:.28rem .65rem; border-radius:999px; font-size:.78rem; font-weight:700; color:var(--muted); }
-    .subtitle { color:var(--muted); font-size:.86rem; margin:.25rem 0 .9rem; }
-    .nav-bar { display:flex; justify-content:space-between; align-items:center; background:var(--panel); padding:.5rem .75rem; border-radius:10px; margin-bottom:.85rem; font-size:.9rem; }
-    .nav-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:.42rem .7rem; border-radius:6px; cursor:pointer; font-weight:600; font-size:.84rem; }
-    .nav-btn:disabled { opacity:.35; cursor:not-allowed; }
-    .q-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.5rem; color:var(--cyan); font-weight:700; font-size:.88rem; gap:.4rem; flex-wrap:wrap; }
-    .badges-right { display:flex; gap:.4rem; align-items:center; }
-    .timer-pill,.score-pill { background:var(--panel); padding:.32rem .68rem; border-radius:20px; font-size:.8rem; font-weight:700; border:1px solid var(--border); }
-    .score-pill { color:var(--cyan); }
-    .timer-pill.warn { color:var(--gold); border-color:var(--gold); }
-    .timer-pill.danger { color:var(--accent); border-color:var(--accent); }
-    .prompt-box { font-size:1.18rem; font-weight:700; margin-bottom:.85rem; line-height:1.35; }
-    .input-row { display:flex; gap:.45rem; margin-bottom:.85rem; }
-    input[type="text"] { flex:1; min-width:0; padding:.72rem .85rem; border-radius:8px; border:2px solid var(--border); background:var(--panel); color:var(--text); font-size:1rem; }
-    input[type="text"]:focus { outline:none; border-color:var(--cyan); }
-    .climb-btn { padding:.72rem 1.1rem; border-radius:8px; border:none; background:var(--accent); color:#fff; font-weight:700; font-size:.95rem; cursor:pointer; }
-    .climb-btn:disabled { opacity:.45; cursor:not-allowed; }
-    .giveup-btn { padding:.72rem .8rem; border-radius:8px; border:1px solid var(--border); background:var(--panel); color:var(--muted); font-weight:700; font-size:.86rem; cursor:pointer; }
-    .giveup-btn:disabled { opacity:.35; cursor:not-allowed; }
-    .result-box { min-height:3.2rem; padding:.72rem; background:var(--panel); border-radius:8px; font-size:.93rem; margin-bottom:.85rem; border-left:4px solid var(--cyan); line-height:1.4; }
-    .summary-card { display:none; background:var(--panel); border:2px solid var(--gold); border-radius:12px; padding:1rem; margin-bottom:.9rem; }
-    .summary-card.visible { display:block; }
-    .summary-title { font-size:1.15rem; font-weight:800; color:var(--gold); margin-bottom:.4rem; display:flex; justify-content:space-between; }
-    .height-milestone { background:var(--card); border-left:4px solid var(--gold); padding:.6rem .8rem; border-radius:8px; font-weight:700; font-size:.92rem; margin:.5rem 0; }
-    .summary-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:.3rem .7rem; font-size:.84rem; margin:.65rem 0; padding:.6rem; background:var(--card); border-radius:8px; }
-    .summary-row { display:flex; justify-content:space-between; }
-    .summary-actions { display:flex; flex-direction:column; gap:.45rem; }
-    .whatsapp-btn { width:100%; padding:.75rem; border-radius:8px; border:none; background:var(--green); color:#052e16; font-weight:800; font-size:.94rem; cursor:pointer; }
-    .lb-inline-btn { width:100%; padding:.6rem; border-radius:8px; border:1.5px solid var(--gold); background:var(--card); color:var(--gold); font-weight:800; font-size:.88rem; cursor:pointer; }
-    .q-controls { display:flex; justify-content:space-between; margin-top:.7rem; padding-top:.8rem; border-top:1px solid var(--border); gap:.5rem; }
-    .credit { margin-top:.85rem; font-size:.75rem; color:var(--muted); display:flex; justify-content:space-between; }
-    .tower-wrapper { display:flex; flex-direction:column; align-items:center; background:#0f172a; padding:.8rem; border-radius:12px; border:1px solid var(--border); }
-    .height-label { margin-top:.4rem; font-weight:700; color:var(--accent); font-size:1rem; }
-    .krillion-banner { color:#fbbf24 !important; }
+    .game-shell { max-width:860px; width:100%; background:var(--card); border:1.5px solid var(--border); border-radius:20px; padding:1.4rem; display:grid; grid-template-columns:1.45fr 1fr; gap:1.25rem; box-shadow:0 15px 35px rgba(0,0,0,.35); }
+    @media (max-width:720px) { .game-shell { grid-template-columns:1fr; } }
+    .header-row { display:flex; justify-content:space-between; align-items:center; gap:.5rem; flex-wrap:wrap; }
+    h1 { margin:0; font-size:1.75rem; color:var(--cyan); }
+    .rounds-badge { background:var(--panel); border:1px solid var(--border); padding:.32rem .75rem; border-radius:999px; font-size:.82rem; font-weight:800; color:var(--cyan); }
+    .sub { font-size:.86rem; color:var(--muted); margin:.35rem 0 .9rem; }
+    .day-nav { display:flex; justify-content:space-between; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:.45rem .65rem; margin-bottom:.85rem; }
+    .nav-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:.38rem .75rem; border-radius:8px; font-weight:800; font-size:.82rem; cursor:pointer; }
+    .nav-btn:disabled { opacity:.4; cursor:not-allowed; }
+    .meta-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:.65rem; font-weight:800; font-size:.88rem; }
+    .timer-pill { background:var(--panel); border:1px solid var(--border); padding:.25rem .65rem; border-radius:999px; color:var(--accent); }
+    .q-title { font-size:1.2rem; font-weight:900; margin:0 0 .85rem; line-height:1.3; }
+    .input-row { display:flex; gap:.45rem; margin-bottom:.75rem; flex-wrap:wrap; }
+    input[type="text"] { flex:1; min-width:170px; padding:.72rem .9rem; border-radius:10px; border:1.5px solid var(--border); background:var(--panel); color:var(--text); font-size:.98rem; font-weight:700; outline:none; }
+    input[type="text"]:focus { border-color:var(--cyan); }
+    .btn-climb { background:var(--accent); color:#fff; border:none; padding:.72rem 1.2rem; border-radius:10px; font-weight:900; cursor:pointer; }
+    .btn-giveup { background:var(--panel); color:var(--text); border:1.5px solid var(--border); padding:.72rem .95rem; border-radius:10px; font-weight:800; cursor:pointer; }
+    .feedback-box { background:var(--panel); border-left:4px solid var(--cyan); border-radius:10px; padding:.75rem .9rem; font-size:.92rem; font-weight:700; margin-bottom:.9rem; min-height:2.8rem; }
+    .q-nav-row { display:flex; justify-content:space-between; gap:.5rem; }
+    .tower-panel { background:var(--panel); border:1.5px solid var(--border); border-radius:16px; padding:.9rem; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .footer-row { display:flex; justify-content:space-between; font-size:.76rem; color:var(--muted); margin-top:.85rem; }
     .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:200; align-items:center; justify-content:center; padding:1rem; }
     .modal-backdrop.open { display:flex; }
-    .modal-box { background:var(--card); color:var(--text); border:1.5px solid var(--border); border-radius:16px; max-width:430px; width:100%; padding:1.25rem; box-shadow:0 20px 45px rgba(0,0,0,.45); max-height:85vh; display:flex; flex-direction:column; }
+    .modal-box { background:var(--card); color:var(--text); border:1.5px solid var(--border); border-radius:16px; max-width:430px; width:100%; padding:1.25rem; max-height:85vh; display:flex; flex-direction:column; }
     .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.65rem; }
     .modal-header h2 { margin:0; font-size:1.2rem; color:var(--gold); }
     .close-modal { background:var(--panel); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.28rem .6rem; font-weight:700; cursor:pointer; }
-    .name-preview { background:var(--panel); border:2px solid var(--cyan); border-radius:10px; padding:.75rem; text-align:center; font-size:1.18rem; font-weight:900; color:var(--cyan); margin-bottom:.6rem; }
-    .roll-grid { display:grid; grid-template-columns:1fr 1fr .75fr; gap:.4rem; margin-bottom:.5rem; }
-    .name-err { color:var(--accent); font-size:.82rem; font-weight:700; margin-top:.45rem; min-height:1.1rem; text-align:center; }
     .lb-list { overflow-y:auto; display:flex; flex-direction:column; gap:.38rem; }
     .lb-row { display:flex; justify-content:space-between; align-items:center; background:var(--panel); padding:.5rem .75rem; border-radius:8px; font-size:.88rem; }
     .lb-row.me { border:1.5px solid var(--cyan); }
-    .lb-rank { font-weight:800; width:2.1rem; color:var(--gold); }
-    .lb-name { flex:1; font-weight:700; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-    .lb-score { font-weight:800; color:var(--cyan); }
-    @media (max-width:720px) {
-      body { padding:4.5rem .6rem 1rem; }
-      .container { grid-template-columns:1fr; padding:1rem; gap:1rem; }
-      .tower-wrapper { order:-1; padding:.55rem; }
-      #towerSvg { width:145px; height:300px; }
-      .input-row { flex-wrap:wrap; }
-      .input-row input[type="text"] { flex:1 1 100%; }
-      .climb-btn,.giveup-btn { flex:1; }
-    }
   </style>
 </head>
 <body class="dark">
@@ -84,156 +53,303 @@
     <a class="pill-btn" href="index.html">← Hub</a>
   </div>
   <div class="top-group">
-    <button class="pill-btn" id="userBadgeBtn" onclick="openUsernameModal()">👤 Roll Name</button>
-    <button class="pill-btn pill-gold" onclick="openLeaderboardModal()">🏆 Top 25</button>
+    <span class="pill-btn" id="userBadgeBtn">👤 Guest</span>
+    <button class="pill-btn pill-gold" onclick="openLeaderboard()">🏆 Daily Top 25</button>
   </div>
 </div>
 
-<div class="modal-backdrop" id="usernameModal">
+<div class="modal-backdrop" id="lbModal" onclick="if(event.target===this) this.classList.remove('open')">
   <div class="modal-box">
     <div class="modal-header">
-      <h2>🎢 Coaster Name Generator</h2>
-      <button class="close-modal" onclick="closeModal('usernameModal')">✕</button>
+      <h2 id="lbModalTitle">🏆 Daily Leaderboard</h2>
+      <button class="close-modal" onclick="document.getElementById('lbModal').classList.remove('open')">✕</button>
     </div>
-    <p style="font-size:.84rem;color:var(--muted);margin:0 0 .6rem;">Reroll any of the 3 parts to build your unique site-wide name:</p>
-    <div class="name-preview" id="namePreviewBox">Airtime Monster 42</div>
-    <div class="roll-grid">
-      <button class="nav-btn" onclick="rollPart(1)">🎲 Word 1</button>
-      <button class="nav-btn" onclick="rollPart(2)">🎲 Word 2</button>
-      <button class="nav-btn" onclick="rollPart(3)">🎲 Number</button>
-    </div>
-    <div style="display:flex;gap:.45rem;">
-      <button class="nav-btn" style="flex:1" onclick="rollAllParts()">🎲 Reroll All</button>
-      <button class="climb-btn" style="flex:1.2" onclick="saveUsername()">✅ Claim Name</button>
-    </div>
-    <div class="name-err" id="nameErrorMsg"></div>
+    <div class="lb-list" id="lbList"></div>
   </div>
 </div>
 
-<div class="modal-backdrop" id="leaderboardModal" onclick="if(event.target===this) closeModal('leaderboardModal')">
-  <div class="modal-box">
-    <div class="modal-header">
-      <h2 id="lbModalTitle">🏆 Top 25</h2>
-      <button class="close-modal" onclick="closeModal('leaderboardModal')">✕</button>
-    </div>
-    <div style="font-size:.82rem;color:var(--muted);margin-bottom:.6rem;">One attempt per day. Highest total height wins!</div>
-    <div class="lb-list" id="lbListContainer"></div>
-  </div>
-</div>
-
-<div class="container">
+<div class="game-shell">
   <div>
-    <div class="title-row">
+    <div class="header-row">
       <h1>🎢 Coastillion</h1>
-      <span class="global-pill" id="globalRoundsBadge">🌍 Rounds Played: 0</span>
+      <div class="rounds-badge" id="roundsBadge">🌍 Global Rounds: ...</div>
     </div>
-    <div class="subtitle">Once per day challenge - rarer answers climb higher (50s per question)</div>
+    <div class="sub">Once per day challenge — rarer answers climb higher (50s per question)</div>
 
-    <div class="nav-bar">
+    <div class="day-nav">
       <button class="nav-btn" id="prevDayBtn" onclick="changeDay(-1)">◀ Prev Day</button>
-      <span id="dayTitle" style="font-weight:700;">23/12/26</span>
+      <strong id="dayLabel">--/--/--</strong>
       <button class="nav-btn" id="nextDayBtn" onclick="changeDay(1)">Next Day ▶</button>
     </div>
 
-    <div class="q-header">
-      <span id="qCounter">Question 1 of 10</span>
-      <div class="badges-right">
-        <span class="timer-pill" id="timerBadge">⏱️ 50s</span>
-        <span class="score-pill" id="dayScore">Total: 0 / 1000 ft</span>
+    <div class="meta-row">
+      <span style="color:var(--cyan)" id="qCounter">Question 1 of 10</span>
+      <div style="display:flex;gap:.45rem;">
+        <span class="timer-pill" id="timerPill">⏱ 50s</span>
+        <span class="timer-pill" style="color:var(--gold)" id="totalPill">Total: 0 / 1000 ft</span>
       </div>
     </div>
 
-    <div class="prompt-box" id="promptText">Loading...</div>
+    <h2 class="q-title" id="qPrompt">Loading...</h2>
 
     <div class="input-row">
-      <input type="text" id="guessInput" placeholder="Type your answer..." onkeypress="if(event.key==='Enter') submitGuess()">
-      <button class="climb-btn" id="climbBtn" onclick="submitGuess()">Climb!</button>
-      <button class="giveup-btn" id="giveUpBtn" onclick="giveUpQuestion()">🏳️ Give Up</button>
+      <input type="text" id="answerInput" placeholder="Type your answer..." autocomplete="off">
+      <button class="btn-climb" id="climbBtn" onclick="submitAnswer()">Climb!</button>
+      <button class="btn-giveup" id="giveUpBtn" onclick="giveUpQuestion()">🏳 Give Up</button>
     </div>
 
-    <div class="result-box" id="resultText">Enter a valid answer before the 50s timer runs out!</div>
+    <div class="feedback-box" id="feedbackBox">Enter a valid answer before the 50s timer runs out!</div>
 
-    <div class="summary-card" id="summaryCard">
-      <div class="summary-title">
-        <span>🏁 Day Locked In!</span>
-        <span id="summaryTotalBadge">0 / 1000 ft</span>
-      </div>
-      <div class="height-milestone" id="heightMilestoneBox"></div>
-      <div style="font-size:.84rem;color:var(--muted);" id="summarySubtext"></div>
-      <div class="summary-grid" id="summaryBreakdown"></div>
-      <div class="summary-actions">
-        <button class="whatsapp-btn" onclick="shareToWhatsApp()">📲 Share Score on WhatsApp</button>
-        <button class="lb-inline-btn" onclick="openLeaderboardModal()">🏆 View Top 25 Daily Leaderboard</button>
-      </div>
+    <div class="q-nav-row">
+      <button class="nav-btn" id="prevQBtn" onclick="changeQ(-1)">← Prev Question</button>
+      <button class="nav-btn" id="nextQBtn" onclick="changeQ(1)">Next Question →</button>
     </div>
 
-    <div class="q-controls">
-      <button class="nav-btn" id="prevQBtn" onclick="changeQuestion(-1)">← Prev Question</button>
-      <button class="nav-btn" id="nextQBtn" onclick="changeQuestion(1)">Next Question →</button>
-    </div>
-
-    <div class="credit">
+    <div class="footer-row">
       <span>By ZachoThemeParks</span>
-      <span>Version 1.9</span>
+      <span>Version 3.3</span>
     </div>
   </div>
 
-  <div class="tower-wrapper">
-    <svg id="towerSvg" viewBox="0 0 190 430" width="190" height="430">
-      <defs><clipPath id="towerClip"><rect x="0" y="0" width="190" height="412"/></clipPath></defs>
-      <line x1="76" y1="54" x2="76" y2="412" stroke="#475569" stroke-width="3"/>
-      <line x1="94" y1="32" x2="94" y2="412" stroke="#334155" stroke-width="2.5"/>
-      <line x1="112" y1="54" x2="112" y2="412" stroke="#475569" stroke-width="3"/>
-      <line x1="76" y1="54" x2="112" y2="54" stroke="#64748b" stroke-width="3"/>
-      <line x1="94" y1="30" x2="76" y2="54" stroke="#64748b" stroke-width="2.5"/>
-      <line x1="94" y1="30" x2="112" y2="54" stroke="#64748b" stroke-width="2.5"/>
-      <line x1="94" y1="30" x2="62" y2="42" stroke="#475569" stroke-width="2"/>
-      <line x1="94" y1="30" x2="128" y2="42" stroke="#475569" stroke-width="2"/>
-      <line x1="76" y1="68" x2="56" y2="56" stroke="#475569" stroke-width="2"/>
-      <line x1="112" y1="68" x2="134" y2="56" stroke="#475569" stroke-width="2"/>
-      <path d="M76 54 L112 86 L76 118 L112 150 L76 182 L112 214 L76 246 L112 278 L76 310 L112 342 L76 374 L112 406" fill="none" stroke="#334155" stroke-width="2"/>
-      <path d="M112 54 L76 86 L112 118 L76 150 L112 182 L76 214 L112 246 L76 278 L112 310 L76 342 L112 374 L76 406" fill="none" stroke="#334155" stroke-width="2"/>
-      <line x1="54" y1="95" x2="136" y2="95" stroke="#64748b" stroke-width="3"/>
-      <line x1="76" y1="120" x2="52" y2="95" stroke="#475569" stroke-width="2"/>
-      <line x1="112" y1="120" x2="136" y2="95" stroke="#475569" stroke-width="2"/>
-      <line x1="48" y1="155" x2="136" y2="155" stroke="#64748b" stroke-width="3"/>
-      <line x1="76" y1="180" x2="48" y2="155" stroke="#475569" stroke-width="2"/>
-      <line x1="112" y1="180" x2="136" y2="155" stroke="#475569" stroke-width="2"/>
-      <line x1="52" y1="215" x2="136" y2="215" stroke="#64748b" stroke-width="3"/>
-      <line x1="76" y1="240" x2="52" y2="215" stroke="#475569" stroke-width="2"/>
-      <line x1="112" y1="240" x2="136" y2="215" stroke="#475569" stroke-width="2"/>
-      <line x1="60" y1="275" x2="136" y2="275" stroke="#64748b" stroke-width="3"/>
-      <line x1="76" y1="300" x2="60" y2="275" stroke="#475569" stroke-width="2"/>
-      <line x1="112" y1="300" x2="136" y2="275" stroke="#475569" stroke-width="2"/>
-      <line x1="64" y1="335" x2="136" y2="335" stroke="#64748b" stroke-width="3"/>
-      <line x1="76" y1="360" x2="64" y2="335" stroke="#475569" stroke-width="2"/>
-      <line x1="112" y1="360" x2="136" y2="335" stroke="#475569" stroke-width="2"/>
-      <path d="M52 68 C36 135,68 255,64 416" fill="none" stroke="#94a3b8" stroke-width="3.5"/>
-      <path d="M60 68 C44 135,76 255,72 416" fill="none" stroke="#94a3b8" stroke-width="3.5"/>
-      <path d="M52 68 A44 44 0 0 1 140 68" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
-      <path d="M60 68 A36 36 0 0 1 132 68" fill="none" stroke="#38bdf8" stroke-width="3.5"/>
-      <line x1="132" y1="68" x2="132" y2="416" stroke="#f43f5e" stroke-width="3.5"/>
-      <line x1="140" y1="68" x2="140" y2="416" stroke="#f43f5e" stroke-width="3.5"/>
-      <line x1="136" y1="68" x2="136" y2="416" stroke="#f8fafc" stroke-width="8" stroke-dasharray="3,9"/>
-      <path id="liftGuidePath" d="M136 426 L136 68" fill="none"/>
-      <path id="dropGuidePath" d="M136 68 A40 40 0 0 0 56 68 C40 135,72 255,68 432" fill="none"/>
-      <g clip-path="url(#towerClip)">
-        <g id="coasterTrain" transform="translate(136,426) rotate(-90)">
-          <rect x="-14" y="-8" width="28" height="16" rx="4" fill="#fbbf24" stroke="#0f172a" stroke-width="2"/>
-          <rect x="-8" y="-5" width="7" height="10" rx="1.5" fill="#0f172a"/>
-          <rect x="2" y="-5" width="7" height="10" rx="1.5" fill="#0f172a"/>
-          <circle cx="-9" cy="9" r="2.5" fill="#f8fafc"/>
-          <circle cx="9" cy="9" r="2.5" fill="#f8fafc"/>
-        </g>
-      </g>
-      <rect x="44" y="404" width="48" height="14" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
-      <rect x="112" y="404" width="48" height="14" rx="3" fill="#94a3b8" stroke="#475569" stroke-width="1.5"/>
+  <div class="tower-panel">
+    <svg width="170" height="320" viewBox="0 0 180 340">
+      <path d="M 55 300 L 55 75 A 38 38 0 0 1 131 75 C 131 155, 112 225, 118 300" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+      <line x1="55" y1="75" x2="55" y2="300" stroke="#334155" stroke-width="8" stroke-linecap="round"/>
+      <line id="liftFillLine" x1="55" y1="300" x2="55" y2="300" stroke="#f43f5e" stroke-width="8" stroke-linecap="round"/>
+      <rect id="coasterCar" x="43" y="288" width="24" height="15" rx="4" fill="#fbbf24"/>
     </svg>
-    <div class="height-label" id="heightReadout">0 ft / 100 ft</div>
+    <div style="font-weight:900;color:var(--accent);font-size:1.05rem;" id="towerLabel">0 ft / 100 ft</div>
   </div>
 </div>
 
+<script>
+  window.onerror = function(msg, url, line) {
+    if (url && url.includes("questions.js")) {
+      window.QUESTIONS_JS_ERR = "Line " + line + ": " + msg;
+    }
+  };
+</script>
 <script src="questions.js"></script>
-<script src="game.js"></script>
+<script>
+  const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
+  const BUILTIN_BACKUP = [
+    {
+      date: "24/12/26",
+      questions: [
+        { prompt: "1. Name a UK Theme Park", items: [["Alton Towers",10,"alton"],["Thorpe Park",10,"thorpe"],["Chessington World of Adventures",15,"chessington"],["Legoland Windsor",15,"legoland"],["Blackpool Pleasure Beach",20,"blackpool"],["Drayton Manor",25],["Paultons Park",30],["Flamingo Land",35],["Lightwater Valley",45],["Fantasy Island",50],["Adventure Island",55]] },
+        { prompt: "2. Name a Roller Coaster at Thorpe Park", items: [["Hyperia",10],["Stealth",15],["The Swarm",15,"swarm"],["Nemesis Inferno",15,"inferno"],["Saw - The Ride",15,"saw"],["Colossus",20],["The Walking Dead: The Ride",20,"walking dead"],["Flying Fish",25]] },
+        { prompt: "3. Name a Roller Coaster at Alton Towers", items: [["Nemesis Reborn",10,"nemesis"],["The Smiler",10,"smiler"],["Wicker Man",15,"wickerman"],["Oblivion",15],["Rita",15],["TH13TEEN",15,"thirteen"],["Galactica",20,"air"],["Spinball Whizzer",20],["Runaway Mine Train",25],["Octonauts Rollercoaster Adventure",25,"octonauts"]] },
+        { prompt: "4. Name a Roller Coaster Manufactured by B&M", items: [["Nemesis Reborn",10,"nemesis"],["The Swarm",10,"swarm"],["Oblivion",10],["Fury 325",10],["Silver Star",15],["Shambhala",15],["Dragon Khan",15],["Black Mamba",15],["Baron 1898",15],["Incredible Hulk Coaster",15,"hulk"],["Mako",15],["Raptor",15],["Banshee",15],["GateKeeper",15],["Valravn",15]] },
+        { prompt: "5. Name a Roller Coaster Manufactured by Intamin", items: [["Stealth",10],["Colossus",10],["Rita",10],["TH13TEEN",10,"thirteen"],["VelociCoaster",10],["Millennium Force",10],["Maverick",10],["Kingda Ka",10],["Taron",10],["Red Force",10],["Formula Rossa",10],["Hyperion",15],["Kondaa",15],["Toutatis",15],["El Toro",15]] },
+        { prompt: "6. Name a Theme Park in Europe (Outside the UK)", items: [["Disneyland Paris",10],["Europa-Park",15],["Phantasialand",15],["Efteling",15],["PortAventura Park",15,"portaventura"],["Gardaland",20],["Energylandia",20],["Liseberg",20],["Tivoli Gardens",20],["Parc Astérix",20],["Walibi Holland",20],["Walibi Belgium",20],["Plopsaland De Panne",25]] },
+        { prompt: "7. Name a Theme Park in Florida", items: [["Magic Kingdom",10],["EPCOT",10],["Disney's Hollywood Studios",15,"hollywood studios"],["Disney's Animal Kingdom",15,"animal kingdom"],["Universal Studios Florida",15],["Universal Islands of Adventure",15,"islands of adventure"],["Universal Epic Universe",15,"epic universe"],["Busch Gardens Tampa Bay",20,"busch gardens tampa"],["SeaWorld Orlando",20],["Legoland Florida",25]] },
+        { prompt: "8. Name a Launch Roller Coaster", items: [["Stealth",10],["Rita",10],["Icon",10],["VelociCoaster",10],["Taron",10],["Blue Fire",10],["Voltron Nevera",10],["Red Force",10],["Formula Rossa",10],["Kingda Ka",10],["Top Thrill 2",10,"top thrill dragster"],["Maverick",10],["F.L.Y.",15],["Toutatis",15],["Helix",15]] },
+        { prompt: "9. Name a Wooden Roller Coaster", items: [["Wicker Man",10,"wickerman"],["The Beast",10],["El Toro",15],["Grand National",15],["Big Dipper",15],["Megafobia",15],["Wodan Timburcoaster",20,"wodan"],["Joris en de Draak",20],["Troy",20],["Mystic Timbers",20],["The Voyage",20],["GhostRider",20]] },
+        { prompt: "10. Name a Roller Coaster Over 200 Feet Tall", items: [["Hyperia",10],["Stealth",10],["The Big One",10],["Millennium Force",10],["Kingda Ka",10],["Top Thrill 2",10,"top thrill dragster"],["Fury 325",10],["Silver Star",15],["Shambhala",15],["Red Force",15],["Hyperion",15],["Magnum XL-200",15],["Leviathan",15],["Orion",15]] }
+      ]
+    }
+  ];
+
+  const DAYS = (typeof RAW_DAYS !== "undefined" && Array.isArray(RAW_DAYS) && RAW_DAYS.length) ? RAW_DAYS : BUILTIN_BACKUP;
+
+  function applyTheme() {
+    const d = (localStorage.getItem("airtime_theme") || "dark") === "dark";
+    document.body.classList.toggle("dark", d);
+    document.getElementById("themeBtn").textContent = d ? "☀️ Light" : "🌙 Dark";
+  }
+  function toggleTheme() { localStorage.setItem("airtime_theme", document.body.classList.contains("dark") ? "light" : "dark"); applyTheme(); }
+  applyTheme();
+
+  let deviceId = localStorage.getItem("coastillion_device_id") || ("dev_" + Math.random().toString(36).slice(2));
+  let playerUsername = localStorage.getItem("coastillion_username") || ("Guest-" + deviceId.slice(-4));
+  document.getElementById("userBadgeBtn").textContent = "👤 " + playerUsername;
+
+  function getTodayStr() {
+    const now = new Date();
+    const dd = String(now.getDate()).padStart(2, "0");
+    const mm = String(now.getMonth() + 1).padStart(2, "0");
+    const yy = String(now.getFullYear()).slice(-2);
+    return dd + "/" + mm + "/" + yy;
+  }
+
+  let dayIdx = DAYS.findIndex(d => d.date === getTodayStr());
+  if (dayIdx === -1) dayIdx = DAYS.length - 1;
+  let qIdx = 0, timeLeft = 50, timerId = null;
+
+  function getStorageKey() { return "coastillion_v3_" + DAYS[dayIdx].date; }
+  function loadState() {
+    try { return JSON.parse(localStorage.getItem(getStorageKey()) || "{}"); } catch (e) { return {}; }
+  }
+  function saveState(st) {
+    try { localStorage.setItem(getStorageKey(), JSON.stringify(st)); } catch (e) {}
+  }
+
+  function normStr(s) {
+    return s.toLowerCase().replace(/[^a-z0-9]/g, "");
+  }
+
+  function renderQuestion() {
+    clearInterval(timerId);
+    const dayObj = DAYS[dayIdx];
+    const qObj = dayObj.questions[qIdx];
+    const st = loadState();
+    const ans = st[qIdx];
+
+    document.getElementById("dayLabel").textContent = dayObj.date;
+    document.getElementById("prevDayBtn").disabled = dayIdx <= 0;
+    document.getElementById("nextDayBtn").disabled = dayIdx >= DAYS.length - 1;
+    document.getElementById("qCounter").textContent = "Question " + (qIdx + 1) + " of " + dayObj.questions.length;
+    document.getElementById("qPrompt").textContent = qObj.prompt;
+    document.getElementById("prevQBtn").disabled = qIdx <= 0;
+    document.getElementById("nextQBtn").disabled = qIdx >= dayObj.questions.length - 1;
+
+    let totalFt = 0;
+    Object.values(st).forEach(v => { if (v && typeof v.ft === "number") totalFt += v.ft; });
+    document.getElementById("totalPill").textContent = "Total: " + totalFt + " / 1000 ft";
+
+    const inp = document.getElementById("answerInput");
+    const cBtn = document.getElementById("climbBtn");
+    const gBtn = document.getElementById("giveUpBtn");
+
+    if (ans) {
+      inp.value = ans.text || "";
+      inp.disabled = true;
+      cBtn.disabled = true;
+      gBtn.disabled = true;
+      document.getElementById("timerPill").textContent = "Done";
+      document.getElementById("feedbackBox").textContent = ans.msg;
+      updateTower(ans.ft);
+    } else {
+      inp.value = "";
+      inp.disabled = false;
+      cBtn.disabled = false;
+      gBtn.disabled = false;
+      updateTower(0);
+      if (window.QUESTIONS_JS_ERR && DAYS === BUILTIN_BACKUP) {
+        document.getElementById("feedbackBox").textContent = "Backup mode active (questions.js " + window.QUESTIONS_JS_ERR + ")";
+      } else {
+        document.getElementById("feedbackBox").textContent = "Enter a valid answer before the 50s timer runs out!";
+      }
+      timeLeft = 50;
+      document.getElementById("timerPill").textContent = "⏱ 50s";
+      timerId = setInterval(() => {
+        timeLeft--;
+        document.getElementById("timerPill").textContent = "⏱ " + timeLeft + "s";
+        if (timeLeft <= 0) {
+          clearInterval(timerId);
+          recordResult(0, "", "⏰ Time's up! 0 ft on this question.");
+        }
+      }, 1000);
+      inp.focus();
+    }
+  }
+
+  function updateTower(ft) {
+    const clamped = Math.max(0, Math.min(100, ft));
+    const topY = 300 - (clamped / 100) * 225;
+    document.getElementById("liftFillLine").setAttribute("y2", topY);
+    document.getElementById("coasterCar").setAttribute("y", topY - 12);
+    document.getElementById("towerLabel").textContent = ft + " ft / 100 ft";
+  }
+
+  function submitAnswer() {
+    const raw = document.getElementById("answerInput").value.trim();
+    if (!raw) return;
+    const norm = normStr(raw);
+    const items = DAYS[dayIdx].questions[qIdx].items;
+
+    let matched = null;
+    for (const row of items) {
+      const mainNorm = normStr(row[0]);
+      if (norm === mainNorm) { matched = row; break; }
+      for (let i = 2; i < row.length; i++) {
+        if (norm === normStr(row[i])) { matched = row; break; }
+      }
+      if (matched) break;
+    }
+
+    if (matched) {
+      clearInterval(timerId);
+      const ft = matched[1];
+      recordResult(ft, matched[0], "✅ " + matched[0] + " climbed " + ft + " ft!" + (ft === 100 ? " 🎉 MAX 100 FT!" : ""));
+    } else {
+      document.getElementById("feedbackBox").textContent = "❌ \"" + raw + "\" wasn't recognized — try another or check spelling!";
+    }
+  }
+
+  function giveUpQuestion() {
+    clearInterval(timerId);
+    const topRare = DAYS[dayIdx].questions[qIdx].items.slice(-1)[0][0];
+    recordResult(0, "", "🏳 Gave up! A rare 100 ft answer was: " + topRare);
+  }
+
+  function recordResult(ft, text, msg) {
+    const st = loadState();
+    st[qIdx] = { ft, text, msg };
+    saveState(st);
+    renderQuestion();
+
+    if (Object.keys(st).length === DAYS[dayIdx].questions.length) {
+      let totalFt = 0;
+      Object.values(st).forEach(v => totalFt += (v.ft || 0));
+      syncDailyScore(DAYS[dayIdx].date, totalFt);
+    }
+  }
+
+  function changeDay(delta) {
+    const next = dayIdx + delta;
+    if (next >= 0 && next < DAYS.length) { dayIdx = next; qIdx = 0; renderQuestion(); }
+  }
+  function changeQ(delta) {
+    const next = qIdx + delta;
+    if (next >= 0 && next < DAYS[dayIdx].questions.length) { qIdx = next; renderQuestion(); }
+  }
+
+  document.getElementById("answerInput").addEventListener("keydown", e => {
+    if (e.key === "Enter") submitAnswer();
+  });
+
+  async function syncDailyScore(dateStr, score) {
+    const safeDate = dateStr.replace(/\//g, "-");
+    try {
+      await fetch(FIREBASE_DB_URL + "/coastillion_lb/" + safeDate + "/" + deviceId + ".json", {
+        method: "PUT",
+        body: JSON.stringify({ id: deviceId, name: playerUsername, score, ts: Date.now() })
+      });
+    } catch (e) {}
+  }
+
+  async function openLeaderboard() {
+    const dateStr = DAYS[dayIdx].date;
+    const safeDate = dateStr.replace(/\//g, "-");
+    document.getElementById("lbModalTitle").textContent = "🏆 Top 25 (" + dateStr + ")";
+    const box = document.getElementById("lbList");
+    box.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--muted);">Loading scores...</div>';
+    document.getElementById("lbModal").classList.add("open");
+    let entries = [];
+    try {
+      const data = await (await fetch(FIREBASE_DB_URL + "/coastillion_lb/" + safeDate + ".json")).json();
+      if (data) entries = Object.values(data);
+    } catch (e) {}
+    entries.sort((a, b) => b.score - a.score || a.ts - b.ts);
+    const top25 = entries.slice(0, 25);
+    if (!top25.length) { box.innerHTML = '<div style="text-align:center;padding:1.2rem;color:var(--muted);">No scores for ' + dateStr + ' yet!</div>'; return; }
+    box.innerHTML = top25.map((it, i) => {
+      const m = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : "#" + (i + 1);
+      const me = it.id === deviceId || it.name === playerUsername;
+      return '<div class="lb-row ' + (me ? "me" : "") + '"><span style="font-weight:800;width:2.1rem;color:var(--gold);">' + m + '</span><span style="flex:1;font-weight:700;text-align:left;">' + it.name + '</span><span style="font-weight:800;color:var(--cyan);">' + it.score + ' ft</span></div>';
+    }).join("");
+  }
+
+  async function loadGlobalRounds() {
+    try {
+      const v = await (await fetch(FIREBASE_DB_URL + "/globalRounds.json")).json();
+      document.getElementById("roundsBadge").textContent = "🌍 Global Rounds: " + (typeof v === "number" ? v : 0).toLocaleString();
+    } catch (e) {}
+  }
+
+  loadGlobalRounds();
+  renderQuestion();
+</script>
 </body>
 </html>
