@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Coastillion v3.4 - ZachoThemeParks</title>
+  <title>Coastillion v3.6 - ZachoThemeParks</title>
   <style>
     :root { --bg:#f1f5f9; --card:#fff; --panel:#e2e8f0; --border:#cbd5e1; --accent:#f43f5e; --cyan:#0284c7; --gold:#d97706; --text:#0f172a; --muted:#475569; }
     body.dark { --bg:#0b1120; --card:#1e293b; --panel:#0f172a; --border:#334155; --accent:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --text:#f8fafc; --muted:#94a3b8; }
@@ -13,27 +13,27 @@
     .top-group { display:flex; gap:.4rem; pointer-events:auto; flex-wrap:wrap; }
     .pill-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:.4rem .8rem; border-radius:999px; font-weight:700; font-size:.82rem; cursor:pointer; text-decoration:none; }
     .pill-gold { border-color:var(--gold); color:var(--gold); }
-    .game-shell { max-width:880px; width:100%; background:var(--card); border:1.5px solid var(--border); border-radius:20px; padding:1.5rem; display:grid; grid-template-columns:1.5fr 1fr; gap:1.35rem; box-shadow:0 15px 35px rgba(0,0,0,.35); }
-    @media (max-width:720px) { .game-shell { grid-template-columns:1fr; } }
+    .game-shell { max-width:900px; width:100%; background:var(--card); border:1.5px solid var(--border); border-radius:20px; padding:1.6rem; display:grid; grid-template-columns:1.55fr 1fr; gap:1.5rem; box-shadow:0 15px 35px rgba(0,0,0,.35); }
+    @media (max-width:740px) { .game-shell { grid-template-columns:1fr; } }
     .header-row { display:flex; justify-content:space-between; align-items:center; gap:.5rem; flex-wrap:wrap; }
-    h1 { margin:0; font-size:1.75rem; color:var(--cyan); display:flex; align-items:center; gap:.45rem; }
-    .rounds-badge { background:var(--panel); border:1px solid var(--border); padding:.32rem .75rem; border-radius:999px; font-size:.82rem; font-weight:800; color:var(--cyan); }
-    .sub { font-size:.86rem; color:var(--muted); margin:.35rem 0 .9rem; font-style:italic; }
-    .day-nav { display:flex; justify-content:space-between; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:.45rem .65rem; margin-bottom:.85rem; }
-    .nav-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:.38rem .75rem; border-radius:8px; font-weight:800; font-size:.82rem; cursor:pointer; }
+    h1 { margin:0; font-size:1.85rem; color:var(--cyan); display:flex; align-items:center; gap:.5rem; }
+    .rounds-badge { background:var(--panel); border:1px solid var(--border); padding:.35rem .8rem; border-radius:999px; font-size:.82rem; font-weight:800; color:var(--text); }
+    .sub { font-size:.88rem; color:var(--muted); margin:.35rem 0 1rem; font-style:italic; }
+    .day-nav { display:flex; justify-content:space-between; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:.5rem .75rem; margin-bottom:.9rem; }
+    .nav-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:.4rem .85rem; border-radius:8px; font-weight:800; font-size:.82rem; cursor:pointer; }
     .nav-btn:disabled { opacity:.4; cursor:not-allowed; }
-    .meta-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:.65rem; font-weight:800; font-size:.88rem; }
-    .timer-pill { background:var(--panel); border:1px solid var(--border); padding:.25rem .65rem; border-radius:999px; color:var(--accent); }
-    .q-title { font-size:1.2rem; font-weight:900; margin:0 0 .85rem; line-height:1.3; }
-    .input-row { display:flex; gap:.45rem; margin-bottom:.75rem; flex-wrap:wrap; }
-    input[type="text"] { flex:1; min-width:170px; padding:.72rem .9rem; border-radius:10px; border:1.5px solid var(--border); background:var(--panel); color:var(--text); font-size:.98rem; font-weight:700; outline:none; }
+    .meta-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:.7rem; font-weight:800; font-size:.9rem; }
+    .timer-pill { background:var(--panel); border:1px solid var(--border); padding:.28rem .7rem; border-radius:999px; color:var(--accent); }
+    .q-title { font-size:1.25rem; font-weight:900; margin:0 0 .9rem; line-height:1.3; }
+    .input-row { display:flex; gap:.5rem; margin-bottom:.8rem; flex-wrap:wrap; }
+    input[type="text"] { flex:1; min-width:180px; padding:.78rem .95rem; border-radius:10px; border:1.5px solid var(--border); background:var(--panel); color:var(--text); font-size:1rem; font-weight:700; outline:none; }
     input[type="text"]:focus { border-color:var(--cyan); }
-    .btn-climb { background:var(--accent); color:#fff; border:none; padding:.72rem 1.2rem; border-radius:10px; font-weight:900; cursor:pointer; }
-    .btn-giveup { background:var(--panel); color:var(--text); border:1.5px solid var(--border); padding:.72rem .95rem; border-radius:10px; font-weight:800; cursor:pointer; }
-    .feedback-box { background:var(--panel); border-left:4px solid var(--cyan); border-radius:10px; padding:.75rem .9rem; font-size:.92rem; font-weight:700; margin-bottom:.9rem; min-height:2.8rem; }
-    .q-nav-row { display:flex; justify-content:space-between; gap:.5rem; }
-    .tower-panel { background:var(--panel); border:1.5px solid var(--border); border-radius:16px; padding:.9rem; display:flex; flex-direction:column; align-items:center; justify-content:center; }
-    .footer-row { display:flex; justify-content:space-between; font-size:.76rem; color:var(--muted); margin-top:.85rem; }
+    .btn-climb { background:var(--accent); color:#fff; border:none; padding:.78rem 1.25rem; border-radius:10px; font-weight:900; font-size:.95rem; cursor:pointer; }
+    .btn-giveup { background:var(--panel); color:var(--text); border:1.5px solid var(--border); padding:.78rem 1rem; border-radius:10px; font-weight:800; font-size:.9rem; cursor:pointer; }
+    .feedback-box { background:var(--panel); border-left:4px solid var(--cyan); border-radius:10px; padding:.8rem 1rem; font-size:.94rem; font-weight:700; margin-bottom:1rem; min-height:2.9rem; display:flex; align-items:center; }
+    .q-nav-row { display:flex; justify-content:space-between; align-items:center; gap:.5rem; flex-wrap:wrap; }
+    .tower-panel { background:var(--panel); border:1.5px solid var(--border); border-radius:16px; padding:1rem; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .footer-row { display:flex; justify-content:space-between; font-size:.78rem; color:var(--muted); margin-top:1rem; }
     .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:200; align-items:center; justify-content:center; padding:1rem; }
     .modal-backdrop.open { display:flex; }
     .modal-box { background:var(--card); color:var(--text); border:1.5px solid var(--border); border-radius:16px; max-width:430px; width:100%; padding:1.25rem; max-height:85vh; display:flex; flex-direction:column; }
@@ -72,13 +72,13 @@
   <div>
     <div class="header-row">
       <h1>
-        <svg width="26" height="26" viewBox="0 0 36 36">
-          <path d="M 8 32 L 8 12 A 8 8 0 0 1 24 12 C 24 20, 20 26, 21 32" fill="none" stroke="#38bdf8" stroke-width="3" stroke-linecap="round"/>
-          <line x1="8" y1="12" x2="8" y2="32" stroke="#f43f5e" stroke-width="3" stroke-linecap="round"/>
+        <svg width="28" height="28" viewBox="0 0 36 36">
+          <path d="M 8 32 L 8 12 A 8 8 0 0 1 24 12 C 24 20, 20 26, 21 32" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/>
+          <line x1="8" y1="12" x2="8" y2="32" stroke="#f43f5e" stroke-width="3.2" stroke-linecap="round"/>
         </svg>
         Coastillion
       </h1>
-      <div class="rounds-badge" id="roundsBadge">Rounds Played: ...</div>
+      <div class="rounds-badge" id="roundsBadge">Rounds Played: 0</div>
     </div>
     <div class="sub">Once per day challenge - rarer answers climb higher (50s per question)</div>
 
@@ -108,45 +108,50 @@
 
     <div class="q-nav-row">
       <button class="nav-btn" id="prevQBtn" onclick="changeQ(-1)">&larr; Prev Question</button>
+      <button class="nav-btn" style="color:var(--muted);font-size:.75rem;" onclick="resetCurrentDay()">Reset Day</button>
       <button class="nav-btn" id="nextQBtn" onclick="changeQ(1)">Next Question &rarr;</button>
     </div>
 
     <div class="footer-row">
       <span>By ZachoThemeParks</span>
-      <span>Version 3.4</span>
+      <span>Version 3.6</span>
     </div>
   </div>
 
   <div class="tower-panel">
-    <svg width="180" height="330" viewBox="0 0 180 340">
-      <!-- Steel Lattice Cross-Bracing -->
-      <g stroke="#334155" stroke-width="2" opacity="0.75">
-        <line x1="55" y1="80" x2="131" y2="80"/>
-        <line x1="55" y1="120" x2="128" y2="120"/>
-        <line x1="55" y1="160" x2="123" y2="160"/>
-        <line x1="55" y1="200" x2="117" y2="200"/>
-        <line x1="55" y1="240" x2="115" y2="240"/>
-        <line x1="55" y1="280" x2="117" y2="280"/>
-        <line x1="55" y1="80" x2="128" y2="120"/>
-        <line x1="131" y1="80" x2="55" y2="120"/>
-        <line x1="55" y1="120" x2="123" y2="160"/>
-        <line x1="128" y1="120" x2="55" y2="160"/>
-        <line x1="55" y1="160" x2="117" y2="200"/>
-        <line x1="123" y1="160" x2="55" y2="200"/>
-        <line x1="55" y1="200" x2="115" y2="240"/>
-        <line x1="117" y1="200" x2="55" y2="240"/>
-        <line x1="55" y1="240" x2="117" y2="280"/>
-        <line x1="115" y1="240" x2="55" y2="280"/>
+    <svg width="190" height="340" viewBox="0 0 200 350">
+      <!-- Steel Support Structure -->
+      <g stroke="#475569" stroke-width="2.2" opacity="0.8">
+        <line x1="65" y1="75" x2="141" y2="75"/>
+        <line x1="65" y1="115" x2="138" y2="115"/>
+        <line x1="65" y1="155" x2="133" y2="155"/>
+        <line x1="65" y1="195" x2="127" y2="195"/>
+        <line x1="65" y1="235" x2="125" y2="235"/>
+        <line x1="65" y1="275" x2="127" y2="275"/>
+        <line x1="65" y1="310" x2="129" y2="310"/>
+        <line x1="65" y1="75" x2="138" y2="115"/>
+        <line x1="141" y1="75" x2="65" y2="115"/>
+        <line x1="65" y1="115" x2="133" y2="155"/>
+        <line x1="138" y1="115" x2="65" y2="155"/>
+        <line x1="65" y1="155" x2="127" y2="195"/>
+        <line x1="133" y1="155" x2="65" y2="195"/>
+        <line x1="65" y1="195" x2="125" y2="235"/>
+        <line x1="127" y1="195" x2="65" y2="235"/>
+        <line x1="65" y1="235" x2="127" y2="275"/>
+        <line x1="125" y1="235" x2="65" y2="275"/>
+        <line x1="65" y1="275" x2="129" y2="310"/>
+        <line x1="127" y1="275" x2="65" y2="310"/>
       </g>
-      <!-- Top Hat Track -->
-      <path d="M 55 300 L 55 75 A 38 38 0 0 1 131 75 C 131 155, 112 225, 118 300" fill="none" stroke="#38bdf8" stroke-width="6.5" stroke-linecap="round"/>
-      <!-- Lift Hill Track -->
-      <line x1="55" y1="75" x2="55" y2="300" stroke="#475569" stroke-width="7" stroke-linecap="round"/>
-      <line id="liftFillLine" x1="55" y1="300" x2="55" y2="300" stroke="#f43f5e" stroke-width="7" stroke-linecap="round"/>
-      <!-- Coaster Car -->
-      <rect id="coasterCar" x="43" y="288" width="24" height="15" rx="4" fill="#fbbf24"/>
+      <!-- Top Hat Over-the-Top Track -->
+      <path id="topHatPath" d="M 65 310 L 65 75 A 38 38 0 0 1 141 75 C 141 155, 122 225, 129 310" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
+      <!-- Vertical Lift Track -->
+      <line x1="65" y1="75" x2="65" y2="310" stroke="#334155" stroke-width="7" stroke-linecap="round"/>
+      <!-- Red Climb Progress Bar -->
+      <line id="liftFillLine" x1="65" y1="310" x2="65" y2="310" stroke="#f43f5e" stroke-width="7" stroke-linecap="round"/>
+      <!-- Yellow Coaster Car -->
+      <rect id="coasterCar" x="53" y="298" width="24" height="15" rx="4" fill="#fbbf24"/>
     </svg>
-    <div style="font-weight:900;color:var(--accent);font-size:1.05rem;" id="towerLabel">0 ft / 100 ft</div>
+    <div style="font-weight:900;color:var(--accent);font-size:1.05rem;margin-top:.2rem;" id="towerLabel">0 ft / 100 ft</div>
   </div>
 </div>
 
@@ -160,7 +165,7 @@
 <script src="questions.js"></script>
 <script>
   const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
-  const BUILTIN_BACKUP = [
+  const BUILTIN_DAYS = [
     {
       date: "24/12/26",
       questions: [
@@ -175,10 +180,25 @@
         { prompt: "9. Name a Wooden Roller Coaster", items: [["Wicker Man",10,"wickerman"],["The Beast",10],["El Toro",15],["Grand National",15],["Big Dipper",15],["Megafobia",15],["Wodan Timburcoaster",20,"wodan"],["Joris en de Draak",20],["Troy",20],["Mystic Timbers",20],["The Voyage",20],["GhostRider",20]] },
         { prompt: "10. Name a Roller Coaster Over 200 Feet Tall", items: [["Hyperia",10],["Stealth",10],["The Big One",10],["Millennium Force",10],["Kingda Ka",10],["Top Thrill 2",10,"top thrill dragster"],["Fury 325",10],["Silver Star",15],["Shambhala",15],["Red Force",15],["Hyperion",15],["Magnum XL-200",15],["Leviathan",15],["Orion",15]] }
       ]
+    },
+    {
+      date: "25/12/26",
+      questions: [
+        { prompt: "1. Name a Roller Coaster at Cedar Point", items: [["Millennium Force",10],["Steel Vengeance",10],["Maverick",10],["Top Thrill 2",10,"top thrill dragster"],["GateKeeper",15],["Valravn",15],["Raptor",15],["Magnum XL-200",15],["Rougarou",20],["Gemini",20],["Blue Streak",25],["Siren's Curse",25]] },
+        { prompt: "2. Name a Roller Coaster at Europa-Park", items: [["Voltron Nevera",10,"voltron"],["Silver Star",10],["Blue Fire",10],["Wodan Timburcoaster",15,"wodan"],["Euro-Mir",15],["Eurosat - CanCan Coaster",15,"eurosat"],["Arthur",20],["Poseidon",20],["Atlantica SuperSplash",25]] },
+        { prompt: "3. Name a Roller Coaster Manufactured by Mack Rides", items: [["Hyperia",10],["Icon",10],["Voltron Nevera",10,"voltron"],["Blue Fire",10],["Helix",10],["The Ride to Happiness",15,"ride to happiness"],["Time Traveler",15],["Copperhead Strike",15],["Star Trek: Operation Enterprise",20],["Stardust Racers",20],["Lost Gravity",20],["DC Rivals HyperCoaster",25]] },
+        { prompt: "4. Name a Roller Coaster Manufactured by Vekoma", items: [["F.L.Y.",10,"fly"],["Guardians of the Galaxy: Cosmic Rewind",10,"cosmic rewind"],["TRON Lightcycle / Run",10,"tron"],["Rock 'n' Roller Coaster",10,"rock n roller coaster"],["Expedition Everest",10],["Infusion",15],["Kumali",15],["Abyssus",15],["Python",15],["Big Thunder Mountain Railroad",20],["Siren's Curse",20]] },
+        { prompt: "5. Name a Roller Coaster with a Vertical Drop (90 Degrees or More)", items: [["Oblivion",10],["Saw - The Ride",10,"saw"],["The Smiler",10,"smiler"],["SheiKra",15],["Griffon",15],["Valravn",15],["Baron 1898",15],["Maverick",15],["Takabisha",20],["TMNT Shellraiser",20],["Cannibal",20],["Rage",25]] },
+        { prompt: "6. Name a Theme Park in Germany", items: [["Europa-Park",10],["Phantasialand",10],["Heide Park",15],["Movie Park Germany",15],["Hansa-Park",20],["Holiday Park",20],["Tripsdrill",25],["Legoland Deutschland",25],["Belantis",35],["Skyline Park",40]] },
+        { prompt: "7. Name a Roller Coaster Named After an Animal", items: [["Vampire",10],["Raptor",10],["Black Mamba",10],["Cheetah Hunt",10],["Mako",15],["Manta",15],["Python",15],["Dragon's Fury",15],["Wild Eagle",15],["Grizzly",20],["The Bat",20],["Tigris",20]] },
+        { prompt: "8. Name a Spinning Roller Coaster", items: [["Spinball Whizzer",10],["Dragon's Fury",10],["The Ride to Happiness",15,"ride to happiness"],["Time Traveler",15],["Crush's Coaster",15],["Guardians of the Galaxy: Cosmic Rewind",15,"cosmic rewind"],["Euro-Mir",20],["Winja's Fear",20],["Sierra Sidewinder",25]] },
+        { prompt: "9. Name a Closed / Defunct UK Roller Coaster", items: [["Corkscrew",10],["Black Hole",10],["Nemesis",15],["Air",15],["The Ultimate",15],["Megafobia",15],["Knightmare",20],["Thunder Looper",20],["Wild Mouse",20],["Speed: No Limits",25]] },
+        { prompt: "10. Name Any Theme Park in the UK", items: [["Alton Towers",10],["Thorpe Park",10],["Chessington World of Adventures",10,"chessington"],["Legoland Windsor",10],["Blackpool Pleasure Beach",10],["Drayton Manor",15],["Paultons Park",15],["Flamingo Land",15],["Lightwater Valley",20],["Adventure Island",20],["Fantasy Island",20]] }
+      ]
     }
   ];
 
-  const DAYS = (typeof RAW_DAYS !== "undefined" && Array.isArray(RAW_DAYS) && RAW_DAYS.length) ? RAW_DAYS : BUILTIN_BACKUP;
+  const DAYS = (typeof RAW_DAYS !== "undefined" && Array.isArray(RAW_DAYS) && RAW_DAYS.length) ? RAW_DAYS : BUILTIN_DAYS;
 
   function applyTheme() {
     const d = (localStorage.getItem("airtime_theme") || "dark") === "dark";
@@ -201,13 +221,19 @@
   }
 
   let dayIdx = DAYS.findIndex(d => d.date === getTodayStr());
-  if (dayIdx === -1) dayIdx = DAYS.length - 1;
+  if (dayIdx === -1) dayIdx = 0;
   let qIdx = 0, timeLeft = 50, timerId = null;
 
-  function getStorageKey() { return "coastillion_v3_" + DAYS[dayIdx].date; }
+  function getStorageKey() { return "coastillion_v36_" + DAYS[dayIdx].date; }
   function loadState() { try { return JSON.parse(localStorage.getItem(getStorageKey()) || "{}"); } catch (e) { return {}; } }
   function saveState(st) { try { localStorage.setItem(getStorageKey(), JSON.stringify(st)); } catch (e) {} }
   function normStr(s) { return s.toLowerCase().replace(/[^a-z0-9]/g, ""); }
+
+  function resetCurrentDay() {
+    localStorage.removeItem(getStorageKey());
+    qIdx = 0;
+    renderQuestion();
+  }
 
   function renderQuestion() {
     clearInterval(timerId);
@@ -246,11 +272,7 @@
       cBtn.disabled = false;
       gBtn.disabled = false;
       updateTower(0);
-      if (window.QUESTIONS_JS_ERR && DAYS === BUILTIN_BACKUP) {
-        document.getElementById("feedbackBox").textContent = "Fix syntax in questions.js (" + window.QUESTIONS_JS_ERR + ") to unlock all days!";
-      } else {
-        document.getElementById("feedbackBox").textContent = "Enter a valid answer before the 50s timer runs out!";
-      }
+      document.getElementById("feedbackBox").textContent = "Enter a valid answer before the 50s timer runs out!";
       timeLeft = 50;
       document.getElementById("timerPill").textContent = "50s";
       timerId = setInterval(() => {
@@ -261,13 +283,13 @@
           recordResult(0, "", "Time's up! 0 ft on this question.");
         }
       }, 1000);
-      inp.focus();
+      setTimeout(() => inp.focus(), 50);
     }
   }
 
   function updateTower(ft) {
     const clamped = Math.max(0, Math.min(100, ft));
-    const topY = 300 - (clamped / 100) * 225;
+    const topY = 310 - (clamped / 100) * 235;
     document.getElementById("liftFillLine").setAttribute("y2", topY);
     document.getElementById("coasterCar").setAttribute("y", topY - 12);
     document.getElementById("towerLabel").textContent = ft + " ft / 100 ft";
@@ -300,7 +322,7 @@
   function giveUpQuestion() {
     clearInterval(timerId);
     const topRare = DAYS[dayIdx].questions[qIdx].items.slice(-1)[0][0];
-    recordResult(0, "", "Gave up! A rare answer was: " + topRare);
+    recordResult(0, "", "Gave up! A rare 100 ft answer was: " + topRare);
   }
 
   function recordResult(ft, text, msg) {
