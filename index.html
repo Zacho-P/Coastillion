@@ -22,6 +22,7 @@
     .coming-soon { opacity:.72; cursor:default; }
     .card-art { height:155px; display:flex; align-items:center; justify-content:center; }
     .art-coastillion { background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#f43f5e 160%); }
+    .art-debates { background:linear-gradient(135deg,#f43f5e 0%,#0284c7 100%); }
     .art-conn { background:linear-gradient(135deg,#0284c7 0%,#38bdf8 100%); }
     .art-hl { background:linear-gradient(135deg,#7c3aed 0%,#c084fc 100%); }
     .art-coastle { background:linear-gradient(135deg,#16a34a 0%,#eab308 100%); }
@@ -98,10 +99,19 @@
       </div>
     </a>
 
+    <a href="debates.html" class="game-card">
+      <div class="card-art art-debates"><span style="font-size:3.2rem;">⚖️</span></div>
+      <div class="card-body">
+        <h2 class="card-title"><span>⚖️ Coaster Debates</span><span class="badge-new" style="background:#f43f5e;">New</span></h2>
+        <p class="card-desc">Pick a side across 40 theme park dilemmas and see what % of coaster fans agree with you!</p>
+        <div class="play-pill" style="background:#f43f5e;">Settle Debates →</div>
+      </div>
+    </a>
+
     <a href="coastle.html" class="game-card">
       <div class="card-art art-coastle"><span style="font-size:3.2rem;">🎯</span></div>
       <div class="card-body">
-        <h2 class="card-title"><span>🎯 Coastle</span><span class="badge-new" style="background:#16a34a;">New</span></h2>
+        <h2 class="card-title"><span>🎯 Coastle</span><span class="badge-new" style="background:#16a34a;">250</span></h2>
         <p class="card-desc">Pick from 250 coasters to deduce the mystery ride in 6 tries using height, speed &amp; park clues!</p>
         <div class="play-pill" style="background:#16a34a;">Play Coastle →</div>
       </div>
@@ -134,7 +144,7 @@
     </div>
   </main>
 
-  <footer>By ZachoThemeParks &bull; Version 2.8</footer>
+  <footer>By ZachoThemeParks &bull; Version 2.9</footer>
 
   <script>
     const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
