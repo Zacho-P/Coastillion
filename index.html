@@ -3,270 +3,216 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ZachoThemeParks - Coaster &amp; Theme Park Games</title>
+  <title>Coastillion - Theme Park & Coaster Hub</title>
   <style>
-    :root { --bg:#f8fafc; --card:#fff; --card-hover:#f1f5f9; --border:#e2e8f0; --text:#0f172a; --muted:#64748b; --accent:#f43f5e; --cyan:#0284c7; --gold:#d97706; --panel:#e2e8f0; --shadow:0 10px 25px rgba(0,0,0,.06); --shadow-hover:0 18px 35px rgba(0,0,0,.12); }
-    body.dark { --bg:#0b1120; --card:#1e293b; --card-hover:#263349; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --panel:#0f172a; --shadow:0 10px 25px rgba(0,0,0,.35); --shadow-hover:0 18px 35px rgba(0,0,0,.55); }
+    :root { --bg:#070b12; --card:#111827; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --cyan:#38bdf8; --gold:#fbbf24; --green:#22c55e; --rose:#f43f5e; }
     * { box-sizing:border-box; }
-    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; transition:background-color .25s,color .25s; overflow-x:hidden; }
-    #snowCanvas { position:fixed; inset:0; pointer-events:none; z-index:1; display:none; }
-    .top-bar { position:fixed; top:0; left:0; right:0; padding:.85rem 1rem; display:flex; justify-content:space-between; align-items:center; z-index:100; pointer-events:none; gap:.5rem; }
-    .pill-btn { pointer-events:auto; background:var(--card); color:var(--text); border:1.5px solid var(--border); padding:.48rem .9rem; border-radius:999px; font-weight:700; font-size:.84rem; cursor:pointer; box-shadow:var(--shadow); display:inline-flex; align-items:center; gap:.35rem; transition:transform .2s; }
-    .pill-btn:hover { transform:scale(1.05); }
-    header { position:relative; z-index:2; text-align:center; margin-top:4.6rem; margin-bottom:2.4rem; padding:0 1rem; max-width:92%; }
-    .site-logo { font-size:clamp(1.35rem,3.8vw,2.3rem); font-weight:900; letter-spacing:-.8px; margin:0; word-break:break-word; }
-    .tagline { margin-top:.4rem; color:var(--muted); font-size:.98rem; font-weight:500; }
-    .global-home-pill { display:inline-block; margin-top:.7rem; background:var(--card); border:1px solid var(--border); padding:.35rem .85rem; border-radius:999px; font-size:.82rem; font-weight:700; color:var(--cyan); box-shadow:var(--shadow); }
-    .games-grid { position:relative; z-index:2; width:100%; max-width:920px; padding:0 1.25rem; display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:1.5rem; margin-bottom:4rem; }
-    .game-card { background:var(--card); border:1.5px solid var(--border); border-radius:18px; overflow:hidden; text-decoration:none; color:var(--text); box-shadow:var(--shadow); display:flex; flex-direction:column; transition:transform .25s,box-shadow .25s,background-color .25s; }
-    .game-card:hover:not(.coming-soon) { transform:translateY(-6px) scale(1.015); box-shadow:var(--shadow-hover); background:var(--card-hover); }
-    .coming-soon { opacity:.72; cursor:default; }
-    .card-art { height:155px; display:flex; align-items:center; justify-content:center; }
-    .art-coastillion { background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#f43f5e 160%); }
-    .art-dispatch { background:linear-gradient(135deg,#0f172a 0%,#16a34a 100%); }
-    .art-debates { background:linear-gradient(135deg,#f43f5e 0%,#0284c7 100%); }
-    .art-conn { background:linear-gradient(135deg,#0284c7 0%,#38bdf8 100%); }
-    .art-hl { background:linear-gradient(135deg,#7c3aed 0%,#c084fc 100%); }
-    .art-coastle { background:linear-gradient(135deg,#16a34a 0%,#eab308 100%); }
-    .art-queue { background:linear-gradient(135deg,#0f766e 0%,#14b8a6 100%); }
-    .card-body { padding:1.15rem 1.25rem 1.3rem; display:flex; flex-direction:column; flex:1; }
-    .card-title { font-size:1.25rem; font-weight:800; margin:0 0 .35rem; display:flex; align-items:center; justify-content:space-between; }
-    .badge-new { background:#f43f5e; color:#fff; font-size:.7rem; font-weight:800; padding:.2rem .55rem; border-radius:999px; text-transform:uppercase; }
-    .card-desc { margin:0 0 1rem; font-size:.9rem; color:var(--muted); line-height:1.4; }
-    .play-pill { margin-top:auto; text-align:center; background:#f43f5e; color:#fff; font-weight:800; font-size:.9rem; padding:.6rem 1rem; border-radius:10px; }
-    footer { position:relative; z-index:2; margin-top:auto; padding:1.5rem; font-size:.82rem; color:var(--muted); text-align:center; }
-    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:200; align-items:center; justify-content:center; padding:1rem; }
-    .modal-backdrop.open { display:flex; }
-    .modal-box { background:var(--card); color:var(--text); border:1.5px solid var(--border); border-radius:16px; max-width:440px; width:100%; padding:1.3rem; box-shadow:0 20px 45px rgba(0,0,0,.45); }
-    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.65rem; }
-    .modal-header h2 { margin:0; font-size:1.2rem; color:var(--gold); }
-    .close-modal { background:var(--panel); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.28rem .6rem; font-weight:700; cursor:pointer; }
-    .name-preview { background:var(--panel); border:2px solid var(--cyan); border-radius:12px; padding:.8rem; text-align:center; font-size:1.22rem; font-weight:900; color:var(--cyan); margin-bottom:.75rem; }
-    .roll-grid { display:grid; grid-template-columns:1fr 1fr .75fr; gap:.45rem; margin-bottom:.6rem; }
-    .roll-btn { background:var(--panel); border:1.5px solid var(--border); color:var(--text); border-radius:8px; padding:.55rem .4rem; font-weight:700; font-size:.8rem; cursor:pointer; }
-    .roll-btn:hover { border-color:var(--cyan); color:var(--cyan); }
-    .action-row { display:flex; gap:.5rem; }
-    .reroll-all-btn { flex:1; padding:.72rem; border-radius:8px; border:1.5px solid var(--gold); background:var(--panel); color:var(--gold); font-weight:800; cursor:pointer; }
-    .save-btn { flex:1.2; padding:.72rem; border-radius:8px; border:none; background:var(--accent); color:#fff; font-weight:800; cursor:pointer; }
-    .name-err { color:var(--accent); font-size:.82rem; font-weight:700; margin-top:.45rem; min-height:1.1rem; text-align:center; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:radial-gradient(circle at top,#0f172a 0%,var(--bg) 70%); color:var(--text); min-height:100vh; display:flex; flex-direction:column; }
+
+    header { padding:1.1rem 1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.8rem; border-bottom:1px solid var(--border); background:rgba(7,11,18,.88); backdrop-filter:blur(10px); position:sticky; top:0; z-index:50; }
+    .brand { display:flex; align-items:center; gap:.65rem; font-size:1.35rem; font-weight:900; letter-spacing:.5px; color:#fff; text-decoration:none; }
+    .brand span { color:var(--cyan); }
+    .nav-actions { display:flex; align-items:center; gap:.55rem; flex-wrap:wrap; }
+    .pill { background:var(--card); border:1px solid var(--border); color:var(--text); padding:.45rem .9rem; border-radius:999px; font-weight:700; font-size:.84rem; cursor:pointer; transition:border-color .15s, transform .1s; }
+    .pill:hover { border-color:var(--cyan); transform:translateY(-1px); }
+    .pill-gold { border-color:var(--gold); color:var(--gold); }
+
+    main { flex:1; max-width:1100px; width:100%; margin:0 auto; padding:2rem 1.25rem 3rem; }
+    .hero { text-align:center; margin-bottom:2.2rem; }
+    .hero h1 { font-size:clamp(1.9rem,4vw,2.75rem); margin:0 0 .5rem; font-weight:900; }
+    .hero p { color:var(--muted); margin:0 auto; max-width:600px; font-size:1rem; line-height:1.5; }
+
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.25rem; }
+    .game-card { background:var(--card); border:1.5px solid var(--border); border-radius:18px; padding:1.4rem; display:flex; flex-direction:column; justify-content:space-between; gap:1rem; box-shadow:0 12px 30px rgba(0,0,0,.45); transition:transform .16s, border-color .16s; }
+    .game-card:hover { transform:translateY(-4px); border-color:var(--cyan); }
+    .tag { display:inline-block; font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.6px; padding:.22rem .6rem; border-radius:999px; background:rgba(56,189,248,.14); color:var(--cyan); width:fit-content; }
+    .tag-gold { background:rgba(251,191,36,.15); color:var(--gold); }
+    .tag-green { background:rgba(34,197,94,.15); color:var(--green); }
+    .game-card h2 { margin:.35rem 0; font-size:1.3rem; }
+    .game-card p { margin:0; color:var(--muted); font-size:.9rem; line-height:1.45; }
+    .play-btn { display:block; text-align:center; background:linear-gradient(135deg,#0284c7,#38bdf8); color:#04101d; font-weight:900; text-decoration:none; padding:.75rem 1rem; border-radius:12px; font-size:.95rem; border:none; cursor:pointer; }
+    .play-btn:hover { filter:brightness(1.1); }
+
+    .daily-box { margin-top:2.2rem; background:var(--card); border:1.5px solid var(--border); border-radius:18px; padding:1.4rem; }
+    .daily-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; }
+    .daily-header h3 { margin:0; font-size:1.15rem; color:var(--gold); }
+    .quiz-q { font-size:1.05rem; font-weight:700; margin-bottom:.9rem; }
+    .quiz-opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:.65rem; }
+    .opt-btn { background:#0b1220; border:1.5px solid #334155; color:var(--text); padding:.75rem 1rem; border-radius:12px; font-weight:700; text-align:left; cursor:pointer; }
+    .opt-btn:hover:not(:disabled) { border-color:var(--cyan); }
+    .opt-btn.correct { background:rgba(34,197,94,.2); border-color:var(--green); color:#86efac; }
+    .opt-btn.wrong { background:rgba(239,68,68,.2); border-color:var(--rose); color:#fca5a5; }
+
+    .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.8); z-index:100; align-items:center; justify-content:center; padding:1rem; }
+    .modal-bg.open { display:flex; }
+    .modal { background:var(--card); border:1.5px solid #334155; border-radius:18px; max-width:420px; width:100%; padding:1.35rem; }
+    .modal h2 { margin:0 0 .65rem; font-size:1.2rem; color:var(--cyan); }
+    .modal input { width:100%; padding:.65rem .85rem; border-radius:10px; border:1px solid #334155; background:#090d16; color:#fff; font-size:.95rem; margin-bottom:.85rem; }
+    .modal-row { display:flex; justify-content:flex-end; gap:.5rem; }
+    footer { text-align:center; padding:1.25rem; color:var(--muted); font-size:.82rem; border-top:1px solid var(--border); }
   </style>
 </head>
 <body>
 
-  <canvas id="snowCanvas"></canvas>
-
-  <div class="top-bar">
-    <button class="pill-btn" id="themeToggle" onclick="toggleTheme()">🌙 Night Mode</button>
-    <button class="pill-btn" id="userBadgeBtn" onclick="openUsernameModal()">👤 Roll Name</button>
+<header>
+  <a class="brand" href="index.html">COAST<span>ILLION</span></a>
+  <div class="nav-actions">
+    <span class="pill" id="streakBadge">Streak: 0d</span>
+    <button class="pill" id="userBtn" onclick="openProfileModal()">Set Username</button>
+    <a class="pill pill-gold" href="dispatch.html">Launch 3D Dispatch</a>
   </div>
+</header>
 
-  <div class="modal-backdrop" id="usernameModal">
-    <div class="modal-box">
-      <div class="modal-header">
-        <h2>🎢 Coaster Name Generator</h2>
-        <button class="close-modal" onclick="closeModal('usernameModal')">✕</button>
+<main>
+  <section class="hero">
+    <h1>Welcome to Coastillion</h1>
+    <p>Operate real coaster stations in 3D, test your theme park knowledge, and climb the live operator leaderboards.</p>
+  </section>
+
+  <section class="grid">
+    <article class="game-card">
+      <div>
+        <span class="tag tag-gold">Featured 3D Sim</span>
+        <h2>Dispatch Operator 3D</h2>
+        <p>Take control of a live coaster station booth. Open air gates, board guests, lock individual restraints, drop the floor, and dispatch trains for max PPH.</p>
       </div>
-      <p style="font-size:.85rem;color:var(--muted);margin:0 0 .7rem;">Reroll any of the 3 parts to build your unique site-wide name:</p>
-      <div class="name-preview" id="namePreviewBox">Airtime Monster 42</div>
-      <div class="roll-grid">
-        <button class="roll-btn" onclick="rollPart(1)">🎲 Word 1</button>
-        <button class="roll-btn" onclick="rollPart(2)">🎲 Word 2</button>
-        <button class="roll-btn" onclick="rollPart(3)">🎲 Number</button>
+      <a class="play-btn" href="dispatch.html">Play Dispatch 3D &rarr;</a>
+    </article>
+
+    <article class="game-card">
+      <div>
+        <span class="tag">Daily Challenge</span>
+        <h2>Coaster Trivia &amp; Stats</h2>
+        <p>Answer today's coaster engineering question below to build your daily streak and earn operator points.</p>
       </div>
-      <div class="action-row">
-        <button class="reroll-all-btn" onclick="rollAllParts()">🎲 Reroll All</button>
-        <button class="save-btn" onclick="saveUsername()">✅ Claim Name</button>
+      <button class="play-btn" onclick="document.getElementById('dailyCard').scrollIntoView({behavior:'smooth'})">Jump to Daily Question &darr;</button>
+    </article>
+
+    <article class="game-card">
+      <div>
+        <span class="tag tag-green">Live Sync</span>
+        <h2>Operator Profile &amp; Ranks</h2>
+        <p>Your username and best PPH shift scores sync automatically across Coastillion and the Top 25 Dispatch Leaderboard.</p>
       </div>
-      <div class="name-err" id="nameErrorMsg"></div>
+      <button class="play-btn" onclick="openProfileModal()">Edit Operator Name</button>
+    </article>
+  </section>
+
+  <section class="daily-box" id="dailyCard">
+    <div class="daily-header">
+      <h3>Daily Coaster Engineering Check</h3>
+      <span style="font-size:.82rem;color:var(--muted);" id="dailyStatus">1 question per day</span>
     </div>
+    <div class="quiz-q" id="quizQuestion">Loading question...</div>
+    <div class="quiz-opts" id="quizOptions"></div>
+  </section>
+</main>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coastillion - Theme Park & Coaster Hub</title>
+  <style>
+    :root { --bg:#070b12; --card:#111827; --border:#1e293b; --text:#f8fafc; --muted:#94a3b8; --cyan:#38bdf8; --gold:#fbbf24; --green:#22c55e; --rose:#f43f5e; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:radial-gradient(circle at top,#0f172a 0%,var(--bg) 70%); color:var(--text); min-height:100vh; display:flex; flex-direction:column; }
+
+    header { padding:1.1rem 1.5rem; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.8rem; border-bottom:1px solid var(--border); background:rgba(7,11,18,.88); backdrop-filter:blur(10px); position:sticky; top:0; z-index:50; }
+    .brand { display:flex; align-items:center; gap:.65rem; font-size:1.35rem; font-weight:900; letter-spacing:.5px; color:#fff; text-decoration:none; }
+    .brand span { color:var(--cyan); }
+    .nav-actions { display:flex; align-items:center; gap:.55rem; flex-wrap:wrap; }
+    .pill { background:var(--card); border:1px solid var(--border); color:var(--text); padding:.45rem .9rem; border-radius:999px; font-weight:700; font-size:.84rem; cursor:pointer; transition:border-color .15s, transform .1s; }
+    .pill:hover { border-color:var(--cyan); transform:translateY(-1px); }
+    .pill-gold { border-color:var(--gold); color:var(--gold); }
+
+    main { flex:1; max-width:1100px; width:100%; margin:0 auto; padding:2rem 1.25rem 3rem; }
+    .hero { text-align:center; margin-bottom:2.2rem; }
+    .hero h1 { font-size:clamp(1.9rem,4vw,2.75rem); margin:0 0 .5rem; font-weight:900; }
+    .hero p { color:var(--muted); margin:0 auto; max-width:600px; font-size:1rem; line-height:1.5; }
+
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:1.25rem; }
+    .game-card { background:var(--card); border:1.5px solid var(--border); border-radius:18px; padding:1.4rem; display:flex; flex-direction:column; justify-content:space-between; gap:1rem; box-shadow:0 12px 30px rgba(0,0,0,.45); transition:transform .16s, border-color .16s; }
+    .game-card:hover { transform:translateY(-4px); border-color:var(--cyan); }
+    .tag { display:inline-block; font-size:.72rem; font-weight:800; text-transform:uppercase; letter-spacing:.6px; padding:.22rem .6rem; border-radius:999px; background:rgba(56,189,248,.14); color:var(--cyan); width:fit-content; }
+    .tag-gold { background:rgba(251,191,36,.15); color:var(--gold); }
+    .tag-green { background:rgba(34,197,94,.15); color:var(--green); }
+    .game-card h2 { margin:.35rem 0; font-size:1.3rem; }
+    .game-card p { margin:0; color:var(--muted); font-size:.9rem; line-height:1.45; }
+    .play-btn { display:block; text-align:center; background:linear-gradient(135deg,#0284c7,#38bdf8); color:#04101d; font-weight:900; text-decoration:none; padding:.75rem 1rem; border-radius:12px; font-size:.95rem; border:none; cursor:pointer; }
+    .play-btn:hover { filter:brightness(1.1); }
+
+    .daily-box { margin-top:2.2rem; background:var(--card); border:1.5px solid var(--border); border-radius:18px; padding:1.4rem; }
+    .daily-header { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; }
+    .daily-header h3 { margin:0; font-size:1.15rem; color:var(--gold); }
+    .quiz-q { font-size:1.05rem; font-weight:700; margin-bottom:.9rem; }
+    .quiz-opts { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:.65rem; }
+    .opt-btn { background:#0b1220; border:1.5px solid #334155; color:var(--text); padding:.75rem 1rem; border-radius:12px; font-weight:700; text-align:left; cursor:pointer; }
+    .opt-btn:hover:not(:disabled) { border-color:var(--cyan); }
+    .opt-btn.correct { background:rgba(34,197,94,.2); border-color:var(--green); color:#86efac; }
+    .opt-btn.wrong { background:rgba(239,68,68,.2); border-color:var(--rose); color:#fca5a5; }
+
+    .modal-bg { display:none; position:fixed; inset:0; background:rgba(0,0,0,.8); z-index:100; align-items:center; justify-content:center; padding:1rem; }
+    .modal-bg.open { display:flex; }
+    .modal { background:var(--card); border:1.5px solid #334155; border-radius:18px; max-width:420px; width:100%; padding:1.35rem; }
+    .modal h2 { margin:0 0 .65rem; font-size:1.2rem; color:var(--cyan); }
+    .modal input { width:100%; padding:.65rem .85rem; border-radius:10px; border:1px solid #334155; background:#090d16; color:#fff; font-size:.95rem; margin-bottom:.85rem; }
+    .modal-row { display:flex; justify-content:flex-end; gap:.5rem; }
+    footer { text-align:center; padding:1.25rem; color:var(--muted); font-size:.82rem; border-top:1px solid var(--border); }
+  </style>
+</head>
+<body>
+
+<header>
+  <a class="brand" href="index.html">COAST<span>ILLION</span></a>
+  <div class="nav-actions">
+    <span class="pill" id="streakBadge">Streak: 0d</span>
+    <button class="pill" id="userBtn" onclick="openProfileModal()">Set Username</button>
+    <a class="pill pill-gold" href="dispatch.html">Launch 3D Dispatch</a>
   </div>
+</header>
 
-  <header>
-    <h1 class="site-logo" id="liveUrlTitle">zacho-p.github.io</h1>
-    <div class="tagline">Theme park games &amp; coaster challenges by ZachoThemeParks</div>
-    <div class="global-home-pill" id="globalRoundsHome">🌍 Global Coastillion Rounds Played: ...</div>
-  </header>
+<main>
+  <section class="hero">
+    <h1>Welcome to Coastillion</h1>
+    <p>Operate real coaster stations in 3D, test your theme park knowledge, and climb the live operator leaderboards.</p>
+  </section>
 
-  <main class="games-grid">
-    <a href="coastillion.html" class="game-card">
-      <div class="card-art art-coastillion">
-        <svg width="110" height="110" viewBox="0 0 120 120">
-          <path d="M 35 105 L 35 38 A 25 25 0 0 1 85 38 C 85 65, 72 85, 75 105" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
-          <line x1="35" y1="38" x2="35" y2="105" stroke="#f43f5e" stroke-width="5" stroke-linecap="round"/>
-          <rect x="26" y="48" width="18" height="12" rx="3" fill="#fbbf24"/>
-          <g id="coastillionSantaHat" style="display:none;">
-            <polygon points="27,48 43,48 31,32" fill="#ef4444"/>
-            <rect x="25" y="45" width="20" height="4.5" rx="2.2" fill="#ffffff"/>
-            <circle cx="30" cy="31" r="3.2" fill="#ffffff"/>
-          </g>
-        </svg>
+  <section class="grid">
+    <article class="game-card">
+      <div>
+        <span class="tag tag-gold">Featured 3D Sim</span>
+        <h2>Dispatch Operator 3D</h2>
+        <p>Take control of a live coaster station booth. Open air gates, board guests, lock individual restraints, drop the floor, and dispatch trains for max PPH.</p>
       </div>
-      <div class="card-body">
-        <h2 class="card-title"><span id="coastillionCardTitle">🎢 Coastillion</span><span class="badge-new">Daily</span></h2>
-        <p class="card-desc">Climb the vertical lift hill with rarer theme park answers. Hit 100 ft to plunge over the top!</p>
-        <div class="play-pill">Play Coastillion →</div>
-      </div>
-    </a>
+      <a class="play-btn" href="dispatch.html">Play Dispatch 3D &rarr;</a>
+    </article>
 
-    <a href="dispatch.html" class="game-card">
-      <div class="card-art art-dispatch"><span style="font-size:3.2rem;">🎛️</span></div>
-      <div class="card-body">
-        <h2 class="card-title"><span>🎛️ Dispatch Operator</span><span class="badge-new" style="background:#16a34a;">New</span></h2>
-        <p class="card-desc">Operate air gates, lock lap bars, hit dual dispatch buttons &amp; manage block zones for max PPH!</p>
-        <div class="play-pill" style="background:#16a34a;">Enter Control Booth →</div>
+    <article class="game-card">
+      <div>
+        <span class="tag">Daily Challenge</span>
+        <h2>Coaster Trivia &amp; Stats</h2>
+        <p>Answer today's coaster engineering question below to build your daily streak and earn operator points.</p>
       </div>
-    </a>
+      <button class="play-btn" onclick="document.getElementById('dailyCard').scrollIntoView({behavior:'smooth'})">Jump to Daily Question &darr;</button>
+    </article>
 
-    <a href="debates.html" class="game-card">
-      <div class="card-art art-debates"><span style="font-size:3.2rem;">⚖️</span></div>
-      <div class="card-body">
-        <h2 class="card-title"><span>⚖️ Coaster Debates</span><span class="badge-new" style="background:#f43f5e;">40</span></h2>
-        <p class="card-desc">Pick a side across 40 theme park dilemmas and see what % of coaster fans agree with you!</p>
-        <div class="play-pill" style="background:#f43f5e;">Settle Debates →</div>
+    <article class="game-card">
+      <div>
+        <span class="tag tag-green">Live Sync</span>
+        <h2>Operator Profile &amp; Ranks</h2>
+        <p>Your username and best PPH shift scores sync automatically across Coastillion and the Top 25 Dispatch Leaderboard.</p>
       </div>
-    </a>
+      <button class="play-btn" onclick="openProfileModal()">Edit Operator Name</button>
+    </article>
+  </section>
 
-    <a href="coastle.html" class="game-card">
-      <div class="card-art art-coastle"><span style="font-size:3.2rem;">🎯</span></div>
-      <div class="card-body">
-        <h2 class="card-title"><span>🎯 Coastle</span><span class="badge-new" style="background:#16a34a;">250</span></h2>
-        <p class="card-desc">Pick from 250 coasters to deduce the mystery ride in 6 tries using height, speed &amp; park clues!</p>
-        <div class="play-pill" style="background:#16a34a;">Play Coastle →</div>
-      </div>
-    </a>
-
-    <a href="connections.html" class="game-card">
-      <div class="card-art art-conn"><span style="font-size:3.2rem;">🧩</span></div>
-      <div class="card-body">
-        <h2 class="card-title"><span>🧩 Coaster Connections</span><span class="badge-new" style="background:#0284c7;">Modes</span></h2>
-        <p class="card-desc">Group 16 coaster &amp; theme park terms into 4 hidden categories across Easy, Medium &amp; Hard modes!</p>
-        <div class="play-pill" style="background:#0284c7;">Play Connections →</div>
-      </div>
-    </a>
-
-    <a href="higherlower.html" class="game-card">
-      <div class="card-art art-hl"><span style="font-size:3.2rem;">⚡</span></div>
-      <div class="card-body">
-        <h2 class="card-title"><span>⚡ Coaster Higher/Lower</span><span class="badge-new" style="background:#7c3aed;">Streak</span></h2>
-        <p class="card-desc">Compare coaster heights, top speeds, and opening years to build an all-time streak!</p>
-        <div class="play-pill" style="background:#7c3aed;">Play Higher/Lower →</div>
-      </div>
-    </a>
-
-    <div class="game-card coming-soon">
-      <div class="card-art art-queue"><span style="font-size:3.2rem;">🎢</span></div>
-      <div class="card-body">
-        <h2 class="card-title"><span>🟢 Queue Line</span><span class="badge-new" style="background:#475569;">Soon</span></h2>
-        <p class="card-desc">Coming soon - live multiplayer theme park plaza &amp; cursor shop.</p>
-      </div>
+  <section class="daily-box" id="dailyCard">
+    <div class="daily-header">
+      <h3>Daily Coaster Engineering Check</h3>
+      <span style="font-size:.82rem;color:var(--muted);" id="dailyStatus">1 question per day</span>
     </div>
-  </main>
-
-  <footer>By ZachoThemeParks &bull; Version 3.2</footer>
-
-  <script>
-    const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
-    const WORDS_1 = ["Airtime","Ride","Coaster","Hyperia","Nemesis","Smiler","Stealth","Swarm","Oblivion","Wicker","Icon","Valhalla","Maverick","Steel","Iron","VelociCoaster","Hagrid","Taron","Voltron","Silver","BlueFire","Wodan","Helix","Kondaa","Zadra","Untamed","Hakugei","Fury","Millennium","Orion","Leviathan","ElToro","Voyage","Phoenix","Banshee","Montu","Raptor","Alpengeist","Cheetah","Pantheon","Toutatis","Intamin","Vekoma","Mack","Gerstlauer","Arrow","Schwarzkopf","Zamperla","Premier","Maurer","Zierer","Gravity","Wooden","Hybrid","Inverted","Flying","Wing","Dive","Launch","Strata","Giga","Hyper","Mega","Kiddie","Looping","Vertical","Ejector","Floater","Laterals","Helix","Cobra","Corkscrew","ZeroG","Immelmann","TopHat","DropTrack","LiftHill","ChainLift","Rollback","Station","Dispatch","FrontRow","BackRow","NightRide","Credit","Marathon","FastTrack","QueueLine","BlockZone","TrimBrake","LapBar","Restraint","Thorpe","Alton","Europa","Efteling","Disney","Universal","Cedar","Busch","SixFlags","Blackpool","Paultons","Drayton","Chessington","Phantasialand","PortAventura","Liseberg","Tivoli","Energylandia","Walibi","Hershey","Dollywood","Knotts","Holiday","Lagoon","Knoebels","Kennywood"];
-    const WORDS_2 = ["Guy","Person","Monster","Lover","Fanatic","Enthusiast","Rider","Hunter","Legend","King","Queen","Maniac","Freak","Addict","Chaser","Master","Pro","Boss","Wizard","Nerd","Geek","Explorer","Tourist","Operator","Host","Mechanic","Engineer","Designer","Builder","Architect","Captain","Chief","Pilot","Driver","Astronaut","Ninja","Knight","Viking","Pirate","Ghost","Phantom","Demon","Dragon","Beast","Titan","Giant","Colossus","Hawk","Falcon","Viper","Cobra","Python","Scorpion","Mamba","Tiger","Panther","Wolf","Fox","Bear","Shark","Kraken","Yeti","Sasquatch","Champion","Hero","Star","Icon","Ace","Duke","Baron","Lord","Major","General","Commander","Professor","Doctor","Judge","Sheriff","Ranger","Scout","Nomad","Voyager","Traveler","Wanderer","Dreamer","Seeker","Collector","Counter","Tracker","Spotter","Critic","Reviewer","Vlogger","Creator","Streamer","Gamer","Player","Winner","Victor","Racer","Sprinter","Flyer","Diver","Climber","Dropper","Launcher","Spinner","Twister","Screamer","ThrillSeeker","Daredevil","Junkie","Buff","Nut","Fiend","Guru","Sage","Oracle","Phenom","Prodigy","Maverick","Rebel","Outlaw","Bandit","Rogue","Warrior","Gladiator","Samurai","Spartan","Trooper","Guardian","Sentinel"];
-
-    function checkChristmasSeason() {
-      const now = new Date();
-      if (now.getMonth() === 11 && now.getDate() >= 10 && now.getDate() <= 26) {
-        document.getElementById("coastillionSantaHat").style.display = "block";
-        document.getElementById("coastillionCardTitle").textContent = "🎅 Coastillion";
-        startSnowfall();
-      }
-    }
-
-    function startSnowfall() {
-      const canvas = document.getElementById("snowCanvas");
-      canvas.style.display = "block";
-      const ctx = canvas.getContext("2d");
-      let w = canvas.width = window.innerWidth;
-      let h = canvas.height = window.innerHeight;
-      window.addEventListener("resize", () => { w = canvas.width = window.innerWidth; h = canvas.height = window.innerHeight; });
-      const flakes = Array.from({ length: 75 }, () => ({ x: Math.random() * w, y: Math.random() * h, r: Math.random() * 2.8 + 1.2, vy: Math.random() * 1.1 + 0.45, vx: (Math.random() - 0.5) * 0.5, phase: Math.random() * Math.PI * 2 }));
-      function drawSnow() {
-        ctx.clearRect(0, 0, w, h);
-        ctx.fillStyle = document.body.classList.contains("dark") ? "rgba(255, 255, 255, 0.72)" : "rgba(148, 163, 184, 0.65)";
-        ctx.beginPath();
-        for (const f of flakes) {
-          f.y += f.vy; f.phase += 0.015; f.x += f.vx + Math.sin(f.phase) * 0.35;
-          if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
-          if (f.x > w + 5) f.x = -5;
-          if (f.x < -5) f.x = w + 5;
-          ctx.moveTo(f.x, f.y); ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
-        }
-        ctx.fill();
-        requestAnimationFrame(drawSnow);
-      }
-      requestAnimationFrame(drawSnow);
-    }
-
-    let p1 = WORDS_1[0], p2 = WORDS_2[0], p3 = "01";
-    function randItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
-    function randNum() { return String(Math.floor(Math.random() * 100)).padStart(2, "0"); }
-    function updatePreview() { document.getElementById("namePreviewBox").textContent = `${p1} ${p2} ${p3}`; }
-    function rollPart(n) { if (n === 1) p1 = randItem(WORDS_1); if (n === 2) p2 = randItem(WORDS_2); if (n === 3) p3 = randNum(); document.getElementById("nameErrorMsg").textContent = ""; updatePreview(); }
-    function rollAllParts() { p1 = randItem(WORDS_1); p2 = randItem(WORDS_2); p3 = randNum(); document.getElementById("nameErrorMsg").textContent = ""; updatePreview(); }
-
-    const cleanUrl = (window.location.host + window.location.pathname).replace(/\/index\.html$/, "").replace(/\/$/, "");
-    if (cleanUrl) { document.getElementById("liveUrlTitle").textContent = cleanUrl; document.title = cleanUrl + " - ZachoThemeParks"; }
-
-    function applyTheme() {
-      const isDark = (localStorage.getItem("airtime_theme") || "dark") === "dark";
-      document.body.classList.toggle("dark", isDark);
-      document.getElementById("themeToggle").textContent = isDark ? "☀️ Light Mode" : "🌙 Night Mode";
-    }
-    function toggleTheme() { localStorage.setItem("airtime_theme", document.body.classList.contains("dark") ? "light" : "dark"); applyTheme(); }
-    applyTheme();
-    checkChristmasSeason();
-
-    let deviceId = localStorage.getItem("coastillion_device_id");
-    if (!deviceId) { deviceId = "dev_" + Math.random().toString(36).slice(2) + Date.now(); localStorage.setItem("coastillion_device_id", deviceId); }
-    let playerUsername = localStorage.getItem("coastillion_username") || "";
-
-    function updateUsernameBadge() { document.getElementById("userBadgeBtn").textContent = playerUsername ? `👤 ${playerUsername}` : "👤 Roll Name"; }
-    function openUsernameModal() {
-      document.getElementById("nameErrorMsg").textContent = "";
-      if (playerUsername) {
-        const parts = playerUsername.split(" ");
-        if (parts.length === 3) { p1 = parts[0]; p2 = parts[1]; p3 = parts[2]; updatePreview(); }
-        else rollAllParts();
-      } else rollAllParts();
-      document.getElementById("usernameModal").classList.add("open");
-    }
-    function closeModal(id) { document.getElementById(id).classList.remove("open"); }
-
-    async function saveUsername() {
-      const candidate = `${p1} ${p2} ${p3}`;
-      const norm = candidate.toLowerCase().replace(/[^a-z0-9]/g, "");
-      const errEl = document.getElementById("nameErrorMsg");
-      errEl.textContent = "Checking availability...";
-      try {
-        const res = await fetch(`${FIREBASE_DB_URL}/usernames/${norm}.json`);
-        const owner = await res.json();
-        if (owner && owner !== deviceId) { errEl.textContent = "Someone already claimed that exact combo! Reroll one part."; return; }
-        await fetch(`${FIREBASE_DB_URL}/usernames/${norm}.json`, { method: "PUT", body: JSON.stringify(deviceId) });
-      } catch (e) {}
-      playerUsername = candidate;
-      localStorage.setItem("coastillion_username", playerUsername);
-      updateUsernameBadge();
-      closeModal("usernameModal");
-    }
-
-    async function loadGlobalRounds() {
-      try {
-        const v = await (await fetch(`${FIREBASE_DB_URL}/globalRounds.json`)).json();
-        document.getElementById("globalRoundsHome").textContent = `🌍 Global Coastillion Rounds Played: ${(typeof v === "number" ? v : 0).toLocaleString()}`;
-      } catch (e) {
-        document.getElementById("globalRoundsHome").textContent = "🌍 Global Coastillion Rounds Played: 0";
-      }
-    }
-
-    updateUsernameBadge();
-    if (!playerUsername) openUsernameModal();
-    loadGlobalRounds();
-  </script>
-</body>
-</html>
+    <div class="quiz-q" id="quizQuestion">Loading question...</div>
+    <div class="quiz-opts" id="quizOptions"></div>
+  </section>
+</main>
