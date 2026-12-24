@@ -8,15 +8,16 @@
     :root { --bg:#f8fafc; --card:#fff; --card-hover:#f1f5f9; --border:#e2e8f0; --text:#0f172a; --muted:#64748b; --accent:#f43f5e; --cyan:#0284c7; --gold:#d97706; --panel:#e2e8f0; --shadow:0 10px 25px rgba(0,0,0,.06); --shadow-hover:0 18px 35px rgba(0,0,0,.12); }
     body.dark { --bg:#0b1120; --card:#1e293b; --card-hover:#263349; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --panel:#0f172a; --shadow:0 10px 25px rgba(0,0,0,.35); --shadow-hover:0 18px 35px rgba(0,0,0,.55); }
     * { box-sizing:border-box; }
-    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; transition:background-color .25s,color .25s; }
+    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; transition:background-color .25s,color .25s; overflow-x:hidden; }
+    #snowCanvas { position:fixed; inset:0; pointer-events:none; z-index:1; display:none; }
     .top-bar { position:fixed; top:0; left:0; right:0; padding:.85rem 1rem; display:flex; justify-content:space-between; align-items:center; z-index:100; pointer-events:none; gap:.5rem; }
     .pill-btn { pointer-events:auto; background:var(--card); color:var(--text); border:1.5px solid var(--border); padding:.48rem .9rem; border-radius:999px; font-weight:700; font-size:.84rem; cursor:pointer; box-shadow:var(--shadow); display:inline-flex; align-items:center; gap:.35rem; transition:transform .2s; }
     .pill-btn:hover { transform:scale(1.05); }
-    header { text-align:center; margin-top:4.6rem; margin-bottom:2.4rem; padding:0 1rem; max-width:92%; }
+    header { position:relative; z-index:2; text-align:center; margin-top:4.6rem; margin-bottom:2.4rem; padding:0 1rem; max-width:92%; }
     .site-logo { font-size:clamp(1.35rem,3.8vw,2.3rem); font-weight:900; letter-spacing:-.8px; margin:0; word-break:break-word; }
     .tagline { margin-top:.4rem; color:var(--muted); font-size:.98rem; font-weight:500; }
     .global-home-pill { display:inline-block; margin-top:.7rem; background:var(--card); border:1px solid var(--border); padding:.35rem .85rem; border-radius:999px; font-size:.82rem; font-weight:700; color:var(--cyan); box-shadow:var(--shadow); }
-    .games-grid { width:100%; max-width:920px; padding:0 1.25rem; display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:1.5rem; margin-bottom:4rem; }
+    .games-grid { position:relative; z-index:2; width:100%; max-width:920px; padding:0 1.25rem; display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:1.5rem; margin-bottom:4rem; }
     .game-card { background:var(--card); border:1.5px solid var(--border); border-radius:18px; overflow:hidden; text-decoration:none; color:var(--text); box-shadow:var(--shadow); display:flex; flex-direction:column; transition:transform .25s,box-shadow .25s,background-color .25s; }
     .game-card:hover:not(.coming-soon) { transform:translateY(-6px) scale(1.015); box-shadow:var(--shadow-hover); background:var(--card-hover); }
     .coming-soon { opacity:.72; cursor:default; }
@@ -32,7 +33,7 @@
     .badge-new { background:#f43f5e; color:#fff; font-size:.7rem; font-weight:800; padding:.2rem .55rem; border-radius:999px; text-transform:uppercase; }
     .card-desc { margin:0 0 1rem; font-size:.9rem; color:var(--muted); line-height:1.4; }
     .play-pill { margin-top:auto; text-align:center; background:#f43f5e; color:#fff; font-weight:800; font-size:.9rem; padding:.6rem 1rem; border-radius:10px; }
-    footer { margin-top:auto; padding:1.5rem; font-size:.82rem; color:var(--muted); text-align:center; }
+    footer { position:relative; z-index:2; margin-top:auto; padding:1.5rem; font-size:.82rem; color:var(--muted); text-align:center; }
     .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:200; align-items:center; justify-content:center; padding:1rem; }
     .modal-backdrop.open { display:flex; }
     .modal-box { background:var(--card); color:var(--text); border:1.5px solid var(--border); border-radius:16px; max-width:440px; width:100%; padding:1.3rem; box-shadow:0 20px 45px rgba(0,0,0,.45); }
@@ -50,6 +51,8 @@
   </style>
 </head>
 <body>
+
+  <canvas id="snowCanvas"></canvas>
 
   <div class="top-bar">
     <button class="pill-btn" id="themeToggle" onclick="toggleTheme()">🌙 Night Mode</button>
@@ -90,10 +93,16 @@
           <path d="M 35 105 L 35 38 A 25 25 0 0 1 85 38 C 85 65, 72 85, 75 105" fill="none" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
           <line x1="35" y1="38" x2="35" y2="105" stroke="#f43f5e" stroke-width="5" stroke-linecap="round"/>
           <rect x="26" y="48" width="18" height="12" rx="3" fill="#fbbf24"/>
+          <!-- Santa Hat (automatically appears every Dec 10 - Dec 26) -->
+          <g id="coastillionSantaHat" style="display:none;">
+            <polygon points="27,48 43,48 31,32" fill="#ef4444"/>
+            <rect x="25" y="45" width="20" height="4.5" rx="2.2" fill="#ffffff"/>
+            <circle cx="30" cy="31" r="3.2" fill="#ffffff"/>
+          </g>
         </svg>
       </div>
       <div class="card-body">
-        <h2 class="card-title"><span>🎢 Coastillion</span><span class="badge-new">Daily</span></h2>
+        <h2 class="card-title"><span id="coastillionCardTitle">🎢 Coastillion</span><span class="badge-new">Daily</span></h2>
         <p class="card-desc">Climb the vertical lift hill with rarer theme park answers. Hit 100 ft to plunge over the top!</p>
         <div class="play-pill">Play Coastillion →</div>
       </div>
@@ -144,12 +153,65 @@
     </div>
   </main>
 
-  <footer>By ZachoThemeParks &bull; Version 2.9</footer>
+  <footer>By ZachoThemeParks &bull; Version 3.0</footer>
 
   <script>
     const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
     const WORDS_1 = ["Airtime","Ride","Coaster","Hyperia","Nemesis","Smiler","Stealth","Swarm","Oblivion","Wicker","Icon","Valhalla","Maverick","Steel","Iron","VelociCoaster","Hagrid","Taron","Voltron","Silver","BlueFire","Wodan","Helix","Kondaa","Zadra","Untamed","Hakugei","Fury","Millennium","Orion","Leviathan","ElToro","Voyage","Phoenix","Banshee","Montu","Raptor","Alpengeist","Cheetah","Pantheon","Toutatis","Intamin","Vekoma","Mack","Gerstlauer","Arrow","Schwarzkopf","Zamperla","Premier","Maurer","Zierer","Gravity","Wooden","Hybrid","Inverted","Flying","Wing","Dive","Launch","Strata","Giga","Hyper","Mega","Kiddie","Looping","Vertical","Ejector","Floater","Laterals","Helix","Cobra","Corkscrew","ZeroG","Immelmann","TopHat","DropTrack","LiftHill","ChainLift","Rollback","Station","Dispatch","FrontRow","BackRow","NightRide","Credit","Marathon","FastTrack","QueueLine","BlockZone","TrimBrake","LapBar","Restraint","Thorpe","Alton","Europa","Efteling","Disney","Universal","Cedar","Busch","SixFlags","Blackpool","Paultons","Drayton","Chessington","Phantasialand","PortAventura","Liseberg","Tivoli","Energylandia","Walibi","Hershey","Dollywood","Knotts","Holiday","Lagoon","Knoebels","Kennywood"];
     const WORDS_2 = ["Guy","Person","Monster","Lover","Fanatic","Enthusiast","Rider","Hunter","Legend","King","Queen","Maniac","Freak","Addict","Chaser","Master","Pro","Boss","Wizard","Nerd","Geek","Explorer","Tourist","Operator","Host","Mechanic","Engineer","Designer","Builder","Architect","Captain","Chief","Pilot","Driver","Astronaut","Ninja","Knight","Viking","Pirate","Ghost","Phantom","Demon","Dragon","Beast","Titan","Giant","Colossus","Hawk","Falcon","Viper","Cobra","Python","Scorpion","Mamba","Tiger","Panther","Wolf","Fox","Bear","Shark","Kraken","Yeti","Sasquatch","Champion","Hero","Star","Icon","Ace","Duke","Baron","Lord","Major","General","Commander","Professor","Doctor","Judge","Sheriff","Ranger","Scout","Nomad","Voyager","Traveler","Wanderer","Dreamer","Seeker","Collector","Counter","Tracker","Spotter","Critic","Reviewer","Vlogger","Creator","Streamer","Gamer","Player","Winner","Victor","Racer","Sprinter","Flyer","Diver","Climber","Dropper","Launcher","Spinner","Twister","Screamer","ThrillSeeker","Daredevil","Junkie","Buff","Nut","Fiend","Guru","Sage","Oracle","Phenom","Prodigy","Maverick","Rebel","Outlaw","Bandit","Rogue","Warrior","Gladiator","Samurai","Spartan","Trooper","Guardian","Sentinel"];
+
+    // Seasonal Christmas Event: Active every December 10 through December 26
+    function checkChristmasSeason() {
+      const now = new Date();
+      const month = now.getMonth(); // 11 = December
+      const day = now.getDate();
+      if (month === 11 && day >= 10 && day <= 26) {
+        document.getElementById("coastillionSantaHat").style.display = "block";
+        document.getElementById("coastillionCardTitle").textContent = "🎅 Coastillion";
+        startSnowfall();
+      }
+    }
+
+    function startSnowfall() {
+      const canvas = document.getElementById("snowCanvas");
+      canvas.style.display = "block";
+      const ctx = canvas.getContext("2d");
+      let w = canvas.width = window.innerWidth;
+      let h = canvas.height = window.innerHeight;
+      window.addEventListener("resize", () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+      });
+
+      const flakes = Array.from({ length: 75 }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: Math.random() * 2.8 + 1.2,
+        vy: Math.random() * 1.1 + 0.45,
+        vx: (Math.random() - 0.5) * 0.5,
+        phase: Math.random() * Math.PI * 2
+      }));
+
+      function drawSnow() {
+        ctx.clearRect(0, 0, w, h);
+        const isDark = document.body.classList.contains("dark");
+        ctx.fillStyle = isDark ? "rgba(255, 255, 255, 0.72)" : "rgba(148, 163, 184, 0.65)";
+        ctx.beginPath();
+        for (const f of flakes) {
+          f.y += f.vy;
+          f.phase += 0.015;
+          f.x += f.vx + Math.sin(f.phase) * 0.35;
+          if (f.y > h + 5) { f.y = -5; f.x = Math.random() * w; }
+          if (f.x > w + 5) f.x = -5;
+          if (f.x < -5) f.x = w + 5;
+          ctx.moveTo(f.x, f.y);
+          ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        }
+        ctx.fill();
+        requestAnimationFrame(drawSnow);
+      }
+      requestAnimationFrame(drawSnow);
+    }
 
     let p1 = WORDS_1[0], p2 = WORDS_2[0], p3 = "01";
     function randItem(arr) { return arr[Math.floor(Math.random() * arr.length)]; }
@@ -174,6 +236,7 @@
     }
     function toggleTheme() { localStorage.setItem("airtime_theme", document.body.classList.contains("dark") ? "light" : "dark"); applyTheme(); }
     applyTheme();
+    checkChristmasSeason();
 
     let deviceId = localStorage.getItem("coastillion_device_id");
     if (!deviceId) { deviceId = "dev_" + Math.random().toString(36).slice(2) + Date.now(); localStorage.setItem("coastillion_device_id", deviceId); }
