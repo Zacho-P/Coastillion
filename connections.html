@@ -1,0 +1,303 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coaster Connections v2.6 - ZachoThemeParks</title>
+  <style>
+    :root { --bg:#f1f5f9; --card:#fff; --panel:#e2e8f0; --border:#cbd5e1; --accent:#f43f5e; --cyan:#0284c7; --gold:#d97706; --text:#0f172a; --muted:#475569; }
+    body.dark { --bg:#0b1120; --card:#1e293b; --panel:#0f172a; --border:#334155; --accent:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --text:#f8fafc; --muted:#94a3b8; }
+    * { box-sizing:border-box; transition:background-color .15s,color .15s,border-color .15s; }
+    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:4.3rem 1rem 2rem; display:flex; flex-direction:column; align-items:center; min-height:100vh; }
+    .top-bar { position:fixed; top:0; left:0; right:0; padding:.7rem 1rem; display:flex; justify-content:space-between; align-items:center; z-index:50; pointer-events:none; gap:.4rem; flex-wrap:wrap; }
+    .top-group { display:flex; gap:.4rem; pointer-events:auto; flex-wrap:wrap; }
+    .pill-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:.4rem .8rem; border-radius:999px; font-weight:700; font-size:.82rem; cursor:pointer; text-decoration:none; }
+    .pill-gold { border-color:var(--gold); color:var(--gold); }
+    .wrap { max-width:620px; width:100%; text-align:center; }
+    h1 { margin:0; font-size:1.85rem; color:var(--cyan); }
+    .streak-bar { display:flex; justify-content:center; gap:.75rem; margin:.5rem 0 1rem; flex-wrap:wrap; }
+    .stat-pill { background:var(--card); border:1.5px solid var(--border); padding:.35rem .85rem; border-radius:999px; font-weight:800; font-size:.85rem; }
+    .toast-msg { min-height:1.5rem; font-weight:800; font-size:.9rem; color:var(--gold); margin-bottom:.5rem; }
+    .solved-stack { display:flex; flex-direction:column; gap:.55rem; margin-bottom:.55rem; }
+    .solved-banner { border-radius:12px; padding:.85rem 1rem; color:#0f172a; font-weight:800; text-align:center; animation:popIn .25s ease; }
+    .solved-banner .cat-title { font-size:.96rem; text-transform:uppercase; letter-spacing:.4px; margin-bottom:.2rem; }
+    .solved-banner .cat-items { font-size:.85rem; font-weight:700; opacity:.9; }
+    .lvl-0 { background:#fde047; }
+    .lvl-1 { background:#4ade80; }
+    .lvl-2 { background:#38bdf8; }
+    .lvl-3 { background:#c084fc; }
+    @keyframes popIn { from{transform:scale(.94);opacity:0;} to{transform:scale(1);opacity:1;} }
+    .grid { display:grid; grid-template-columns:repeat(4,1fr); gap:.55rem; margin-bottom:1rem; }
+    .tile { background:var(--card); border:2px solid var(--border); border-radius:12px; min-height:74px; padding:.45rem; display:flex; align-items:center; justify-content:center; font-weight:800; font-size:clamp(.76rem,2.3vw,.92rem); cursor:pointer; user-select:none; line-height:1.2; }
+    .tile:hover { border-color:var(--cyan); }
+    .tile.selected { background:var(--cyan); color:#0f172a; border-color:var(--cyan); transform:translateY(-2px); }
+    .tile.shake { animation:shake .35s; border-color:var(--accent); }
+    @keyframes shake { 0%,100%{transform:translateX(0);} 25%{transform:translateX(-6px);} 75%{transform:translateX(6px);} }
+    .mistakes-row { display:flex; align-items:center; justify-content:center; gap:.5rem; margin-bottom:.9rem; font-weight:700; font-size:.9rem; color:var(--muted); }
+    .dot { width:13px; height:13px; border-radius:50%; background:var(--accent); display:inline-block; }
+    .dot.used { background:var(--border); opacity:.35; }
+    .controls { display:flex; justify-content:center; gap:.55rem; flex-wrap:wrap; }
+    .btn { background:var(--card); color:var(--text); border:1.5px solid var(--border); padding:.62rem 1.1rem; border-radius:999px; font-weight:800; font-size:.88rem; cursor:pointer; }
+    .btn:disabled { opacity:.4; cursor:not-allowed; }
+    .btn-primary { background:var(--accent); color:#fff; border-color:var(--accent); }
+    .btn-next { background:var(--cyan); color:#0f172a; border-color:var(--cyan); }
+    .credit { margin-top:1.5rem; font-size:.78rem; color:var(--muted); }
+    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:200; align-items:center; justify-content:center; padding:1rem; }
+    .modal-backdrop.open { display:flex; }
+    .modal-box { background:var(--card); color:var(--text); border:1.5px solid var(--border); border-radius:16px; max-width:430px; width:100%; padding:1.25rem; max-height:85vh; display:flex; flex-direction:column; }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.65rem; }
+    .modal-header h2 { margin:0; font-size:1.2rem; color:var(--gold); }
+    .close-modal { background:var(--panel); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.28rem .6rem; font-weight:700; cursor:pointer; }
+    .lb-list { overflow-y:auto; display:flex; flex-direction:column; gap:.38rem; }
+    .lb-row { display:flex; justify-content:space-between; align-items:center; background:var(--panel); padding:.5rem .75rem; border-radius:8px; font-size:.88rem; }
+    .lb-row.me { border:1.5px solid var(--cyan); }
+    .lb-rank { font-weight:800; width:2.1rem; color:var(--gold); }
+    .lb-name { flex:1; font-weight:700; text-align:left; }
+    .lb-score { font-weight:800; color:var(--cyan); }
+  </style>
+</head>
+<body class="dark">
+
+<div class="top-bar">
+  <div class="top-group">
+    <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">☀️ Light</button>
+    <a class="pill-btn" href="index.html">← Hub</a>
+  </div>
+  <div class="top-group">
+    <span class="pill-btn" id="userBadgeBtn">👤 Guest</span>
+    <button class="pill-btn pill-gold" onclick="openLeaderboard()">🏆 Streak Top 25</button>
+  </div>
+</div>
+
+<div class="modal-backdrop" id="lbModal" onclick="if(event.target===this) this.classList.remove('open')">
+  <div class="modal-box">
+    <div class="modal-header">
+      <h2>🏆 Connections Streak Top 25</h2>
+      <button class="close-modal" onclick="document.getElementById('lbModal').classList.remove('open')">✕</button>
+    </div>
+    <div style="font-size:.82rem;color:var(--muted);margin-bottom:.6rem;">Endless random boards — highest unbroken streak wins!</div>
+    <div class="lb-list" id="lbList"></div>
+  </div>
+</div>
+
+<div class="wrap">
+  <h1>🧩 Coaster Connections</h1>
+  <div class="streak-bar">
+    <span class="stat-pill" style="color:var(--cyan)" id="streakPill">🔥 Streak: 0</span>
+    <span class="stat-pill" style="color:var(--gold)" id="bestPill">⭐ Best Streak: 0</span>
+  </div>
+
+  <div class="toast-msg" id="toastMsg">Group 4 matching theme park or coaster terms!</div>
+  <div class="solved-stack" id="solvedStack"></div>
+  <div class="grid" id="boardGrid"></div>
+
+  <div class="mistakes-row" id="mistakesRow">
+    <span>Mistakes remaining:</span>
+    <span class="dot"></span><span class="dot"></span><span class="dot"></span><span class="dot"></span>
+  </div>
+
+  <div class="controls" id="controlsRow">
+    <button class="btn" onclick="shuffleTiles()">🔀 Shuffle</button>
+    <button class="btn" onclick="deselectAll()">Deselect All</button>
+    <button class="btn btn-primary" id="submitBtn" disabled onclick="submitGroup()">Submit</button>
+  </div>
+
+  <div class="credit">By ZachoThemeParks &bull; Version 2.6</div>
+</div>
+
+<script>
+  const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
+  const CATEGORIES = [
+    { level: 0, title: "Thorpe Park Coasters", items: ["Hyperia", "Stealth", "The Swarm", "Colossus"] },
+    { level: 0, title: "Alton Towers Coasters", items: ["The Smiler", "Wicker Man", "Oblivion", "TH13TEEN"] },
+    { level: 0, title: "Chessington Coasters", items: ["Vampire", "Dragon's Fury", "Mandrill Mayhem", "Rattlesnake"] },
+    { level: 0, title: "Blackpool Pleasure Beach Rides", items: ["The Big One", "Icon", "Grand National", "Valhalla"] },
+    { level: 0, title: "Walt Disney World Parks", items: ["Magic Kingdom", "EPCOT", "Animal Kingdom", "Hollywood Studios"] },
+    { level: 0, title: "Universal Orlando Coasters", items: ["VelociCoaster", "Hagrid's", "Incredible Hulk", "Stardust Racers"] },
+    { level: 1, title: "B&M Dive Coasters", items: ["SheiKra", "Griffon", "Valravn", "Baron 1898"] },
+    { level: 1, title: "RMC Hybrid Coasters", items: ["Steel Vengeance", "Iron Gwazi", "Zadra", "Untamed"] },
+    { level: 1, title: "Intamin Giga & Strata Coasters", items: ["Millennium Force", "Kingda Ka", "Red Force", "Intimidator 305"] },
+    { level: 1, title: "Mack Launch Coasters", items: ["Blue Fire", "Helix", "Voltron Nevera", "Copperhead Strike"] },
+    { level: 1, title: "Cedar Point Coasters", items: ["Maverick", "GateKeeper", "Magnum XL-200", "Raptor"] },
+    { level: 1, title: "Europa-Park Coasters", items: ["Silver Star", "Wodan", "Euro-Mir", "Arthur"] },
+    { level: 2, title: "Roller Coaster Inversions", items: ["Cobra Roll", "Zero-G Roll", "Immelmann", "Corkscrew"] },
+    { level: 2, title: "Roller Coaster Elements", items: ["Top Hat", "Camelback", "Block Brake", "Bunny Hop"] },
+    { level: 2, title: "Defunct UK Coasters", items: ["Corkscrew", "Black Hole", "The Ultimate", "Megafobia"] },
+    { level: 2, title: "Spinning Coasters", items: ["Spinball Whizzer", "Time Traveler", "Crush's Coaster", "Ride to Happiness"] },
+    { level: 2, title: "Beyond-Vertical Drop Coasters", items: ["Saw - The Ride", "Takabisha", "TMNT Shellraiser", "Cannibal"] },
+    { level: 3, title: "Coasters Named After Colors", items: ["Black Mamba", "Silver Bullet", "White Lightning", "Gold Striker"] },
+    { level: 3, title: "Coasters With Numbers in Name", items: ["Fury 325", "X2", "Top Thrill 2", "Steel Dragon 2000"] },
+    { level: 3, title: "Vekoma Flying / Suspended Coasters", items: ["F.L.Y.", "Infusion", "Kumali", "Hals-über-Kopf"] },
+    { level: 3, title: "Gerstlauer Infinity & Euro-Fighters", items: ["Karacho", "HangTime", "Mystery Mine", "Der Schwur des Kärnan"] },
+    { level: 3, title: "Coasters With Reverse Launches", items: ["Pantheon", "Toutatis", "Ice Breaker", "Mr. Freeze"] }
+  ];
+
+  function applyTheme() {
+    const d = (localStorage.getItem("airtime_theme") || "dark") === "dark";
+    document.body.classList.toggle("dark", d);
+    document.getElementById("themeBtn").textContent = d ? "☀️ Light" : "🌙 Dark";
+  }
+  function toggleTheme() { localStorage.setItem("airtime_theme", document.body.classList.contains("dark") ? "light" : "dark"); applyTheme(); }
+  applyTheme();
+
+  let deviceId = localStorage.getItem("coastillion_device_id") || ("dev_" + Math.random().toString(36).slice(2));
+  let playerUsername = localStorage.getItem("coastillion_username") || ("Guest-" + deviceId.slice(-4));
+  let bestStreak = Number(localStorage.getItem("conn_best_streak") || "0");
+  document.getElementById("userBadgeBtn").textContent = `👤 ${playerUsername}`;
+  document.getElementById("bestPill").textContent = `⭐ Best Streak: ${bestStreak}`;
+
+  let streak = 0, mistakesLeft = 4, activeGroups = [], remainingTiles = [], selected = [], solvedGroups = [], boardOver = false;
+
+  function pickRandomBoard() {
+    const usedTerms = new Set();
+    const chosen = [];
+    for (let lvl = 0; lvl < 4; lvl++) {
+      const pool = CATEGORIES.filter(c => c.level === lvl && c.items.every(it => !usedTerms.has(it)));
+      const pick = pool[Math.floor(Math.random() * pool.length)];
+      pick.items.forEach(it => usedTerms.add(it));
+      chosen.push(pick);
+    }
+    return chosen;
+  }
+
+  function startNewBoard() {
+    boardOver = false;
+    mistakesLeft = 4;
+    selected = [];
+    solvedGroups = [];
+    activeGroups = pickRandomBoard();
+    remainingTiles = activeGroups.flatMap(g => g.items.map(text => ({ text, title: g.title, level: g.level })));
+    shuffleArray(remainingTiles);
+    document.getElementById("toastMsg").textContent = "Group 4 matching theme park or coaster terms!";
+    document.getElementById("controlsRow").innerHTML = `
+      <button class="btn" onclick="shuffleTiles()">🔀 Shuffle</button>
+      <button class="btn" onclick="deselectAll()">Deselect All</button>
+      <button class="btn btn-primary" id="submitBtn" disabled onclick="submitGroup()">Submit</button>
+    `;
+    renderAll();
+  }
+
+  function shuffleArray(arr) {
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+  }
+
+  function shuffleTiles() { shuffleArray(remainingTiles); renderGrid(); }
+  function deselectAll() { selected = []; renderGrid(); }
+
+  function toggleTile(text) {
+    if (boardOver) return;
+    if (selected.includes(text)) selected = selected.filter(x => x !== text);
+    else if (selected.length < 4) selected.push(text);
+    renderGrid();
+  }
+
+  function renderSolved() {
+    document.getElementById("solvedStack").innerHTML = solvedGroups.map(g =>
+      `<div class="solved-banner lvl-${g.level}"><div class="cat-title">${g.title}</div><div class="cat-items">${g.items.join(" • ")}</div></div>`
+    ).join("");
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById("boardGrid");
+    grid.innerHTML = remainingTiles.map(t => {
+      const sel = selected.includes(t.text) ? "selected" : "";
+      return `<div class="tile ${sel}" data-text="${t.text.replace(/"/g, "&quot;")}" onclick="toggleTile(this.dataset.text)">${t.text}</div>`;
+    }).join("");
+    const sub = document.getElementById("submitBtn");
+    if (sub) sub.disabled = selected.length !== 4;
+  }
+
+  function renderMistakes() {
+    const dots = [0,1,2,3].map(i => `<span class="dot ${i >= mistakesLeft ? "used" : ""}"></span>`).join("");
+    document.getElementById("mistakesRow").innerHTML = `<span>Mistakes remaining:</span>${dots}`;
+  }
+
+  function renderAll() { renderSolved(); renderGrid(); renderMistakes(); }
+
+  async function syncStreakLeaderboard(val) {
+    if (val > bestStreak) {
+      bestStreak = val;
+      localStorage.setItem("conn_best_streak", String(bestStreak));
+      document.getElementById("bestPill").textContent = `⭐ Best Streak: ${bestStreak}`;
+    }
+    if (bestStreak <= 0) return;
+    try {
+      const res = await fetch(`${FIREBASE_DB_URL}/connections_leaderboard/${deviceId}.json`);
+      const existing = await res.json();
+      if (!existing || bestStreak > existing.streak) {
+        await fetch(`${FIREBASE_DB_URL}/connections_leaderboard/${deviceId}.json`, {
+          method: "PUT",
+          body: JSON.stringify({ id: deviceId, name: playerUsername, streak: bestStreak, ts: Date.now() })
+        });
+      }
+    } catch (e) {}
+  }
+
+  function submitGroup() {
+    if (selected.length !== 4 || boardOver) return;
+    const match = activeGroups.find(g => g.items.every(it => selected.includes(it)));
+    if (match) {
+      solvedGroups.push(match);
+      remainingTiles = remainingTiles.filter(t => !selected.includes(t.text));
+      selected = [];
+      document.getElementById("toastMsg").textContent = `✅ Solved: ${match.title}!`;
+      renderAll();
+
+      if (solvedGroups.length === 4) {
+        boardOver = true;
+        streak++;
+        document.getElementById("streakPill").textContent = `🔥 Streak: ${streak}`;
+        syncStreakLeaderboard(streak);
+        document.getElementById("toastMsg").textContent = `🎉 Board Cleared! Streak: ${streak}`;
+        document.getElementById("controlsRow").innerHTML = `<button class="btn btn-next" onclick="startNewBoard()">➡️ Next Random Board</button>`;
+      }
+      return;
+    }
+
+    // Check if 3 of 4 match any group
+    const oneAway = activeGroups.some(g => g.items.filter(it => selected.includes(it)).length === 3);
+    mistakesLeft--;
+    renderMistakes();
+    document.querySelectorAll(".tile.selected").forEach(el => { el.classList.add("shake"); setTimeout(() => el.classList.remove("shake"), 360); });
+
+    if (mistakesLeft <= 0) {
+      boardOver = true;
+      streak = 0;
+      document.getElementById("streakPill").textContent = `🔥 Streak: 0`;
+      solvedGroups = [...activeGroups];
+      remainingTiles = [];
+      selected = [];
+      renderAll();
+      document.getElementById("toastMsg").textContent = "💥 Out of mistakes! Streak reset to 0.";
+      document.getElementById("controlsRow").innerHTML = `<button class="btn btn-primary" onclick="startNewBoard()">🔄 Play Again</button>`;
+    } else {
+      document.getElementById("toastMsg").textContent = oneAway ? "🤏 One away! 3 of your 4 tiles belong together." : "❌ Not a group — try again!";
+    }
+  }
+
+  async function openLeaderboard() {
+    const box = document.getElementById("lbList");
+    box.innerHTML = `<div style="text-align:center;padding:1rem;color:var(--muted);">Loading streaks...</div>`;
+    document.getElementById("lbModal").classList.add("open");
+    let entries = [];
+    try {
+      const data = await (await fetch(`${FIREBASE_DB_URL}/connections_leaderboard.json`)).json();
+      if (data) entries = Object.values(data);
+    } catch (e) {}
+    entries.sort((a, b) => b.streak - a.streak || a.ts - b.ts);
+    const top25 = entries.slice(0, 25);
+    if (!top25.length) { box.innerHTML = `<div style="text-align:center;padding:1.2rem;color:var(--muted);">No streaks yet — clear a board to claim #1!</div>`; return; }
+    box.innerHTML = top25.map((it, i) => {
+      const m = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `#${i + 1}`;
+      const me = it.id === deviceId || it.name === playerUsername;
+      return `<div class="lb-row ${me ? "me" : ""}"><span class="lb-rank">${m}</span><span class="lb-name">${it.name}</span><span class="lb-score">🔥 ${it.streak}</span></div>`;
+    }).join("");
+  }
+
+  startNewBoard();
+</script>
+</body>
+</html>
