@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dispatch Operator v3.2 - ZachoThemeParks</title>
+  <title>Dispatch Operator v3.3 - ZachoThemeParks</title>
   <style>
     :root { --bg:#090d16; --panel:#111827; --console:#1e293b; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --green:#22c55e; --red:#ef4444; --yellow:#eab308; --cyan:#38bdf8; --gold:#fbbf24; }
     * { box-sizing:border-box; user-select:none; }
@@ -14,9 +14,8 @@
     .pill-gold { border-color:var(--gold); color:var(--gold); }
     .wrap { max-width:960px; width:100%; }
 
-    /* PLC MONITOR SCREEN */
     .plc-screen { background:#060a12; border:3px solid #334155; border-radius:18px; padding:1rem; box-shadow:inset 0 0 30px rgba(0,0,0,.9), 0 12px 30px rgba(0,0,0,.5); position:relative; overflow:hidden; }
-    .plc-off-overlay { position:absolute; inset:0; background:#030508; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#475569; font-family:monospace; }
+    .plc-off-overlay { position:absolute; inset:0; background:#030508; z-index:20; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#64748b; font-family:monospace; }
     .plc-header { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #1e293b; padding-bottom:.6rem; margin-bottom:.75rem; flex-wrap:wrap; gap:.5rem; }
     .plc-title { font-family:monospace; font-size:1rem; font-weight:900; color:var(--cyan); letter-spacing:1px; }
     .telemetry-bar { display:flex; gap:.6rem; flex-wrap:wrap; }
@@ -26,14 +25,12 @@
     .status-banner.alarm { border-color:var(--red); color:#fff; background:#7f1d1d; animation:flashAlarm .5s infinite alternate; }
     @keyframes flashAlarm { from{opacity:1;} to{opacity:.65;} }
 
-    /* TRACK RADAR & STATION */
     .radar-grid { display:grid; grid-template-columns:1.45fr 1fr; gap:.85rem; }
     @media (max-width:740px) { .radar-grid { grid-template-columns:1fr; } }
     .track-box, .station-box { background:#0b1220; border:1.5px solid #1e293b; border-radius:12px; padding:.75rem; }
     .box-label { font-family:monospace; font-size:.72rem; color:var(--muted); text-transform:uppercase; letter-spacing:.8px; margin-bottom:.45rem; display:flex; justify-content:space-between; }
     svg#trackSvg { width:100%; height:175px; display:block; }
 
-    /* STATION VISUAL */
     .station-bay { display:flex; flex-direction:column; align-items:center; justify-content:center; min-height:175px; position:relative; }
     .gate-row { display:flex; gap:6px; margin-bottom:6px; }
     .air-gate { width:26px; height:6px; background:var(--red); border-radius:3px; transition:transform .25s, background .25s; }
@@ -44,40 +41,43 @@
     .seat.occupied { background:#1d4ed8; border-color:var(--cyan); }
     .seat.locked { background:#15803d; border-color:var(--green); }
     .seat.fault { background:#ca8a04; border-color:#fef08a; animation:pulseSeat .45s infinite alternate; }
-    @keyframes pulseSeat { from{transform:scale(1);} to{transform:scale(1.14);} }
+    @keyframes pulseSeat { from{transform:scale(1);} to{transform:scale(1.16);} }
     .queue-strip { margin-top:.65rem; font-family:monospace; font-size:.76rem; color:var(--cyan); }
 
-    /* PHYSICAL CONTROL CONSOLE */
     .console-deck { margin-top:1rem; background:linear-gradient(180deg,#1e293b,#0f172a); border:3px solid #475569; border-radius:20px; padding:1.1rem; box-shadow:0 16px 35px rgba(0,0,0,.65); display:grid; grid-template-columns:repeat(4,1fr); gap:.85rem; }
     @media (max-width:760px) { .console-deck { grid-template-columns:repeat(2,1fr); } }
     @media (max-width:460px) { .console-deck { grid-template-columns:1fr; } }
     .panel-module { background:#0b1120; border:1.5px solid #334155; border-radius:14px; padding:.75rem; display:flex; flex-direction:column; align-items:center; justify-content:space-between; gap:.55rem; }
     .mod-title { font-family:monospace; font-size:.72rem; font-weight:900; color:var(--muted); text-transform:uppercase; letter-spacing:.7px; text-align:center; }
 
-    /* TACTILE BUTTONS */
-    .hw-btn { width:100%; padding:.65rem .5rem; border-radius:10px; border:none; font-weight:900; font-size:.84rem; cursor:pointer; text-transform:uppercase; letter-spacing:.4px; box-shadow:0 4px 0 rgba(0,0,0,.55); transition:transform .08s, box-shadow .08s, filter .15s; }
-    .hw-btn:active:not(:disabled) { transform:translateY(3px); box-shadow:0 1px 0 rgba(0,0,0,.55); }
-    .hw-btn:disabled { opacity:.38; cursor:not-allowed; }
-    .btn-pwr-on { background:#16a34a; color:#fff; }
-    .btn-pwr-off { background:#475569; color:#e2e8f0; }
-    .btn-gate-open { background:#0284c7; color:#fff; }
-    .btn-gate-close { background:#334155; color:#fff; }
-    .btn-bar-lock { background:#eab308; color:#0f172a; }
-    .btn-bar-unlock { background:#334155; color:#fff; }
-    .train-count-row { display:flex; gap:.35rem; width:100%; }
-    .tc-btn { flex:1; padding:.48rem 0; border-radius:8px; border:1.5px solid #334155; background:#1e293b; color:#94a3b8; font-weight:900; cursor:pointer; }
-    .tc-btn.active { border-color:var(--cyan); color:var(--cyan); background:rgba(56,189,248,.14); }
+    .hw-btn { width:100%; padding:.65rem .5rem; border-radius:10px; border:2px solid #1e293b; background:#151e30; color:#475569; font-weight:900; font-size:.82rem; cursor:pointer; text-transform:uppercase; letter-spacing:.4px; box-shadow:0 4px 0 #070b14; transition:all .15s; }
+    .hw-btn:active:not(:disabled) { transform:translateY(3px); box-shadow:0 1px 0 #070b14; }
+    .hw-btn:disabled { opacity:.45; cursor:not-allowed; }
 
-    /* DUAL DISPATCH & E-STOP */
+    .hw-btn.lit-green { background:radial-gradient(circle at 50% 30%,#4ade80,#16a34a); color:#052e16; border-color:#bbf7d0; animation:glowGreen 1s infinite alternate; }
+    .hw-btn.lit-cyan { background:radial-gradient(circle at 50% 30%,#38bdf8,#0284c7); color:#fff; border-color:#bae6fd; animation:glowCyan 1s infinite alternate; }
+    .hw-btn.lit-yellow { background:radial-gradient(circle at 50% 30%,#fde047,#eab308); color:#0f172a; border-color:#fef9c3; animation:glowYellow 1s infinite alternate; }
+    .hw-btn.lit-red { background:#7f1d1d; color:#fecaca; border-color:#ef4444; }
+    @keyframes glowGreen { from{box-shadow:0 4px 0 #052e16, 0 0 8px rgba(74,222,128,.4);} to{box-shadow:0 4px 0 #052e16, 0 0 22px rgba(74,222,128,.95);} }
+    @keyframes glowCyan { from{box-shadow:0 4px 0 #082f49, 0 0 8px rgba(56,189,248,.4);} to{box-shadow:0 4px 0 #082f49, 0 0 22px rgba(56,189,248,.95);} }
+    @keyframes glowYellow { from{box-shadow:0 4px 0 #422006, 0 0 8px rgba(250,204,21,.4);} to{box-shadow:0 4px 0 #422006, 0 0 22px rgba(250,204,21,.95);} }
+
+    .train-count-row { display:flex; gap:.35rem; width:100%; }
+    .tc-btn { flex:1; padding:.48rem 0; border-radius:8px; border:1.5px solid #334155; background:#151e30; color:#64748b; font-weight:900; cursor:pointer; }
+    .tc-btn.active { border-color:var(--cyan); color:#fff; background:#0284c7; box-shadow:0 0 12px rgba(56,189,248,.5); }
+
     .dispatch-zone { grid-column:1 / -1; background:#0b1120; border:2px solid #334155; border-radius:16px; padding:.9rem 1rem; display:flex; align-items:center; justify-content:space-between; gap:1rem; flex-wrap:wrap; }
-    .disp-btn { width:128px; height:76px; border-radius:50px; border:4px solid #14532d; background:radial-gradient(circle at 35% 30%,#4ade80,#16a34a); color:#052e16; font-weight:900; font-size:.92rem; cursor:pointer; box-shadow:0 6px 0 #052e16, 0 0 18px rgba(34,197,94,.25); transition:transform .08s, filter .15s; }
-    .disp-btn.primed { border-color:#fef08a; box-shadow:0 6px 0 #052e16, 0 0 24px rgba(250,204,21,.75); transform:scale(1.04); }
-    .disp-btn:disabled { filter:grayscale(.85) brightness(.55); cursor:not-allowed; box-shadow:0 4px 0 #052e16; }
+    .disp-btn { width:136px; height:76px; border-radius:50px; border:4px solid #1e293b; background:#151e30; color:#475569; font-weight:900; font-size:.9rem; cursor:pointer; box-shadow:0 6px 0 #070b14; transition:all .15s; }
+    .disp-btn:disabled { cursor:not-allowed; }
+    .disp-btn.lit-dispatch { border-color:#bbf7d0; background:radial-gradient(circle at 35% 30%,#4ade80,#16a34a); color:#052e16; animation:glowGreen .85s infinite alternate; }
+    .disp-btn.primed { border-color:#fef08a; background:radial-gradient(circle at 35% 30%,#fde047,#eab308); color:#0f172a; box-shadow:0 6px 0 #422006, 0 0 26px rgba(250,204,21,.95); transform:scale(1.05); }
+
     .estop-cluster { display:flex; flex-direction:column; align-items:center; gap:.45rem; }
-    .estop-btn { width:84px; height:84px; border-radius:50%; border:5px solid #facc15; background:radial-gradient(circle at 35% 30%,#f87171,#dc2626); color:#fff; font-weight:900; font-size:.86rem; cursor:pointer; box-shadow:0 6px 0 #7f1d1d, 0 0 20px rgba(239,68,68,.4); }
+    .estop-btn { width:84px; height:84px; border-radius:50%; border:5px solid #facc15; background:radial-gradient(circle at 35% 30%,#f87171,#dc2626); color:#fff; font-weight:900; font-size:.86rem; cursor:pointer; box-shadow:0 6px 0 #7f1d1d, 0 0 18px rgba(239,68,68,.55); }
     .estop-btn:active { transform:translateY(4px); box-shadow:0 2px 0 #7f1d1d; }
-    .reset-btn { background:#38bdf8; color:#0f172a; border:none; padding:.38rem .85rem; border-radius:8px; font-weight:900; font-size:.75rem; cursor:pointer; }
-    .reset-btn:disabled { opacity:.35; cursor:not-allowed; }
+    .reset-btn { background:#151e30; color:#475569; border:1.5px solid #334155; padding:.38rem .85rem; border-radius:8px; font-weight:900; font-size:.75rem; cursor:pointer; }
+    .reset-btn:disabled { cursor:not-allowed; }
+    .reset-btn.lit-reset { background:#38bdf8; color:#0f172a; border-color:#bae6fd; animation:glowCyan .85s infinite alternate; }
 
     .credit { text-align:center; margin-top:1.2rem; font-size:.76rem; color:var(--muted); }
     .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.78); z-index:200; align-items:center; justify-content:center; padding:1rem; }
@@ -116,15 +116,14 @@
 </div>
 
 <div class="wrap">
-  <!-- PLC MONITOR -->
   <div class="plc-screen">
     <div class="plc-off-overlay" id="plcOffOverlay">
       <div style="font-size:1.3rem;font-weight:900;margin-bottom:.4rem;">[ SYSTEM POWERED DOWN ]</div>
-      <div>Turn Key Switch to <strong>POWER ON</strong> to start shift</div>
+      <div>Press the glowing <strong>POWER ON</strong> button below to start shift</div>
     </div>
 
     <div class="plc-header">
-      <div class="plc-title">⚙️ HYPER-BLITZ PLC v3.2</div>
+      <div class="plc-title">⚙️ HYPER-BLITZ PLC v3.3</div>
       <div class="telemetry-bar">
         <div class="tele-box" style="color:var(--cyan)" id="timerBox">SHIFT: 120s</div>
         <div class="tele-box" style="color:var(--green)" id="dispatchedBox">TRAINS: 0</div>
@@ -132,7 +131,7 @@
       </div>
     </div>
 
-    <div class="status-banner" id="statusBanner">SYSTEM READY — OPEN AIR GATES TO BOARD GUESTS</div>
+    <div class="status-banner" id="statusBanner">SYSTEM READY — PRESS LIT BUTTONS TO OPERATE</div>
 
     <div class="radar-grid">
       <div class="track-box">
@@ -141,9 +140,7 @@
           <span id="block1Badge" style="color:var(--green)">BLK 1: CLEAR</span>
         </div>
         <svg id="trackSvg" viewBox="0 0 420 175">
-          <!-- Circuit Path -->
           <path id="mainTrackPath" d="M 55 140 L 185 140 L 245 35 C 285 20, 355 35, 375 85 C 390 125, 340 140, 270 140 L 55 140 Z" fill="none" stroke="#1e293b" stroke-width="10" stroke-linejoin="round"/>
-          <!-- Block Zone Colored Overlays -->
           <line x1="40" y1="140" x2="145" y2="140" stroke="#38bdf8" stroke-width="5" stroke-linecap="round"/>
           <line x1="150" y1="140" x2="215" y2="90" stroke="#22c55e" stroke-width="5" stroke-linecap="round"/>
           <path d="M 218 85 L 245 35 C 285 20, 355 35, 375 85" fill="none" stroke="#a855f7" stroke-width="5" stroke-linecap="round"/>
@@ -171,18 +168,17 @@
             <div class="seat" onclick="fixSeat(4)">5</div><div class="seat" onclick="fixSeat(5)">6</div>
             <div class="seat" onclick="fixSeat(6)">7</div><div class="seat" onclick="fixSeat(7)">8</div>
           </div>
-          <div class="queue-strip" id="queueText">Waiting Guests: 24 • Click yellow seat if bar faults!</div>
+          <div class="queue-strip" id="queueText">Follow the glowing console buttons below!</div>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- CONTROL DESK -->
   <div class="console-deck">
     <div class="panel-module">
       <div class="mod-title">1. Main Power Key</div>
-      <button class="hw-btn btn-pwr-on" id="pwrOnBtn" onclick="setPower(true)">🔑 POWER ON</button>
-      <button class="hw-btn btn-pwr-off" id="pwrOffBtn" onclick="setPower(false)">⭕ POWER OFF</button>
+      <button class="hw-btn" id="pwrOnBtn" onclick="setPower(true)">🔑 POWER ON</button>
+      <button class="hw-btn" id="pwrOffBtn" onclick="setPower(false)">⭕ POWER OFF</button>
     </div>
 
     <div class="panel-module">
@@ -192,22 +188,21 @@
         <button class="tc-btn active" id="tc2" onclick="setTrainCount(2)">2</button>
         <button class="tc-btn" id="tc3" onclick="setTrainCount(3)">3</button>
       </div>
-      <div style="font-size:.72rem;color:var(--muted);text-align:center;">More trains = higher max PPH!</div>
+      <div style="font-size:.72rem;color:var(--muted);text-align:center;">Active trains on circuit</div>
     </div>
 
     <div class="panel-module">
       <div class="mod-title">3. Air Gates (Key: G)</div>
-      <button class="hw-btn btn-gate-open" id="openGateBtn" onclick="setGates(true)">🚪 OPEN GATES</button>
-      <button class="hw-btn btn-gate-close" id="closeGateBtn" onclick="setGates(false)">🔒 CLOSE GATES</button>
+      <button class="hw-btn" id="openGateBtn" onclick="setGates(true)">🚪 OPEN GATES</button>
+      <button class="hw-btn" id="closeGateBtn" onclick="setGates(false)">🔒 CLOSE GATES</button>
     </div>
 
     <div class="panel-module">
       <div class="mod-title">4. Restraints (Key: R)</div>
-      <button class="hw-btn btn-bar-lock" id="lockBarBtn" onclick="setBars(true)">🦺 LOCK BARS</button>
-      <button class="hw-btn btn-bar-unlock" id="unlockBarBtn" onclick="setBars(false)">🔓 UNLOCK BARS</button>
+      <button class="hw-btn" id="lockBarBtn" onclick="setBars(true)">🦺 LOCK BARS</button>
+      <button class="hw-btn" id="unlockBarBtn" onclick="setBars(false)">🔓 UNLOCK BARS</button>
     </div>
 
-    <!-- DUAL DISPATCH + E-STOP -->
     <div class="dispatch-zone">
       <button class="disp-btn" id="dispLeftBtn" onclick="pressDispatch('L')">DISPATCH L<br><span style="font-size:.7rem;">(Key: A)</span></button>
 
@@ -220,7 +215,7 @@
     </div>
   </div>
 
-  <div class="credit">Keys: [G] Toggle Gates • [R] Toggle Bars • [A] + [D] Dual Dispatch • [Space] E-Stop &bull; Version 3.2</div>
+  <div class="credit">Keys: [G] Toggle Gates • [R] Toggle Bars • [A] + [D] Dual Dispatch • [Space] E-Stop &bull; Version 3.3</div>
 </div>
 
 <script>
@@ -252,7 +247,7 @@
   let trainCount = 2;
   let gatesOpen = false;
   let barsLocked = false;
-  let seats = [0,0,0,0,0,0,0,0]; // 0=empty, 1=occupied, 2=locked, 3=fault
+  let seats = [0,0,0,0,0,0,0,0];
   let primedSide = null, primeTimer = null;
 
   let shiftTime = 120;
@@ -261,7 +256,6 @@
   let totalScore = 0;
   let stationWaitStart = Date.now();
 
-  // Train progress: 0 = parked in station, >0..1 = moving around circuit
   let trains = [
     { id: 1, progress: 0, color: "#38bdf8" },
     { id: 2, progress: 0.52, color: "#f43f5e" }
@@ -275,6 +269,7 @@
     if (n === 2) trains = [{ id: 1, progress: 0, color: "#38bdf8" }, { id: 2, progress: 0.52, color: "#f43f5e" }];
     if (n === 3) trains = [{ id: 1, progress: 0, color: "#38bdf8" }, { id: 2, progress: 0.36, color: "#f43f5e" }, { id: 3, progress: 0.70, color: "#fbbf24" }];
     resetStationTrain();
+    renderRadarTrains();
     updateUI();
   }
 
@@ -282,6 +277,7 @@
     gatesOpen = false;
     barsLocked = false;
     seats = [0,0,0,0,0,0,0,0];
+    document.querySelectorAll(".air-gate").forEach(g => g.classList.remove("open"));
     stationWaitStart = Date.now();
   }
 
@@ -301,7 +297,7 @@
 
   function setGates(open) {
     if (!powerOn || estopActive) return;
-    if (open && barsLocked) { setStatus("UNLOCK RESTRAINTS BEFORE OPENING GATES!", "warn"); return; }
+    if (open && barsLocked) { setStatus("UNLOCK RESTRAINTS FIRST!", "warn"); return; }
     const stTrain = trains.find(t => t.progress === 0);
     if (!stTrain) { setStatus("NO TRAIN IN STATION!", "warn"); return; }
     sfx("hiss");
@@ -312,7 +308,7 @@
 
   function setBars(lock) {
     if (!powerOn || estopActive) return;
-    if (lock && gatesOpen) { setStatus("CLOSE AIR GATES BEFORE LOCKING BARS!", "warn"); return; }
+    if (lock && gatesOpen) { setStatus("CLOSE AIR GATES FIRST!", "warn"); return; }
     const stTrain = trains.find(t => t.progress === 0);
     if (!stTrain) return;
     sfx("hiss");
@@ -320,7 +316,7 @@
     seats = seats.map(s => {
       if (!lock) return s > 0 ? 1 : 0;
       if (s === 0) return 0;
-      return Math.random() < 0.14 ? 3 : 2; // 14% chance a rider needs bar checked
+      return Math.random() < 0.08 ? 3 : 2;
     });
     updateUI();
   }
@@ -330,7 +326,7 @@
     if (seats[idx] === 3) {
       sfx("fix");
       seats[idx] = 2;
-      totalScore += 40;
+      totalScore += 50;
       updateUI();
     }
   }
@@ -338,13 +334,12 @@
   function triggerEstop() {
     sfx("alarm");
     estopActive = true;
-    document.getElementById("estopResetBtn").disabled = false;
     if (faultAlarmActive) {
       faultAlarmActive = false;
-      totalScore += 250;
-      setStatus("E-STOP HIT IN TIME! +250 SAFETY BONUS — PRESS RESET", "warn");
+      totalScore += 300;
+      setStatus("GREAT CATCH! +300 SAFETY BONUS — PRESS E-STOP RESET", "warn");
     } else {
-      setStatus("EMERGENCY STOP ACTIVATED — PRESS E-STOP RESET", "alarm");
+      setStatus("EMERGENCY STOP ACTIVE — PRESS GLOWING E-STOP RESET", "alarm");
     }
     updateUI();
   }
@@ -352,13 +347,12 @@
   function resetEstop() {
     sfx("click");
     estopActive = false;
-    document.getElementById("estopResetBtn").disabled = true;
     setStatus("E-STOP CLEARED — RESUME OPERATIONS", "ok");
     updateUI();
   }
 
   function isBlock1Clear() {
-    return !trains.some(t => t.progress > 0 && t.progress < 0.30);
+    return !trains.some(t => t.progress > 0 && t.progress < 0.24);
   }
 
   function canDispatch() {
@@ -382,7 +376,7 @@
       primedSide = side;
       updateUI();
       clearTimeout(primeTimer);
-      primeTimer = setTimeout(() => { primedSide = null; updateUI(); }, 950);
+      primeTimer = setTimeout(() => { primedSide = null; updateUI(); }, 1800);
     }
   }
 
@@ -392,13 +386,13 @@
     sfx("horn");
     const riders = seats.filter(s => s === 2).length;
     const secs = Math.max(2, (Date.now() - stationWaitStart) / 1000);
-    const speedBonus = Math.max(20, Math.round(180 - secs * 6));
-    totalScore += (riders * 25) + speedBonus;
+    const speedBonus = Math.max(40, Math.round(220 - secs * 5));
+    totalScore += (riders * 30) + speedBonus;
     trainsDispatched++;
     stTrain.progress = 0.01;
     barsLocked = false;
     seats = [0,0,0,0,0,0,0,0];
-    setStatus("TRAIN DISPATCHED! (" + riders + "/8 RIDERS • +" + speedBonus + " SPEED BONUS)", "ok");
+    setStatus("DISPATCHED! " + riders + "/8 RIDERS (+" + speedBonus + " SPEED BONUS)", "ok");
     updateUI();
   }
 
@@ -410,17 +404,19 @@
 
   function updateUI() {
     const stTrain = trains.find(t => t.progress === 0);
+    const occupiedCount = seats.filter(s => s > 0).length;
+    const hasFault = seats.includes(3);
+    const blk1Clear = isBlock1Clear();
+
     document.getElementById("timerBox").textContent = "SHIFT: " + shiftTime + "s";
     document.getElementById("dispatchedBox").textContent = "TRAINS: " + trainsDispatched;
     document.getElementById("pphBox").textContent = "SCORE: " + totalScore + " PPH";
 
-    const blk1Clear = isBlock1Clear();
     const b1 = document.getElementById("block1Badge");
     b1.textContent = blk1Clear ? "BLK 1: CLEAR" : "BLK 1: OCCUPIED";
     b1.style.color = blk1Clear ? "var(--green)" : "var(--red)";
 
     const rStat = document.getElementById("restraintStatus");
-    const hasFault = seats.includes(3);
     rStat.textContent = hasFault ? "BARS: CHECK SEAT!" : barsLocked ? "BARS: LOCKED" : "BARS: UNLOCKED";
     rStat.style.color = hasFault ? "var(--yellow)" : barsLocked ? "var(--green)" : "var(--red)";
 
@@ -432,46 +428,76 @@
       el.textContent = seats[i] === 3 ? "⚠️" : (i + 1);
     });
 
-    const ready = canDispatch();
+    const pwrOnBtn = document.getElementById("pwrOnBtn");
+    const pwrOffBtn = document.getElementById("pwrOffBtn");
+    const openGateBtn = document.getElementById("openGateBtn");
+    const closeGateBtn = document.getElementById("closeGateBtn");
+    const lockBarBtn = document.getElementById("lockBarBtn");
+    const unlockBarBtn = document.getElementById("unlockBarBtn");
+    const resetBtn = document.getElementById("estopResetBtn");
     const btnL = document.getElementById("dispLeftBtn");
     const btnR = document.getElementById("dispRightBtn");
-    btnL.disabled = !ready;
-    btnR.disabled = !ready;
-    btnL.classList.toggle("primed", ready && primedSide === "L");
-    btnR.classList.toggle("primed", ready && primedSide === "R");
 
-    if (powerOn && !estopActive && !faultAlarmActive) {
-      if (!stTrain) setStatus("WAITING FOR NEXT TRAIN TO ENTER STATION...", "warn");
-      else if (gatesOpen && seats.filter(s => s > 0).length < 8) setStatus("BOARDING GUESTS — WAIT FOR FULL TRAIN THEN CLOSE GATES", "ok");
-      else if (gatesOpen) setStatus("TRAIN FULL! CLOSE AIR GATES", "warn");
-      else if (!barsLocked) setStatus("GATES CLOSED — LOCK RESTRAINTS", "warn");
-      else if (hasFault) setStatus("YELLOW BAR ALERT — CLICK THE FLASHING SEAT!", "warn");
-      else if (!blk1Clear) setStatus("HOLDING — BLOCK 1 OCCUPIED AHEAD", "warn");
-      else setStatus("ALL CLEAR! PRESS BOTH DISPATCH BUTTONS (A + D)", "ok");
+    [pwrOnBtn, pwrOffBtn, openGateBtn, closeGateBtn, lockBarBtn, unlockBarBtn].forEach(b => {
+      b.className = "hw-btn";
+    });
+    resetBtn.className = "reset-btn";
+    resetBtn.disabled = !estopActive;
+
+    if (!powerOn) {
+      pwrOnBtn.classList.add("lit-green");
+    } else {
+      pwrOffBtn.classList.add("lit-red");
     }
-  }
 
-  // Boarding & Track Simulation Loop
-  setInterval(() => {
-    if (!powerOn || estopActive || !shiftActive) return;
-
-    // Board guests if gates are open
-    const stTrain = trains.find(t => t.progress === 0);
-    if (stTrain && gatesOpen) {
-      const emptyIdx = seats.findIndex(s => s === 0);
-      if (emptyIdx !== -1) {
-        seats[emptyIdx] = 1;
-        sfx("click");
+    if (estopActive) {
+      resetBtn.classList.add("lit-reset");
+    } else if (powerOn && stTrain && !faultAlarmActive) {
+      if (!gatesOpen && !barsLocked && occupiedCount === 0) {
+        openGateBtn.classList.add("lit-cyan");
+      } else if (gatesOpen && occupiedCount >= 8) {
+        closeGateBtn.classList.add("lit-cyan");
+      } else if (!gatesOpen && occupiedCount > 0 && !barsLocked) {
+        lockBarBtn.classList.add("lit-yellow");
+      } else if (barsLocked && occupiedCount === 0) {
+        unlockBarBtn.classList.add("lit-yellow");
       }
     }
 
-    // Move active trains on track with block-zone protection
+    const ready = canDispatch();
+    btnL.disabled = !ready;
+    btnR.disabled = !ready;
+    btnL.className = "disp-btn" + (ready ? (primedSide === "L" ? " primed" : " lit-dispatch") : "");
+    btnR.className = "disp-btn" + (ready ? (primedSide === "R" ? " primed" : " lit-dispatch") : "");
+
+    if (powerOn && !estopActive && !faultAlarmActive) {
+      if (!stTrain) setStatus("NEXT TRAIN APPROACHING STATION...", "warn");
+      else if (!gatesOpen && !barsLocked && occupiedCount === 0) setStatus("PRESS LIT 'OPEN GATES' TO BOARD GUESTS", "ok");
+      else if (gatesOpen && occupiedCount < 8) setStatus("GUESTS BOARDING (" + occupiedCount + "/8)...", "ok");
+      else if (gatesOpen) setStatus("TRAIN FULL — PRESS LIT 'CLOSE GATES'", "warn");
+      else if (!barsLocked) setStatus("GATES CLOSED — PRESS LIT 'LOCK BARS'", "warn");
+      else if (hasFault) setStatus("YELLOW LAP BAR — CLICK THE FLASHING SEAT!", "warn");
+      else if (!blk1Clear) setStatus("HOLDING — BLOCK 1 OCCUPIED AHEAD", "warn");
+      else setStatus("READY TO LAUNCH — PRESS BOTH LIT DISPATCH BUTTONS!", "ok");
+    }
+  }
+
+  setInterval(() => {
+    if (!powerOn || estopActive || !shiftActive) return;
+
+    const stTrain = trains.find(t => t.progress === 0);
+    if (stTrain && gatesOpen) {
+      for (let k = 0; k < 2; k++) {
+        const emptyIdx = seats.findIndex(s => s === 0);
+        if (emptyIdx !== -1) { seats[emptyIdx] = 1; sfx("click"); }
+      }
+    }
+
     trains.forEach(t => {
       if (t.progress > 0) {
-        let speed = t.progress < 0.28 ? 0.022 : t.progress < 0.72 ? 0.017 : 0.015;
-        // Block check before entering station (0.94 -> 0)
+        let speed = t.progress < 0.24 ? 0.028 : t.progress < 0.72 ? 0.022 : 0.020;
         if (t.progress > 0.90 && trains.some(other => other.id !== t.id && other.progress === 0)) {
-          speed = 0; // Stacked on final brakes!
+          speed = 0;
         }
         t.progress += speed;
         if (t.progress >= 1) {
@@ -481,18 +507,16 @@
       }
     });
 
-    // Random sensor fault alarm (~3% per tick when trains moving)
-    if (!faultAlarmActive && trains.some(t => t.progress > 0.2) && Math.random() < 0.025) {
+    if (!faultAlarmActive && trains.some(t => t.progress > 0.25) && Math.random() < 0.012) {
       faultAlarmActive = true;
       sfx("alarm");
-      setStatus("⚠️ BLOCK SENSOR FAULT! HIT RED E-STOP IMMEDIATELY!", "alarm");
+      setStatus("⚠️ SENSOR FAULT! HIT RED E-STOP FOR +300 BONUS!", "alarm");
     }
 
     renderRadarTrains();
     updateUI();
-  }, 350);
+  }, 300);
 
-  // Shift Countdown Timer
   setInterval(() => {
     if (!powerOn || !shiftActive) return;
     shiftTime--;
@@ -503,7 +527,7 @@
       document.getElementById("plcOffOverlay").innerHTML =
         '<div style="font-size:1.35rem;font-weight:900;color:var(--gold);margin-bottom:.4rem;">🏁 SHIFT COMPLETE!</div>' +
         '<div style="font-size:1.05rem;color:#fff;margin-bottom:.75rem;">Dispatched ' + trainsDispatched + ' Trains &bull; Final Score: ' + totalScore + ' PPH</div>' +
-        '<div style="font-size:.85rem;">Turn <strong>POWER ON</strong> to start a new shift!</div>';
+        '<div style="font-size:.85rem;">Press the glowing <strong>POWER ON</strong> button to start a new shift!</div>';
       syncScore(totalScore);
     }
     updateUI();
