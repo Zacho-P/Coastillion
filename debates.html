@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Coaster Debates v3.0 - ZachoThemeParks</title>
+  <title>Coaster Debates v3.1 - ZachoThemeParks</title>
   <style>
     :root { --bg:#f8fafc; --card:#fff; --panel:#e2e8f0; --border:#cbd5e1; --left:#f43f5e; --right:#0284c7; --gold:#d97706; --text:#0f172a; --muted:#475569; }
     body.dark { --bg:#0b1120; --card:#1e293b; --panel:#0f172a; --border:#334155; --left:#f43f5e; --right:#38bdf8; --gold:#fbbf24; --text:#f8fafc; --muted:#94a3b8; }
@@ -62,7 +62,7 @@
 
 <div class="wrap">
   <h1>⚖️ Coaster Debates</h1>
-  <div class="subtitle">Scroll down and click your side — 100% real votes from coaster fans!</div>
+  <div class="subtitle">Scroll down and click your side — your progress &amp; live global votes save automatically!</div>
 
   <div class="feed" id="debatesFeed"></div>
 
@@ -72,7 +72,7 @@
     <button class="redo-btn" onclick="redoAll()">🔄 Redo All Debates</button>
   </div>
 
-  <div class="credit">By ZachoThemeParks &bull; Version 3.0</div>
+  <div class="credit">By ZachoThemeParks &bull; Version 3.1</div>
 </div>
 
 <script>
@@ -128,14 +128,57 @@
   function toggleTheme() { localStorage.setItem("airtime_theme", document.body.classList.contains("dark") ? "light" : "dark"); applyTheme(); }
   applyTheme();
 
-  let deviceId = localStorage.getItem("coastillion_device_id") || ("dev_" + Math.random().toString(36).slice(2));
+  let deviceId = localStorage.getItem("coastillion_device_id");
+  if (!deviceId) { deviceId = "dev_" + Math.random().toString(36).slice(2) + Date.now(); localStorage.setItem("coastillion_device_id", deviceId); }
   let playerUsername = localStorage.getItem("coastillion_username") || ("Guest-" + deviceId.slice(-4));
   document.getElementById("userBadgeBtn").textContent = "👤 " + playerUsername;
 
+  // Load saved votes from localStorage so selections persist across refreshes
   let votedMap = {};
+  try {
+    const saved = JSON.parse(localStorage.getItem("debates_my_votes") || "{}");
+    if (saved && typeof saved === "object") votedMap = saved;
+  } catch (e) {}
 
-  function renderFeed() {
-    votedMap = {};
+  let allLiveVotes = {};
+
+  function saveLocalVotes() {
+    try { localStorage.setItem("debates_my_votes", JSON.stringify(votedMap)); } catch (e) {}
+  }
+
+  function applyVoteVisuals(qid, side, liveA, liveB) {
+    const cardA = document.getElementById("cardA_" + qid);
+    const cardB = document.getElementById("cardB_" + qid);
+    if (!cardA || !cardB) return;
+
+    cardA.classList.add("voted");
+    cardB.classList.add("voted");
+    (side === "a" ? cardA : cardB).classList.add(side === "a" ? "picked-left" : "picked-right");
+    document.getElementById("you" + (side === "a" ? "A_" : "B_") + qid).style.display = "inline-block";
+
+    const total = liveA + liveB;
+    const pctA = total > 0 ? Math.round((liveA / total) * 100) : (side === "a" ? 100 : 0);
+    const pctB = 100 - pctA;
+
+    const pctElA = document.getElementById("pctA_" + qid);
+    const pctElB = document.getElementById("pctB_" + qid);
+    pctElA.textContent = pctA + "%";
+    pctElB.textContent = pctB + "%";
+    pctElA.style.display = "block";
+    pctElB.style.display = "block";
+
+    requestAnimationFrame(() => {
+      document.getElementById("barA_" + qid).style.height = pctA + "%";
+      document.getElementById("barB_" + qid).style.height = pctB + "%";
+    });
+
+    const userPct = side === "a" ? pctA : pctB;
+    const displayTotal = Math.max(1, total);
+    document.getElementById("footer_" + qid).textContent =
+      (userPct >= 50 ? "🤝 " : "🔥 ") + userPct + "% of voters agree with you (" + displayTotal.toLocaleString() + " total real vote" + (displayTotal === 1 ? "" : "s") + ")";
+  }
+
+  async function renderFeed() {
     updateCounter();
     const feed = document.getElementById("debatesFeed");
     feed.innerHTML = DEBATES.map((q, i) =>
@@ -167,6 +210,20 @@
         '<div class="vote-footer" id="footer_' + q.id + '"></div>' +
       '</div>'
     ).join("");
+
+    // Fetch live Firebase totals so already-answered questions immediately restore with latest global %
+    try {
+      const data = await (await fetch(FIREBASE_DB_URL + "/debates_votes.json")).json();
+      if (data && typeof data === "object") allLiveVotes = data;
+    } catch (e) {}
+
+    Object.keys(votedMap).forEach(qid => {
+      const side = votedMap[qid];
+      const rec = allLiveVotes[qid] || {};
+      const liveA = Number(rec.a || (side === "a" ? 1 : 0));
+      const liveB = Number(rec.b || (side === "b" ? 1 : 0));
+      applyVoteVisuals(qid, side, liveA, liveB);
+    });
   }
 
   function updateCounter() {
@@ -175,21 +232,15 @@
     if (count === DEBATES.length) {
       document.getElementById("finalSummaryText").textContent = "🎉 You settled all 40 Coaster Debates!";
     } else {
-      document.getElementById("finalSummaryText").textContent = "Answered " + count + " of " + DEBATES.length + " debates so far";
+      document.getElementById("finalSummaryText").textContent = "Answered " + count + " of " + DEBATES.length + " debates so far (saved automatically)";
     }
   }
 
   async function castVote(qid, side) {
     if (votedMap[qid]) return;
     votedMap[qid] = side;
+    saveLocalVotes();
     updateCounter();
-
-    const cardA = document.getElementById("cardA_" + qid);
-    const cardB = document.getElementById("cardB_" + qid);
-    cardA.classList.add("voted");
-    cardB.classList.add("voted");
-    (side === "a" ? cardA : cardB).classList.add(side === "a" ? "picked-left" : "picked-right");
-    document.getElementById("you" + (side === "a" ? "A_" : "B_") + qid).style.display = "inline-block";
 
     let liveA = 0, liveB = 0;
     try {
@@ -199,36 +250,22 @@
     } catch (e) {}
 
     if (side === "a") liveA++; else liveB++;
+    allLiveVotes[qid] = { a: liveA, b: liveB };
+
+    // Optimistically show result immediately, then save to Firebase
+    applyVoteVisuals(qid, side, liveA, liveB);
 
     try {
-      fetch(FIREBASE_DB_URL + "/debates_votes/" + qid + ".json", {
+      await fetch(FIREBASE_DB_URL + "/debates_votes/" + qid + ".json", {
         method: "PUT",
         body: JSON.stringify({ a: liveA, b: liveB })
       });
     } catch (e) {}
-
-    const total = liveA + liveB;
-    const pctA = total > 0 ? Math.round((liveA / total) * 100) : 50;
-    const pctB = 100 - pctA;
-
-    const pctElA = document.getElementById("pctA_" + qid);
-    const pctElB = document.getElementById("pctB_" + qid);
-    pctElA.textContent = pctA + "%";
-    pctElB.textContent = pctB + "%";
-    pctElA.style.display = "block";
-    pctElB.style.display = "block";
-
-    requestAnimationFrame(() => {
-      document.getElementById("barA_" + qid).style.height = pctA + "%";
-      document.getElementById("barB_" + qid).style.height = pctB + "%";
-    });
-
-    const userPct = side === "a" ? pctA : pctB;
-    document.getElementById("footer_" + qid).textContent =
-      (userPct >= 50 ? "🤝 " : "🔥 ") + userPct + "% of voters agree with you (" + total.toLocaleString() + " total real vote" + (total === 1 ? "" : "s") + ")";
   }
 
   function redoAll() {
+    votedMap = {};
+    localStorage.removeItem("debates_my_votes");
     renderFeed();
     window.scrollTo({ top: 0, behavior: "smooth" });
   }
