@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dispatch Operator 3D v8.0 - ZachoThemeParks</title>
+  <title>Dispatch Operator 3D v9.0 - ZachoThemeParks</title>
   <style>
     :root { --bg:#070b12; --panel:#111827; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --green:#22c55e; --red:#ef4444; --yellow:#eab308; --cyan:#38bdf8; --gold:#fbbf24; }
     * { box-sizing:border-box; user-select:none; }
     body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); height:100vh; overflow:hidden; display:flex; flex-direction:column; }
 
-    .top-bar { position:fixed; top:0; left:0; right:0; padding:.6rem 1rem; display:flex; justify-content:space-between; align-items:center; z-index:60; pointer-events:none; gap:.4rem; flex-wrap:wrap; background:linear-gradient(180deg,rgba(7,11,18,.94),transparent); }
+    .top-bar { position:fixed; top:0; left:0; right:0; padding:.6rem 1rem; display:flex; justify-content:space-between; align-items:center; z-index:60; pointer-events:none; gap:.4rem; flex-wrap:wrap; background:linear-gradient(180deg,rgba(7,11,18,.95),transparent); }
     .top-group { display:flex; gap:.4rem; pointer-events:auto; flex-wrap:wrap; align-items:center; }
     .pill-btn { background:rgba(17,24,39,.92); color:var(--text); border:1px solid var(--border); padding:.4rem .85rem; border-radius:999px; font-weight:700; font-size:.82rem; cursor:pointer; text-decoration:none; }
     .pill-gold { border-color:var(--gold); color:var(--gold); }
@@ -18,7 +18,7 @@
     #scene3d { position:fixed; inset:0; width:100%; height:100%; z-index:1; display:block; }
 
     .window-hud { position:fixed; top:3.25rem; left:50%; transform:translateX(-50%); z-index:25; width:min(94%, 720px); pointer-events:none; }
-    .status-banner { width:100%; background:rgba(15,23,42,.94); border:2px solid #334155; border-radius:12px; padding:.5rem 1rem; font-family:monospace; font-size:.92rem; font-weight:900; text-align:center; color:var(--green); box-shadow:0 8px 24px rgba(0,0,0,.7); }
+    .status-banner { width:100%; background:rgba(15,23,42,.95); border:2px solid #334155; border-radius:12px; padding:.5rem 1rem; font-family:monospace; font-size:.92rem; font-weight:900; text-align:center; color:var(--green); box-shadow:0 8px 24px rgba(0,0,0,.75); }
     .status-banner.warn { border-color:var(--yellow); color:var(--yellow); }
     .status-banner.alarm { border-color:var(--red); color:#fff; background:rgba(127,29,29,.95); animation:flashAlarm .45s infinite alternate; }
     @keyframes flashAlarm { from{opacity:1;} to{opacity:.65;} }
@@ -27,13 +27,15 @@
     .operator-desk { position:relative; pointer-events:auto; width:100%; max-width:1240px; background:linear-gradient(180deg,#d1d5db 0%,#9ca3af 60%,#6b7280 100%); border-top:6px solid #f8fafc; border-left:5px solid #4b5563; border-right:5px solid #4b5563; border-radius:24px 24px 0 0; padding:.9rem 1.3rem 1.15rem; box-shadow:0 -20px 55px rgba(0,0,0,.9); transform:rotateX(9deg); transform-origin:bottom center; display:grid; grid-template-columns:1fr 1.65fr 1fr; gap:1.1rem; align-items:center; color:#0f172a; }
     @media (max-width:820px) {
       .operator-desk { grid-template-columns:1fr; transform:none; max-height:56vh; overflow-y:auto; padding:.7rem; gap:.65rem; }
-      .booth-mic { display:none; }
+      .booth-mic, .desk-clipboard { display:none; }
     }
 
     .booth-mic { position:absolute; top:-68px; left:23%; width:96px; height:82px; pointer-events:none; z-index:45; }
     .mic-base { position:absolute; bottom:6px; left:24px; width:48px; height:20px; background:linear-gradient(180deg,#334155,#0f172a); border:2px solid #94a3b8; border-radius:8px; box-shadow:0 5px 10px rgba(0,0,0,.7); }
     .mic-stalk { position:absolute; bottom:22px; left:22px; width:30px; height:46px; border-left:5px solid #1e293b; border-top:5px solid #1e293b; border-radius:18px 0 0 0; transform:rotate(-16deg); }
     .mic-head { position:absolute; top:2px; left:2px; width:24px; height:16px; background:radial-gradient(circle at 30% 30%,#94a3b8,#090d16); border:1.5px solid #cbd5e1; border-radius:8px; transform:rotate(-25deg); box-shadow:0 3px 8px rgba(0,0,0,.8); }
+
+    .desk-clipboard { position:absolute; top:10px; right:26.5%; width:56px; height:38px; background:#fef3c7; border:2px solid #92400e; border-radius:4px; transform:rotate(6deg); box-shadow:0 2px 5px rgba(0,0,0,.4); pointer-events:none; padding:4px; font-family:monospace; font-size:6px; color:#1e293b; font-weight:900; }
 
     .embedded-screen { background:#060a12; border:8px solid #1e293b; border-radius:14px; padding:.65rem; box-shadow:inset 0 0 24px #000, 0 6px 14px rgba(0,0,0,.6); position:relative; }
     .screen-off { position:absolute; inset:0; background:#030508; z-index:10; display:flex; flex-direction:column; align-items:center; justify-content:center; color:#64748b; font-family:monospace; font-size:.88rem; text-align:center; padding:.5rem; border-radius:7px; }
@@ -124,6 +126,7 @@
       <div class="mic-stalk"></div>
       <div class="mic-base"></div>
     </div>
+    <div class="desk-clipboard">RIDE LOG<br>OPS: OK<br>BLK: CLR</div>
 
     <div class="desk-cluster">
       <div class="ctrl-unit">
@@ -268,10 +271,20 @@
 
     exitingGuests = [];
     if (spawnExiters) {
-      for (let e = 0; e < 4; e++) {
+      // Multi-waypoint exit path: Step off left side -> walk forward around the exit chute barrier bar (z=9.8) -> turn left to x=-4.8 -> walk straight through the double EXIT doors (z=5.5, x=-6.4)!
+      for (let e = 0; e < 5; e++) {
+        const startZ = 2.0 + e * 1.5;
         exitingGuests.push({
-          x: -1.75 - e * 0.35,
-          z: 2.2 + e * 1.8,
+          x: -1.85,
+          z: startZ,
+          wpIdx: 0,
+          waypoints: [
+            [-2.45, startZ],
+            [-2.45, 10.35],
+            [-4.85, 10.35],
+            [-4.85, 5.5],
+            [-6.65, 5.5]
+          ],
           shirt: SHIRT_COLS[(e + 3) % SHIRT_COLS.length],
           pants: PANTS_COLS[(e + 1) % PANTS_COLS.length],
           skin: SKIN_COLS[(e + 2) % SKIN_COLS.length],
@@ -292,7 +305,7 @@
     { id: 2, progress: 0.54, color: "#f43f5e" }
   ];
 
-  initStationGuests(false);
+  initStationGuests(true);
   function setTrainCount(n) {
     sfx("click");
     trainCount = n;
@@ -300,7 +313,7 @@
     if (n === 1) trains = [{ id: 1, progress: 0, color: "#38bdf8" }];
     if (n === 2) trains = [{ id: 1, progress: 0, color: "#38bdf8" }, { id: 2, progress: 0.54, color: "#f43f5e" }];
     if (n === 3) trains = [{ id: 1, progress: 0, color: "#38bdf8" }, { id: 2, progress: 0.36, color: "#f43f5e" }, { id: 3, progress: 0.72, color: "#fbbf24" }];
-    resetStationTrain(false);
+    resetStationTrain(true);
     renderRadarTrains();
     updateUI();
   }
@@ -521,8 +534,25 @@
         }
       }
 
-      exitingGuests.forEach(eg => { eg.x -= dt * 1.15; });
-      exitingGuests = exitingGuests.filter(eg => eg.x > -5.5);
+      // Multi-waypoint exit walk: around the exit bar (z=10.35) and straight through the double EXIT doors!
+      exitingGuests.forEach(eg => {
+        if (eg.wpIdx < eg.waypoints.length) {
+          const target = eg.waypoints[eg.wpIdx];
+          const dx = target[0] - eg.x;
+          const dz = target[1] - eg.z;
+          const dist = Math.hypot(dx, dz);
+          const step = dt * 1.85;
+          if (dist <= step) {
+            eg.x = target[0];
+            eg.z = target[1];
+            eg.wpIdx++;
+          } else {
+            eg.x += (dx / dist) * step;
+            eg.z += (dz / dist) * step;
+          }
+        }
+      });
+      exitingGuests = exitingGuests.filter(eg => eg.wpIdx < eg.waypoints.length);
 
       trains.forEach(t => {
         if (t.progress > 0) {
@@ -623,10 +653,10 @@
     ctx.lineTo(pb.x, pb.y);
     ctx.strokeStyle = stroke;
     ctx.lineWidth = lw || 2;
+    ctx.lineCap = "round";
     ctx.stroke();
   }
 
-  // Draws crisp perspective-warped text directly onto any 3D wall surface!
   function wallText3D(text, pTopLeft, pTopRight, pBotLeft, color, fontSize) {
     const tl = proj(pTopLeft[0], pTopLeft[1], pTopLeft[2]);
     const tr = proj(pTopRight[0], pTopRight[1], pTopRight[2]);
@@ -644,19 +674,18 @@
   let smoothFloorY = 0.52;
   let smoothGateAngle = 0;
   let smoothBarAngle = 0.9;
+  let smoothExitDoorSwing = 0;
 
   function render3DBooth(now) {
-    ctx.fillStyle = "#1e293b";
+    ctx.fillStyle = "#182232";
     ctx.fillRect(0, 0, W, H);
 
-    // 1. FRONT END WALL, ROLL-UP DISPATCH DOOR & SIGNAL BEACONS
-    poly3D([[-6.4, 0.52, 14.5], [6.4, 0.52, 14.5], [6.4, 5.5, 14.5], [-6.4, 5.5, 14.5]], "#2d3a4f", "#475569", 2);
+    poly3D([[-6.4, 0.52, 14.5], [6.4, 0.52, 14.5], [6.4, 5.5, 14.5], [-6.4, 5.5, 14.5]], "#293548", "#475569", 2);
     poly3D([[-6.4, 0.52, 14.48], [6.4, 0.52, 14.48], [6.4, 2.05, 14.48], [-6.4, 2.05, 14.48]], "#7f1d1d", "#991b1b", 1.5);
-    for (let by = 0.8; by <= 1.9; by += 0.35) {
+    for (let by = 0.8; by <= 1.9; by += 0.32) {
       line3D([-6.4, by, 14.47], [6.4, by, 14.47], "rgba(15,23,42,0.4)", 1);
     }
 
-    // Steel Train Dispatch Roll-Up Door & Ribbed Drum
     poly3D([[-1.65, 0.0, 14.44], [1.65, 0.0, 14.44], [1.65, 3.35, 14.44], [-1.65, 3.35, 14.44]], "#020617", "#64748b", 3);
     poly3D([[-1.60, 2.85, 14.42], [1.60, 2.85, 14.42], [1.60, 3.32, 14.42], [-1.60, 3.32, 14.42]], "#475569", "#94a3b8", 1.5);
     for (let sy = 2.94; sy <= 3.26; sy += 0.08) {
@@ -669,7 +698,6 @@
       line3D([1.65, hy + 0.18, 14.44], [1.85, hy, 14.44], "#0f172a", 3);
     }
 
-    // Animated Dispatch Beacon & Block Signal Lights
     const blkClear = isBlock1Clear();
     const beaconFlash = Math.sin(now * 0.015) > 0;
     poly3D([[-2.18, 2.85, 14.42], [-1.95, 2.85, 14.42], [-1.95, 3.15, 14.42], [-2.18, 3.15, 14.42]], (canDispatch() && beaconFlash) ? "#facc15" : "#422006", "#94a3b8", 1.5);
@@ -677,7 +705,6 @@
     poly3D([[2.0, 2.88, 14.40], [2.17, 2.88, 14.40], [2.17, 3.08, 14.40], [2.0, 3.08, 14.40]], blkClear ? "#1e293b" : "#ef4444");
     poly3D([[2.0, 2.62, 14.40], [2.17, 2.62, 14.40], [2.17, 2.82, 14.40], [2.0, 2.82, 14.40]], blkClear ? "#22c55e" : "#1e293b");
 
-    // 2. LEFT & RIGHT STATION WALLS WITH WARM LIGHTING CONES & PERSPECTIVE SIGNAGE
     poly3D([[-6.4, 0.52, -1.5], [-6.4, 5.5, -1.5], [-6.4, 5.5, 14.5], [-6.4, 0.52, 14.5]], "#293548", "#475569", 2);
     poly3D([[-6.38, 0.52, -1.5], [-6.38, 2.05, -1.5], [-6.38, 2.05, 14.5], [-6.38, 0.52, 14.5]], "#7f1d1d", "#991b1b", 1.5);
     poly3D([[6.4, 0.52, -1.5], [6.4, 5.5, -1.5], [6.4, 5.5, 14.5], [6.4, 0.52, 14.5]], "#293548", "#475569", 2);
@@ -688,15 +715,21 @@
       poly3D([[6.36, 0.52, wz - 0.18], [6.36, 5.5, wz - 0.18], [6.36, 5.5, wz + 0.18], [6.36, 0.52, wz + 0.18]], "#475569");
     }
 
-    // Left Wall: Double Steel EXIT Doors + Panic Push-Bars + Perspective-Aligned Glowing EXIT Sign
-    poly3D([[-6.35, 0.52, 4.2], [-6.35, 2.85, 4.2], [-6.35, 2.85, 6.8], [-6.35, 0.52, 6.8]], "#0f172a", "#cbd5e1", 2.5);
-    line3D([-6.34, 0.52, 5.5], [-6.34, 2.85, 5.5], "#94a3b8", 2);
-    line3D([-6.33, 1.55, 4.35], [-6.33, 1.55, 5.38], "#e2e8f0", 3);
-    line3D([-6.33, 1.55, 5.62], [-6.33, 1.55, 6.65], "#e2e8f0", 3);
-    poly3D([[-6.32, 2.98, 4.4], [-6.32, 3.55, 4.4], [-6.32, 3.55, 6.6], [-6.32, 2.98, 6.6]], "#15803d", "#4ade80", 2.5);
-    wallText3D("<-- EXIT", [-6.30, 3.55, 6.6], [-6.30, 3.55, 4.4], [-6.30, 2.98, 6.6], "#ffffff", 24);
+    const guestAtDoor = exitingGuests.some(eg => eg.x < -5.1 && Math.abs(eg.z - 5.5) < 1.8);
+    smoothExitDoorSwing += ((guestAtDoor ? 0.95 : 0) - smoothExitDoorSwing) * 0.18;
+    poly3D([[-6.36, 0.52, 4.2], [-6.36, 2.85, 4.2], [-6.36, 2.85, 6.8], [-6.36, 0.52, 6.8]], "#020617", "#cbd5e1", 3);
+    const d1X = -6.34 - Math.sin(smoothExitDoorSwing) * 1.15;
+    const d1Z = 4.2 + Math.cos(smoothExitDoorSwing) * 1.28;
+    poly3D([[-6.34, 0.54, 4.2], [d1X, 0.54, d1Z], [d1X, 2.82, d1Z], [-6.34, 2.82, 4.2]], "#1e293b", "#94a3b8", 2);
+    line3D([-6.33, 1.55, 4.35], [d1X + 0.02, 1.55, d1Z - 0.1], "#f8fafc", 3.5);
+    const d2X = -6.34 - Math.sin(smoothExitDoorSwing) * 1.15;
+    const d2Z = 6.8 - Math.cos(smoothExitDoorSwing) * 1.28;
+    poly3D([[-6.34, 0.54, 6.8], [d2X, 0.54, d2Z], [d2X, 2.82, d2Z], [-6.34, 2.82, 6.8]], "#1e293b", "#94a3b8", 2);
+    line3D([-6.33, 1.55, 6.65], [d2X + 0.02, 1.55, d2Z + 0.1], "#f8fafc", 3.5);
 
-    // Right Wall: Detailed Ride Rules & Boarding Row Signboards
+    poly3D([[-6.32, 2.98, 4.45], [-6.32, 3.55, 4.45], [-6.32, 3.55, 6.55], [-6.32, 2.98, 6.55]], "#15803d", "#4ade80", 2.5);
+    wallText3D("<-- EXIT", [-6.30, 3.55, 6.55], [-6.30, 3.55, 4.45], [-6.30, 2.98, 6.55], "#ffffff", 26);
+
     const rightLabels = ["ROW 1-2", "ROW 3-4", "SAFETY"];
     let rIdx = 0;
     for (let pz = 2.0; pz <= 11.5; pz += 3.5) {
@@ -706,14 +739,12 @@
       rIdx++;
     }
 
-    // Overhead LED Status Sign above Tunnel
     poly3D([[-2.8, 3.55, 14.38], [2.8, 3.55, 14.38], [2.8, 4.25, 14.38], [-2.8, 4.25, 14.38]], "#020617", "#38bdf8", 2.5);
     const signPt = proj(0, 3.9, 14.35);
     ctx.fillStyle = estopActive ? "#ef4444" : canDispatch() ? "#22c55e" : "#38bdf8";
     ctx.font = "900 15px monospace";
     ctx.textAlign = "center";
     ctx.fillText(estopActive ? "E-STOP ACTIVE" : canDispatch() ? "ALL CLEAR - DISPATCH" : "BOARD RIGHT • EXIT LEFT", signPt.x, signPt.y + 5);
-    // 3. CONCRETE STATION PLATFORMS WITH OVERHEAD LIGHTING POOLS
     poly3D([[-6.4, 0.52, -1.5], [-1.35, 0.52, -1.5], [-1.35, 0.52, 14.5], [-6.4, 0.52, 14.5]], "#64748b", "#475569", 1.5);
     poly3D([[1.35, 0.52, -1.5], [6.4, 0.52, -1.5], [6.4, 0.52, 14.5], [1.35, 0.52, 14.5]], "#64748b", "#475569", 1.5);
     for (let z = -1.0; z <= 14; z += 1.5) {
@@ -727,38 +758,36 @@
     poly3D([[1.35, 0.54, -1.5], [1.62, 0.54, -1.5], [1.62, 0.54, 14.5], [1.35, 0.54, 14.5]], "#facc15");
     poly3D([[-1.62, 0.54, -1.5], [-1.35, 0.54, -1.5], [-1.35, 0.54, 14.5], [-1.62, 0.54, 14.5]], "#facc15");
 
-    // 4. LEFT EXIT GUARDRAILS & RIGHT QUEUE RAILS
-    line3D([-1.52, 1.45, 0.8], [-1.52, 1.45, 9.5], "#e2e8f0", 4);
-    line3D([-1.52, 1.02, 0.8], [-1.52, 1.02, 9.5], "#cbd5e1", 2.5);
+    line3D([-1.52, 1.46, 0.8], [-1.52, 1.46, 9.5], "#f1f5f9", 6);
+    line3D([-1.52, 1.02, 0.8], [-1.52, 1.02, 9.5], "#cbd5e1", 4);
     for (let ez = 0.8; ez <= 9.5; ez += 1.74) {
-      line3D([-1.52, 0.52, ez], [-1.52, 1.48, ez], "#f8fafc", 4.5);
+      line3D([-1.52, 0.52, ez], [-1.52, 1.50, ez], "#ffffff", 6.5);
     }
-    line3D([-3.4, 1.35, 1.5], [-3.4, 1.35, 9.5], "#cbd5e1", 3.5);
-    for (let qz = 1.5; qz <= 9.5; qz += 2.0) {
-      line3D([-3.4, 0.52, qz], [-3.4, 1.38, qz], "#94a3b8", 4);
+    line3D([-3.45, 1.38, 1.2], [-3.45, 1.38, 9.5], "#e2e8f0", 5.5);
+    line3D([-3.45, 0.96, 1.2], [-3.45, 0.96, 9.5], "#cbd5e1", 3.5);
+    for (let qz = 1.2; qz <= 9.5; qz += 2.07) {
+      line3D([-3.45, 0.52, qz], [-3.45, 1.42, qz], "#f8fafc", 6);
     }
-    line3D([3.65, 1.35, 0.8], [3.65, 1.35, 10.5], "#e2e8f0", 3.5);
+    line3D([3.65, 1.38, 0.8], [3.65, 1.38, 10.5], "#e2e8f0", 5.5);
     for (let qz = 0.8; qz <= 10.5; qz += 1.94) {
-      line3D([3.65, 0.52, qz], [3.65, 1.38, qz], "#cbd5e1", 4);
+      line3D([3.65, 0.52, qz], [3.65, 1.42, qz], "#f8fafc", 6);
     }
 
-    // 5. CENTER TRACK PIT + BRIGHT BLUE BOX SPINE, CROSS-TIES & SPINNING DRIVE TIRES
     poly3D([[-1.35, 0.0, -1.5], [1.35, 0.0, -1.5], [1.35, 0.0, 14.4], [-1.35, 0.0, 14.4]], "#0f172a");
     poly3D([[-0.94, 0.42, -1.5], [0.94, 0.42, -1.5], [0.94, 0.42, 14.4], [-0.94, 0.42, 14.4]], "#0284c7", "#38bdf8", 2);
     for (let tz = -1.2; tz <= 14.2; tz += 0.85) {
-      line3D([-0.86, 0.46, tz], [0.86, 0.46, tz], "#0369a1", 3.5);
+      line3D([-0.86, 0.46, tz], [0.86, 0.46, tz], "#0369a1", 4);
     }
-    line3D([-0.80, 0.52, -1.5], [-0.80, 0.52, 14.4], "#f8fafc", 5.5);
-    line3D([0.80, 0.52, -1.5], [0.80, 0.52, 14.4], "#f8fafc", 5.5);
+    line3D([-0.80, 0.52, -1.5], [-0.80, 0.52, 14.4], "#f8fafc", 6);
+    line3D([0.80, 0.52, -1.5], [0.80, 0.52, 14.4], "#f8fafc", 6);
     poly3D([[-0.34, 0.45, -1.5], [0.34, 0.45, -1.5], [0.34, 0.45, 14.4], [-0.34, 0.45, 14.4]], "#38bdf8");
     const wheelSpin = (powerOn && !estopActive) ? (now * 0.012) % 1 : 0;
     for (let wz = 0.4; wz <= 14.0; wz += 1.35) {
       poly3D([[-0.24, 0.50, wz - 0.28], [0.24, 0.50, wz - 0.28], [0.24, 0.50, wz + 0.28], [-0.24, 0.50, wz + 0.28]], "#090d16", "#475569", 1.5);
       const treadZ = wz - 0.22 + wheelSpin * 0.44;
-      line3D([-0.20, 0.52, treadZ], [0.20, 0.52, treadZ], "#cbd5e1", 2.2);
+      line3D([-0.20, 0.52, treadZ], [0.20, 0.52, treadZ], "#cbd5e1", 2.5);
     }
 
-    // 6. RETRACTABLE DROP-FLOOR PANELS
     const targetFloorY = floorLowered ? 0.04 : 0.50;
     smoothFloorY += (targetFloorY - smoothFloorY) * 0.16;
     if (!floorLowered) {
@@ -766,7 +795,6 @@
       poly3D([[0.85, smoothFloorY, 0.6], [1.32, smoothFloorY, 0.6], [1.32, smoothFloorY, 9.2], [0.85, smoothFloorY, 9.2]], "#475569", "#94a3b8", 1);
     }
 
-    // 7. GUESTS WALKING ON LEFT (EXITING) & RIGHT (BOARDING)
     exitingGuests.forEach((eg, idx) => {
       const stride = Math.sin(now * 0.016 + idx);
       const bob = Math.abs(Math.cos(now * 0.016 + idx)) * 0.05;
@@ -781,32 +809,29 @@
       const bob = isWalking ? Math.abs(Math.cos(now * 0.018)) * 0.05 : Math.abs(Math.sin(now * 0.004 + idx)) * 0.03;
       drawDetailedGuest(g.x, 0.52 + bob, g.z, g, false, stride);
     });
-
-    // 8. STAINLESS-STEEL SLATTED AIR GATES ON RIGHT PLATFORM
     const targetGateAngle = gatesOpen ? 1.18 : 0;
     smoothGateAngle += (targetGateAngle - smoothGateAngle) * 0.18;
     for (let row = 0; row < 4; row++) {
       const gz = 1.2 + row * 1.95;
-      line3D([1.52, 0.52, gz], [1.52, 1.56, gz], "#f8fafc", 5.5);
-      poly3D([[1.46, 1.54, gz - 0.06], [1.58, 1.54, gz - 0.06], [1.58, 1.62, gz + 0.06], [1.46, 1.62, gz + 0.06]], gatesOpen ? "#22c55e" : "#ef4444");
+      line3D([1.52, 0.52, gz], [1.52, 1.56, gz], "#ffffff", 7.5);
+      poly3D([[1.45, 1.54, gz - 0.07], [1.59, 1.54, gz - 0.07], [1.59, 1.63, gz + 0.07], [1.45, 1.63, gz + 0.07]], gatesOpen ? "#22c55e" : "#ef4444");
 
       const gateLen = 1.52;
       const rzEnd = gz + Math.cos(smoothGateAngle) * gateLen;
       const rxEnd = 1.52 + Math.sin(smoothGateAngle) * gateLen;
 
-      poly3D([[1.52, 0.70, gz], [rxEnd, 0.70, rzEnd], [rxEnd, 1.44, rzEnd], [1.52, 1.44, gz]], gatesOpen ? "rgba(34,197,94,0.25)" : "rgba(226,232,240,0.32)", gatesOpen ? "#4ade80" : "#f8fafc", 2.2);
-      line3D([1.52, 1.44, gz], [rxEnd, 1.44, rzEnd], "#f8fafc", 3.2);
-      line3D([1.52, 1.07, gz], [rxEnd, 1.07, rzEnd], "#cbd5e1", 2.2);
-      line3D([1.52, 0.70, gz], [rxEnd, 0.70, rzEnd], "#f8fafc", 3.2);
+      poly3D([[1.52, 0.70, gz], [rxEnd, 0.70, rzEnd], [rxEnd, 1.44, rzEnd], [1.52, 1.44, gz]], gatesOpen ? "rgba(34,197,94,0.25)" : "rgba(226,232,240,0.32)", gatesOpen ? "#4ade80" : "#f8fafc", 2.5);
+      line3D([1.52, 1.44, gz], [rxEnd, 1.44, rzEnd], "#ffffff", 4.5);
+      line3D([1.52, 1.07, gz], [rxEnd, 1.07, rzEnd], "#e2e8f0", 3.2);
+      line3D([1.52, 0.70, gz], [rxEnd, 0.70, rzEnd], "#ffffff", 4.5);
       for (let p = 1; p <= 4; p++) {
         const f = p / 5;
         const px = 1.52 + (rxEnd - 1.52) * f;
         const pz = gz + (rzEnd - gz) * f;
-        line3D([px, 0.70, pz], [px, 1.44, pz], "#f8fafc", 2);
+        line3D([px, 0.70, pz], [px, 1.44, pz], "#f8fafc", 3);
       }
     }
 
-    // 9. SOLID 3D COASTER TRAIN (BACK-TO-FRONT PAINTER ORDER SO HEADS NEVER GLITCH!)
     const targetBarAngle = barsOpen ? 0.9 : 0.0;
     smoothBarAngle += (targetBarAngle - smoothBarAngle) * 0.2;
 
@@ -819,14 +844,12 @@
       }
     });
 
-    // 10. STATION OVERHEAD STEEL TRUSSES & BRIGHT CEILING LIGHTS
     for (let rz = -0.5; rz <= 13.5; rz += 2.8) {
-      line3D([-6.4, 5.5, rz], [6.4, 5.5, rz], "#0f172a", 8);
-      line3D([-6.4, 4.95, rz], [6.4, 4.95, rz], "#475569", 3);
+      line3D([-6.4, 5.5, rz], [6.4, 5.5, rz], "#0f172a", 9);
+      line3D([-6.4, 4.95, rz], [6.4, 4.95, rz], "#475569", 4);
       poly3D([[-1.3, 4.90, rz - 0.22], [1.3, 4.90, rz - 0.22], [1.3, 4.90, rz + 0.22], [-1.3, 4.90, rz + 0.22]], "#fef08a", "#facc15", 1.5);
     }
 
-    // 11. CONTROL BOOTH WINDOW FRAME
     ctx.strokeStyle = "rgba(15, 23, 42, 0.94)";
     ctx.lineWidth = 14;
     ctx.strokeRect(0, 0, W, H * 0.85);
@@ -886,39 +909,43 @@
       const cz = zBase + row * 1.95;
       if (cz > 14.3) continue;
 
-      poly3D([[-0.88, 0.48, cz - 0.55], [-0.70, 0.48, cz - 0.55], [-0.70, 0.66, cz + 0.55], [-0.88, 0.66, cz + 0.55]], "#0f172a", "#94a3b8", 1);
-      poly3D([[0.70, 0.48, cz - 0.55], [0.88, 0.48, cz - 0.55], [0.88, 0.66, cz + 0.55], [0.70, 0.66, cz + 0.55]], "#0f172a", "#94a3b8", 1);
+      poly3D([[-0.88, 0.48, cz - 0.55], [-0.70, 0.48, cz - 0.55], [-0.70, 0.66, cz + 0.55], [-0.88, 0.66, cz + 0.55]], "#0f172a", "#94a3b8", 1.2);
+      poly3D([[0.70, 0.48, cz - 0.55], [0.88, 0.48, cz - 0.55], [0.88, 0.66, cz + 0.55], [0.70, 0.66, cz + 0.55]], "#0f172a", "#94a3b8", 1.2);
 
-      poly3D([[-0.78, 0.62, cz - 0.82], [0.78, 0.62, cz - 0.82], [0.78, 0.62, cz + 0.82], [-0.78, 0.62, cz + 0.82]], "#1e293b", "#64748b", 1.5);
-      poly3D([[-0.78, 0.62, cz - 0.82], [-0.78, 0.62, cz + 0.82], [-0.78, 1.06, cz + 0.82], [-0.78, 1.06, cz - 0.82]], "#be123c", "#fda4af", 1.2);
-      poly3D([[0.78, 0.62, cz - 0.82], [0.78, 0.62, cz + 0.82], [0.78, 1.06, cz + 0.82], [0.78, 1.06, cz - 0.82]], "#be123c", "#fda4af", 1.2);
+      poly3D([[-0.76, 0.62, cz - 0.80], [0.76, 0.62, cz - 0.80], [0.76, 0.62, cz + 0.82], [-0.76, 0.62, cz + 0.82]], "#1e293b", "#64748b", 1.5);
+      poly3D([[-0.76, 0.62, cz - 0.80], [-0.76, 0.62, cz + 0.82], [-0.72, 1.04, cz + 0.78], [-0.72, 1.02, cz - 0.76]], "#be123c", "#fda4af", 1.2);
+      poly3D([[0.76, 0.62, cz - 0.80], [0.76, 0.62, cz + 0.82], [0.72, 1.04, cz + 0.78], [0.72, 1.02, cz - 0.76]], "#be123c", "#fda4af", 1.2);
+      line3D([-0.74, 0.84, cz - 0.78], [-0.74, 0.85, cz + 0.80], "#f8fafc", 2.5);
+      line3D([0.74, 0.84, cz - 0.78], [0.74, 0.85, cz + 0.80], "#f8fafc", 2.5);
 
-      poly3D([[-0.78, 0.62, cz + 0.82], [0.78, 0.62, cz + 0.82], [0.78, 1.08, cz + 0.82], [-0.78, 1.08, cz + 0.82]], "#e11d48", "#fda4af", 1.5);
-      if (row === 3 && cz + 1.5 < 14.4) {
-        poly3D([[-0.78, 0.62, cz + 0.82], [0.78, 0.62, cz + 0.82], [0, 0.72, cz + 1.55]], "#be123c", "#fda4af", 1.5);
-        poly3D([[-0.78, 1.08, cz + 0.82], [0.78, 1.08, cz + 0.82], [0, 0.72, cz + 1.55]], "#f43f5e", "#fda4af", 1.5);
-        poly3D([[-0.45, 0.76, cz + 1.15], [-0.25, 0.76, cz + 1.25], [-0.25, 0.84, cz + 1.25], [-0.45, 0.84, cz + 1.15]], "#fef08a");
-        poly3D([[0.25, 0.76, cz + 1.25], [0.45, 0.76, cz + 1.15], [0.45, 0.84, cz + 1.15], [0.25, 0.84, cz + 1.25]], "#fef08a");
+      poly3D([[-0.76, 0.62, cz + 0.82], [0.76, 0.62, cz + 0.82], [0.70, 1.06, cz + 0.68], [-0.70, 1.06, cz + 0.68]], "#e11d48", "#fda4af", 1.5);
+
+      if (row === 3 && cz + 1.65 < 14.4) {
+        poly3D([[-0.76, 0.62, cz + 0.82], [0.76, 0.62, cz + 0.82], [0.45, 0.68, cz + 1.48], [-0.45, 0.68, cz + 1.48]], "#9f1239", "#fda4af", 1.2);
+        poly3D([[-0.70, 1.06, cz + 0.68], [0.70, 1.06, cz + 0.68], [0.42, 0.86, cz + 1.42], [-0.42, 0.86, cz + 1.42]], "#f43f5e", "#fda4af", 1.5);
+        poly3D([[-0.45, 0.68, cz + 1.48], [0.45, 0.68, cz + 1.48], [0.42, 0.86, cz + 1.42], [-0.42, 0.86, cz + 1.42]], "#e11d48", "#fda4af", 1.5);
+        poly3D([[-0.52, 0.74, cz + 1.32], [-0.30, 0.74, cz + 1.44], [-0.30, 0.83, cz + 1.42], [-0.52, 0.83, cz + 1.30]], "#fef08a", "#ffffff", 1);
+        poly3D([[0.30, 0.74, cz + 1.44], [0.52, 0.74, cz + 1.32], [0.52, 0.83, cz + 1.30], [0.30, 0.83, cz + 1.42]], "#fef08a", "#ffffff", 1);
       }
 
       const barY = 1.06 + smoothBarAngle * 0.46;
       const barZ = cz + 0.24 - smoothBarAngle * 0.22;
-      line3D([-0.56, 1.38, cz - 0.36], [-0.56, barY, barZ], "#facc15", 4.5);
-      line3D([-0.56, barY, barZ], [-0.16, barY, barZ], "#fef08a", 5);
-      line3D([-0.16, barY, barZ], [-0.16, 1.38, cz - 0.36], "#facc15", 4.5);
+      line3D([-0.56, 1.38, cz - 0.36], [-0.56, barY, barZ], "#facc15", 5);
+      line3D([-0.56, barY, barZ], [-0.16, barY, barZ], "#fef08a", 5.5);
+      line3D([-0.16, barY, barZ], [-0.16, 1.38, cz - 0.36], "#facc15", 5);
 
-      line3D([0.16, 1.38, cz - 0.36], [0.16, barY, barZ], "#facc15", 4.5);
-      line3D([0.16, barY, barZ], [0.56, barY, barZ], "#fef08a", 5);
-      line3D([0.56, barY, barZ], [0.56, 1.38, cz - 0.36], "#facc15", 4.5);
+      line3D([0.16, 1.38, cz - 0.36], [0.16, barY, barZ], "#facc15", 5);
+      line3D([0.16, barY, barZ], [0.56, barY, barZ], "#fef08a", 5.5);
+      line3D([0.56, barY, barZ], [0.56, 1.38, cz - 0.36], "#facc15", 5);
 
       const gLeft = boardingGuests[row * 2 + 1];
       const gRight = boardingGuests[row * 2];
       if (!checkSeats || (gLeft && gLeft.seated)) drawDetailedGuest(-0.36, 0.66, cz - 0.08, gLeft, true, 0);
       if (!checkSeats || (gRight && gRight.seated)) drawDetailedGuest(0.36, 0.66, cz - 0.08, gRight, true, 0);
 
-      poly3D([[-0.64, 0.68, cz - 0.44], [-0.08, 0.68, cz - 0.44], [-0.08, 1.28, cz - 0.44], [-0.64, 1.28, cz - 0.44]], "#0f172a", "#475569", 1.5);
-      poly3D([[0.08, 0.68, cz - 0.44], [0.64, 0.68, cz - 0.44], [0.64, 1.28, cz - 0.44], [0.08, 1.28, cz - 0.44]], "#0f172a", "#475569", 1.5);
-      poly3D([[-0.78, 0.62, cz - 0.82], [0.78, 0.62, cz - 0.82], [0.78, 0.98, cz - 0.82], [-0.78, 0.98, cz - 0.82]], "#9f1239", "#fda4af", 1.2);
+      poly3D([[-0.62, 0.68, cz - 0.44], [-0.10, 0.68, cz - 0.44], [-0.14, 1.24, cz - 0.48], [-0.58, 1.24, cz - 0.48]], "#0f172a", "#475569", 1.5);
+      poly3D([[0.10, 0.68, cz - 0.44], [0.62, 0.68, cz - 0.44], [0.58, 1.24, cz - 0.48], [0.14, 1.24, cz - 0.48]], "#0f172a", "#475569", 1.5);
+      poly3D([[-0.76, 0.62, cz - 0.80], [0.76, 0.62, cz - 0.80], [0.72, 0.96, cz - 0.76], [-0.72, 0.96, cz - 0.76]], "#9f1239", "#fda4af", 1.2);
     }
   }
 
