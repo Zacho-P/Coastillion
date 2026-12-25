@@ -72,7 +72,7 @@
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 1.75rem 1.5rem;
+      padding: 1.65rem 1.5rem;
       text-align: center;
     }
     .hero-inner h1 {
@@ -88,7 +88,6 @@
       max-width: 560px;
     }
 
-    /* Neal.fun Style Sticky Budget Bar */
     .budget-sticky {
       position: sticky;
       top: 0;
@@ -98,6 +97,7 @@
       padding: 0 1.25rem;
     }
     .budget-bar {
+      position: relative;
       background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
       color: #ffffff;
       border-radius: 12px;
@@ -106,6 +106,7 @@
       flex-direction: column;
       align-items: center;
       box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
+      transition: background 0.25s;
     }
     .budget-bar.empty {
       background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
@@ -115,7 +116,9 @@
       font-weight: 900;
       letter-spacing: -0.02em;
       font-variant-numeric: tabular-nums;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
+    .budget-amount.bump { transform: scale(1.06); }
     .park-telemetry {
       display: flex;
       gap: 1.1rem;
@@ -127,7 +130,20 @@
       opacity: 0.95;
     }
 
-    /* Filter & Action Strip */
+    .float-delta {
+      position: absolute;
+      right: 1.25rem;
+      top: 0.85rem;
+      font-size: 0.95rem;
+      font-weight: 900;
+      pointer-events: none;
+      animation: floatUpFade 0.85s ease-out forwards;
+    }
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-22px) scale(1.08); }
+    }
+
     .filter-strip {
       max-width: 1020px;
       margin: 0 auto 1rem;
@@ -155,7 +171,6 @@
       border-color: var(--text);
     }
 
-    /* 3-Column Neal.fun Shopping Grid */
     .items-grid {
       max-width: 1020px;
       margin: 0 auto;
@@ -176,18 +191,26 @@
       flex-direction: column;
       align-items: center;
       text-align: center;
+      transition: transform 0.16s, border-color 0.16s;
+    }
+    .item-card.owned { border-color: var(--green); }
+    .item-card.pulse-card { animation: cardPop 0.24s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes cardPop {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
     }
     .item-art {
-      width: 110px;
-      height: 82px;
+      width: 118px;
+      height: 86px;
       display: flex;
       align-items: center;
       justify-content: center;
       margin-bottom: 0.55rem;
     }
-    .item-art svg { width: 100%; height: 100%; }
+    .item-art svg, .item-art img { width: 100%; height: 100%; object-fit: contain; }
     .item-name {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 800;
       margin: 0;
       letter-spacing: -0.01em;
@@ -222,7 +245,7 @@
       cursor: pointer;
       transition: filter 0.12s, transform 0.08s;
     }
-    .btn-sell:active:not(:disabled), .btn-buy:active:not(:disabled) { transform: scale(0.96); }
+    .btn-sell:active:not(:disabled), .btn-buy:active:not(:disabled) { transform: scale(0.94); }
     .btn-sell { background: var(--red); color: #ffffff; }
     .btn-sell:disabled { background: var(--panel); color: var(--muted); border: 1px solid var(--border); cursor: not-allowed; }
     .btn-buy { background: var(--green); color: #ffffff; }
@@ -239,7 +262,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Itemized Resort Receipt */
     .receipt-wrap {
       max-width: 1020px;
       margin: 1.75rem auto 0;
@@ -305,7 +327,8 @@
 
   <div class="top-nav">
     <a class="nav-pill" href="index.html">&larr; ZachoThemeParks</a>
-    <div style="display:flex;gap:0.45rem;">
+    <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+      <button class="nav-pill" id="soundBtn" onclick="toggleSound()">Sound: ON</button>
       <button class="nav-pill" onclick="resetPark()">Reset £500M</button>
       <button class="nav-pill" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
     </div>
@@ -326,19 +349,19 @@
         <span>&bull;</span>
         <span id="telPPH">Throughput: 0 PPH</span>
         <span>&bull;</span>
-        <span id="telRating">Resort Tier: Empty Field</span>
+        <span id="telRating">Tier: Empty Farmland</span>
       </div>
     </div>
   </div>
 
   <div class="filter-strip">
     <div class="cat-tabs">
-      <button class="cat-btn active" onclick="setCategory('all', this)">All Assets</button>
-      <button class="cat-btn" onclick="setCategory('coaster', this)">Coasters</button>
-      <button class="cat-btn" onclick="setCategory('thrill', this)">Thrill &amp; Water</button>
-      <button class="cat-btn" onclick="setCategory('infra', this)">Park &amp; Resort</button>
+      <button class="cat-btn active" onclick="setCategory('all', this)">All Assets (25)</button>
+      <button class="cat-btn" onclick="setCategory('coaster', this)">Coasters (10)</button>
+      <button class="cat-btn" onclick="setCategory('thrill', this)">Thrill &amp; Water (7)</button>
+      <button class="cat-btn" onclick="setCategory('infra', this)">Park &amp; Resort (8)</button>
     </div>
-    <span style="font-size:0.8rem;color:var(--muted);font-weight:600;" id="spentPct">0% of budget spent</span>
+    <span style="font-size:0.8rem;color:var(--muted);font-weight:600;" id="spentPct">0.0% of £500M spent</span>
   </div>
 
   <main class="items-grid" id="itemsGrid"></main>
@@ -357,6 +380,87 @@
   </section>
 <script>
   const STARTING_BUDGET = 500000000;
+  let soundOn = true;
+  let displayedBudget = STARTING_BUDGET;
+  let budgetAnimId = null;
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    document.getElementById("soundBtn").textContent = soundOn ? "Sound: ON" : "Sound: OFF";
+  }
+
+  function playMoneySfx(mode, price) {
+    if (!soundOn) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = ctx.currentTime;
+      const o1 = ctx.createOscillator();
+      const g1 = ctx.createGain();
+
+      if (mode === "buy") {
+        // Crisp cash-register dual chime (pitch scales subtly with purchase size)
+        const baseFreq = price >= 20000000 ? 520 : price >= 1000000 ? 660 : 820;
+        o1.type = "triangle";
+        o1.frequency.setValueAtTime(baseFreq, now);
+        o1.frequency.setValueAtTime(baseFreq * 1.35, now + 0.065);
+        g1.gain.setValueAtTime(0.16, now);
+        g1.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        o1.connect(g1); g1.connect(ctx.destination);
+        o1.start(now); o1.stop(now + 0.25);
+      } else {
+        // Soft descending refund pop
+        o1.type = "sine";
+        o1.frequency.setValueAtTime(480, now);
+        o1.frequency.exponentialRampToValueAtTime(240, now + 0.14);
+        g1.gain.setValueAtTime(0.14, now);
+        g1.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        o1.connect(g1); g1.connect(ctx.destination);
+        o1.start(now); o1.stop(now + 0.16);
+      }
+    } catch (e) {}
+  }
+
+  function spawnFloatingDelta(amount, isBuy) {
+    const bar = document.getElementById("budgetBar");
+    const tag = document.createElement("div");
+    tag.className = "float-delta";
+    tag.style.color = isBuy ? "#fef08a" : "#bbf7d0";
+    tag.textContent = (isBuy ? "-" : "+") + formatGBP(Math.abs(amount));
+    bar.appendChild(tag);
+    setTimeout(() => tag.remove(), 860);
+  }
+
+  function animateBudgetCounter(targetVal) {
+    cancelAnimationFrame(budgetAnimId);
+    const el = document.getElementById("budgetDisplay");
+    el.classList.remove("bump");
+    void el.offsetWidth;
+    el.classList.add("bump");
+    setTimeout(() => el.classList.remove("bump"), 140);
+
+    const startVal = displayedBudget;
+    const diff = targetVal - startVal;
+    if (diff === 0) {
+      el.textContent = formatGBP(targetVal);
+      return;
+    }
+    const duration = 320;
+    const t0 = performance.now();
+
+    function step(now) {
+      const p = Math.min(1, (now - t0) / duration);
+      const ease = 1 - Math.pow(1 - p, 3);
+      displayedBudget = Math.round(startVal + diff * ease);
+      el.textContent = formatGBP(displayedBudget);
+      if (p < 1) {
+        budgetAnimId = requestAnimationFrame(step);
+      } else {
+        displayedBudget = targetVal;
+        el.textContent = formatGBP(targetVal);
+      }
+    }
+    budgetAnimId = requestAnimationFrame(step);
+  }
 
   const PARK_ITEMS = [
     {
@@ -367,7 +471,17 @@
       pph: 0,
       thrill: 0,
       desc: "Stops guests complaining about nowhere to sit with their chips.",
-      svg: '<svg viewBox="0 0 110 82"><rect x="20" y="46" width="52" height="6" rx="2" fill="#b45309"/><rect x="20" y="34" width="52" height="6" rx="2" fill="#d97706"/><line x1="25" y1="34" x2="25" y2="64" stroke="#334155" stroke-width="3"/><line x1="67" y1="34" x2="67" y2="64" stroke="#334155" stroke-width="3"/><rect x="80" y="38" width="14" height="26" rx="2" fill="#475569"/></svg>'
+      svg: '<svg viewBox="0 0 110 82"><rect x="18" y="48" width="54" height="6" rx="2" fill="#b45309"/><rect x="18" y="35" width="54" height="6" rx="2" fill="#d97706"/><line x1="24" y1="35" x2="24" y2="66" stroke="#334155" stroke-width="3"/><line x1="66" y1="35" x2="66" y2="66" stroke="#334155" stroke-width="3"/><rect x="80" y="38" width="15" height="28" rx="3" fill="#475569"/><rect x="82" y="42" width="11" height="5" rx="1" fill="#0f172a"/></svg>'
+    },
+    {
+      id: "firstaid",
+      name: "First Aid & Guest Services",
+      price: 45000,
+      cat: "infra",
+      pph: 0,
+      thrill: 0,
+      desc: "Handles motion sickness after back-row rides and lost property.",
+      svg: '<svg viewBox="0 0 110 82"><rect x="26" y="24" width="58" height="42" rx="5" fill="#f8fafc" stroke="#94a3b8" stroke-width="2"/><rect x="50" y="33" width="10" height="24" rx="2" fill="#dc2626"/><rect x="43" y="40" width="24" height="10" rx="2" fill="#dc2626"/></svg>'
     },
     {
       id: "snack",
@@ -376,8 +490,18 @@
       cat: "infra",
       pph: 120,
       thrill: 0,
-      desc: "High-margin sugar fuel beside the main plaza.",
-      svg: '<svg viewBox="0 0 110 82"><rect x="26" y="36" width="58" height="30" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><polygon points="20,36 90,36 82,22 28,22" fill="#e11d48"/><rect x="38" y="42" width="34" height="14" rx="2" fill="#0f172a"/></svg>'
+      desc: "High-margin hot donuts right beside the main plaza.",
+      svg: '<svg viewBox="0 0 110 82"><rect x="24" y="36" width="62" height="30" rx="3" fill="#e2e8f0" stroke="#475569" stroke-width="2"/><polygon points="18,36 92,36 84,21 26,21" fill="#e11d48"/><rect x="38" y="42" width="34" height="14" rx="2" fill="#0f172a"/></svg>'
+    },
+    {
+      id: "photobooth",
+      name: "On-Ride Photo Booth",
+      price: 160000,
+      cat: "infra",
+      pph: 0,
+      thrill: 0,
+      desc: "Captures mid-drop screams and sells £12 keyrings at the exit.",
+      svg: '<svg viewBox="0 0 110 82"><rect x="22" y="28" width="66" height="38" rx="4" fill="#1e293b"/><rect x="30" y="34" width="22" height="16" rx="2" fill="#38bdf8"/><rect x="58" y="34" width="22" height="16" rx="2" fill="#fbbf24"/><circle cx="55" cy="21" r="6" fill="#f43f5e"/></svg>'
     },
     {
       id: "wacky",
@@ -390,14 +514,34 @@
       svg: '<svg viewBox="0 0 110 82"><path d="M 15 62 Q 35 34 55 56 Q 75 34 95 62" fill="none" stroke="#16a34a" stroke-width="4" stroke-linecap="round"/><circle cx="75" cy="48" r="9" fill="#dc2626"/><path d="M 75 39 Q 79 33 83 36" fill="none" stroke="#15803d" stroke-width="2.5"/></svg>'
     },
     {
+      id: "teacups",
+      name: "Spinning Teacups",
+      price: 680000,
+      cat: "thrill",
+      pph: 800,
+      thrill: 2,
+      desc: "High-capacity family flat ride that dizzy-tests every guest.",
+      svg: '<svg viewBox="0 0 110 82"><ellipse cx="55" cy="62" rx="38" ry="8" fill="#64748b"/><path d="M 30 46 Q 42 62 54 46 Z" fill="#ec4899"/><path d="M 56 46 Q 68 62 80 46 Z" fill="#38bdf8"/><rect x="51" y="26" width="8" height="28" rx="3" fill="#fbbf24"/></svg>'
+    },
+    {
       id: "pirate",
       name: "Swinging Pirate Ship",
       price: 1200000,
       cat: "thrill",
       pph: 700,
       thrill: 2,
-      desc: "Classic family stomach-tickler at the back of every park.",
-      svg: '<svg viewBox="0 0 110 82"><line x1="55" y1="18" x2="32" y2="66" stroke="#64748b" stroke-width="3"/><line x1="55" y1="18" x2="78" y2="66" stroke="#64748b" stroke-width="3"/><path d="M 28 48 Q 55 66 82 48 L 76 42 Q 55 54 34 42 Z" fill="#b45309"/><line x1="55" y1="18" x2="55" y2="50" stroke="#94a3b8" stroke-width="2"/></svg>'
+      desc: "Classic airtime stomach-tickler at the back of every park.",
+      svg: '<svg viewBox="0 0 110 82"><line x1="55" y1="16" x2="32" y2="66" stroke="#64748b" stroke-width="3"/><line x1="55" y1="16" x2="78" y2="66" stroke="#64748b" stroke-width="3"/><path d="M 28 48 Q 55 66 82 48 L 76 42 Q 55 54 34 42 Z" fill="#b45309"/><line x1="55" y1="16" x2="55" y2="50" stroke="#94a3b8" stroke-width="2"/></svg>'
+    },
+    {
+      id: "fasttrack",
+      name: "Fast-Track Scanner Network",
+      price: 2400000,
+      cat: "infra",
+      pph: 450,
+      thrill: 0,
+      desc: "Turnstiles and priority merge gates across every major queue.",
+      svg: '<svg viewBox="0 0 110 82"><rect x="34" y="26" width="12" height="38" rx="3" fill="#334155"/><rect x="64" y="26" width="12" height="38" rx="3" fill="#334155"/><line x1="46" y1="42" x2="64" y2="42" stroke="#22c55e" stroke-width="4" stroke-linecap="round"/><circle cx="40" cy="32" r="3" fill="#22c55e"/></svg>'
     },
     {
       id: "droptower",
@@ -406,8 +550,18 @@
       cat: "thrill",
       pph: 650,
       thrill: 4,
-      desc: "Magnetic catch-car drop visible from the car park.",
+      desc: "Magnetic catch-car drop visible from miles away.",
       svg: '<svg viewBox="0 0 110 82"><rect x="51" y="10" width="8" height="58" fill="#475569"/><rect x="43" y="24" width="24" height="7" rx="2" fill="#e11d48"/><polygon points="47,10 63,10 55,4" fill="#fbbf24"/></svg>'
+    },
+    {
+      id: "boomerang",
+      name: "Vekoma Boomerang Coaster",
+      price: 6200000,
+      cat: "coaster",
+      pph: 760,
+      thrill: 4,
+      desc: "Cobra roll and vertical loop—forwards and backwards.",
+      svg: '<svg viewBox="0 0 110 82"><path d="M 16 20 L 42 62 A 11 11 0 1 1 56 62 A 11 11 0 1 1 70 62 L 94 20" fill="none" stroke="#06b6d4" stroke-width="4" stroke-linecap="round"/></svg>'
     },
     {
       id: "flume",
@@ -420,6 +574,16 @@
       svg: '<svg viewBox="0 0 110 82"><path d="M 16 58 L 38 58 L 58 24 L 78 60 L 96 60" fill="none" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M 70 54 Q 78 42 86 54" fill="none" stroke="#38bdf8" stroke-width="2.5"/></svg>'
     },
     {
+      id: "rapids",
+      name: "White-Water River Rapids",
+      price: 9800000,
+      cat: "thrill",
+      pph: 1300,
+      thrill: 3,
+      desc: "Circular 8-seater rafts bouncing through waterfalls and wave machines.",
+      svg: '<svg viewBox="0 0 110 82"><path d="M 14 54 Q 34 42 55 54 Q 76 66 96 54" fill="none" stroke="#0284c7" stroke-width="6" stroke-linecap="round"/><ellipse cx="55" cy="48" rx="14" ry="7" fill="#f59e0b" stroke="#1e293b" stroke-width="2"/></svg>'
+    },
+    {
       id: "woodie",
       name: "GCI Wooden Coaster",
       price: 12000000,
@@ -430,6 +594,16 @@
       svg: '<svg viewBox="0 0 110 82"><g stroke="#92400e" stroke-width="1.4" opacity="0.65"><line x1="25" y1="64" x2="25" y2="30"/><line x1="40" y1="64" x2="40" y2="20"/><line x1="55" y1="64" x2="55" y2="36"/><line x1="70" y1="64" x2="70" y2="26"/><line x1="85" y1="64" x2="85" y2="44"/></g><path d="M 14 64 L 40 18 L 55 38 L 70 24 L 96 64" fill="none" stroke="#d97706" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/></svg>'
     },
     {
+      id: "powergrid",
+      name: "LSM Power Substation & Solar",
+      price: 14500000,
+      cat: "infra",
+      pph: 0,
+      thrill: 1,
+      desc: "Dedicated capacitor bank so multi-launch coasters never trip the grid.",
+      svg: '<svg viewBox="0 0 110 82"><rect x="24" y="28" width="62" height="34" rx="4" fill="#334155"/><polygon points="58,20 46,44 55,44 51,62 65,38 56,38" fill="#facc15"/></svg>'
+    },
+    {
       id: "invert",
       name: "B&M Inverted Coaster",
       price: 18500000,
@@ -438,6 +612,16 @@
       thrill: 6,
       desc: "Roaring box-spine track with a vertical loop and zero-G roll.",
       svg: '<svg viewBox="0 0 110 82"><path d="M 14 62 L 38 18 L 56 56 A 14 14 0 1 1 70 56 L 96 62" fill="none" stroke="#dc2626" stroke-width="4" stroke-linecap="round"/></svg>'
+    },
+    {
+      id: "flyingtheatre",
+      name: "4D Flying Theatre Dome",
+      price: 20500000,
+      cat: "thrill",
+      pph: 1450,
+      thrill: 4,
+      desc: "Suspended gondola seats tilting into a 60 ft spherical IMAX screen.",
+      svg: '<svg viewBox="0 0 110 82"><path d="M 22 62 A 33 33 0 0 1 88 62 Z" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/><circle cx="55" cy="46" r="9" fill="#fbbf24"/></svg>'
     },
     {
       id: "dive",
@@ -458,6 +642,16 @@
       thrill: 7,
       desc: "Towering first drop, outer-banked airtime, and zero mid-course trims.",
       svg: '<svg viewBox="0 0 110 82"><path d="M 12 64 L 42 12 Q 50 6 58 24 L 72 62 Q 82 36 98 64" fill="none" stroke="#eab308" stroke-width="4.2" stroke-linecap="round"/></svg>'
+    },
+    {
+      id: "fireworks",
+      name: "Nighttime Fireworks & Drone Show",
+      price: 28000000,
+      cat: "infra",
+      pph: 0,
+      thrill: 3,
+      desc: "Keeps guests spending until 10 PM with synchronized pyrotechnics.",
+      svg: '<svg viewBox="0 0 110 82"><circle cx="55" cy="34" r="5" fill="#fbbf24"/><g stroke="#f43f5e" stroke-width="2.5" stroke-linecap="round"><line x1="55" y1="14" x2="55" y2="22"/><line x1="55" y1="46" x2="55" y2="54"/><line x1="35" y1="34" x2="43" y2="34"/><line x1="67" y1="34" x2="75" y2="34"/><line x1="41" y1="20" x2="47" y2="26"/><line x1="63" y1="42" x2="69" y2="48"/><line x1="69" y1="20" x2="63" y2="26"/><line x1="47" y1="42" x2="41" y2="48"/></g></svg>'
     },
     {
       id: "blitz",
@@ -501,19 +695,30 @@
     },
     {
       id: "giga",
-      name: "325 ft Giga / Strata Coaster",
+      name: "325 ft Giga Coaster",
       price: 85000000,
       cat: "coaster",
       pph: 1550,
       thrill: 10,
       desc: "Record-breaking skyline centerpiece hitting 95+ mph on the first drop.",
       svg: '<svg viewBox="0 0 110 82"><path d="M 10 66 L 44 8 Q 52 4 60 22 L 74 66 Q 86 30 100 66" fill="none" stroke="#14b8a6" stroke-width="4.5" stroke-linecap="round"/></svg>'
+    },
+    {
+      id: "cliffdive",
+      name: "640 ft Cliff-Dive Exacoaster",
+      price: 140000000,
+      cat: "coaster",
+      pph: 1500,
+      thrill: 14,
+      desc: "World-record terrain megacoaster plunging off a natural cliff at 155 mph.",
+      svg: '<svg viewBox="0 0 110 82"><polygon points="10,68 10,14 46,14 62,68" fill="#475569" opacity="0.45"/><path d="M 12 12 L 48 12 Q 56 12 64 66 L 98 66" fill="none" stroke="#f59e0b" stroke-width="4.5" stroke-linecap="round"/></svg>'
     }
   ];
 
   const quantities = {};
   PARK_ITEMS.forEach(item => { quantities[item.id] = 0; });
   let currentCat = "all";
+  let lastChangedId = null;
 
   function applyTheme() {
     const isDark = (localStorage.getItem("airtime_theme") || "light") === "dark";
@@ -549,13 +754,23 @@
     const item = PARK_ITEMS.find(i => i.id === id);
     if (!item) return;
     const rem = getRemaining();
+    let actualDelta = 0;
+
     if (delta > 0) {
-      const maxCanBuy = Math.floor(rem / item.price);
-      quantities[id] += Math.min(delta, maxCanBuy);
+      actualDelta = Math.min(delta, Math.floor(rem / item.price));
+      quantities[id] += actualDelta;
     } else if (delta < 0) {
-      quantities[id] = Math.max(0, quantities[id] + delta);
+      actualDelta = -Math.min(Math.abs(delta), quantities[id]);
+      quantities[id] += actualDelta;
     }
-    updateAll();
+
+    if (actualDelta !== 0) {
+      lastChangedId = id;
+      const isBuy = actualDelta > 0;
+      playMoneySfx(isBuy ? "buy" : "sell", item.price);
+      spawnFloatingDelta(Math.abs(actualDelta) * item.price, isBuy);
+      updateAll();
+    }
   }
 
   function setExactQty(id, rawVal) {
@@ -564,12 +779,24 @@
     const parsed = Math.max(0, parseInt(rawVal || "0", 10) || 0);
     const otherSpent = getSpent() - quantities[id] * item.price;
     const maxAllowed = Math.floor((STARTING_BUDGET - otherSpent) / item.price);
-    quantities[id] = Math.min(parsed, maxAllowed);
-    updateAll();
+    const nextQty = Math.min(parsed, maxAllowed);
+    const diff = nextQty - quantities[id];
+
+    if (diff !== 0) {
+      quantities[id] = nextQty;
+      lastChangedId = id;
+      playMoneySfx(diff > 0 ? "buy" : "sell", item.price);
+      spawnFloatingDelta(Math.abs(diff) * item.price, diff > 0);
+      updateAll();
+    } else {
+      renderGrid();
+    }
   }
 
   function resetPark() {
     PARK_ITEMS.forEach(item => { quantities[item.id] = 0; });
+    lastChangedId = null;
+    playMoneySfx("sell", 1000000);
     updateAll();
   }
 
@@ -582,8 +809,12 @@
       const q = quantities[item.id];
       const canBuy = rem >= item.price;
       const statsNote = item.pph > 0 ? " • " + item.pph.toLocaleString() + " PPH" : "";
-      return '<div class="item-card">' +
-        '<div class="item-art">' + item.svg + '</div>' +
+      const visual = item.img ? '<img src="' + item.img + '" alt="' + item.name + '">' : item.svg;
+      const popClass = item.id === lastChangedId ? " pulse-card" : "";
+      const ownedClass = q > 0 ? " owned" : "";
+
+      return '<div class="item-card' + ownedClass + popClass + '">' +
+        '<div class="item-art">' + visual + '</div>' +
         '<h3 class="item-name">' + item.name + '</h3>' +
         '<div class="item-price">' + formatGBP(item.price) + '</div>' +
         '<div class="item-meta">' + item.desc + '<strong>' + statsNote + '</strong></div>' +
@@ -594,12 +825,14 @@
         '</div>' +
       '</div>';
     }).join("");
+
+    lastChangedId = null;
   }
 
   function getResortTier(rides, thrill, pph) {
     if (rides === 0) return "Empty Farmland";
-    if (thrill >= 32 && pph >= 8000) return "Global Mega-Resort";
-    if (thrill >= 18 && pph >= 4500) return "Major Destination Park";
+    if (thrill >= 36 && pph >= 9000) return "Global Mega-Resort";
+    if (thrill >= 20 && pph >= 5000) return "Major Destination Park";
     if (rides >= 4) return "Regional Theme Park";
     return "Local Family Funfair";
   }
@@ -611,7 +844,7 @@
 
     const bar = document.getElementById("budgetBar");
     bar.classList.toggle("empty", rem === 0);
-    document.getElementById("budgetDisplay").textContent = formatGBP(rem);
+    animateBudgetCounter(rem);
     document.getElementById("spentPct").textContent = pct + "% of £500M spent";
 
     let totalRides = 0, totalPPH = 0, totalThrill = 0;
