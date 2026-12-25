@@ -36,14 +36,73 @@
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
       background: var(--bg);
       color: var(--text);
+      padding-top: 96px;
       padding-bottom: 4rem;
       transition: background-color 0.2s, color 0.2s;
+    }
+
+    /* Fixed Top Money Bar (Always pinned at top of viewport) */
+    .budget-fixed-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 100;
+      background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
+      color: #ffffff;
+      padding: 0.65rem 1.25rem 0.75rem;
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.18);
+      transition: background 0.25s;
+    }
+    .budget-fixed-header.empty {
+      background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+    }
+    .budget-inner {
+      max-width: 1020px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      position: relative;
+    }
+    .budget-amount {
+      font-size: clamp(1.6rem, 3.8vw, 2.3rem);
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.1;
+      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .budget-amount.bump { transform: scale(1.06); }
+    .park-telemetry {
+      display: flex;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 0.3rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      opacity: 0.95;
+    }
+
+    .float-delta {
+      position: absolute;
+      right: 0.5rem;
+      top: 0.35rem;
+      font-size: 0.95rem;
+      font-weight: 900;
+      pointer-events: none;
+      animation: floatUpFade 0.85s ease-out forwards;
+    }
+    @keyframes floatUpFade {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-20px) scale(1.08); }
     }
 
     .top-nav {
       max-width: 1020px;
       margin: 0 auto;
-      padding: 1rem 1.25rem 0.5rem;
+      padding: 0.65rem 1.25rem 0.4rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -54,9 +113,9 @@
       background: var(--card);
       color: var(--text);
       border: 1px solid var(--border);
-      padding: 0.45rem 0.9rem;
+      padding: 0.42rem 0.85rem;
       border-radius: 999px;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 700;
       text-decoration: none;
       cursor: pointer;
@@ -65,83 +124,27 @@
 
     .hero-box {
       max-width: 1020px;
-      margin: 0.75rem auto 1rem;
+      margin: 0.5rem auto 1.15rem;
       padding: 0 1.25rem;
     }
     .hero-inner {
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 14px;
-      padding: 1.65rem 1.5rem;
+      padding: 1.45rem 1.5rem;
       text-align: center;
     }
     .hero-inner h1 {
       margin: 0;
-      font-size: clamp(1.75rem, 4vw, 2.5rem);
+      font-size: clamp(1.65rem, 3.8vw, 2.35rem);
       font-weight: 900;
       letter-spacing: -0.03em;
     }
     .hero-inner p {
-      margin: 0.45rem auto 0;
+      margin: 0.4rem auto 0;
       color: var(--muted);
-      font-size: 0.96rem;
+      font-size: 0.94rem;
       max-width: 560px;
-    }
-
-    .budget-sticky {
-      position: sticky;
-      top: 0;
-      z-index: 50;
-      max-width: 1020px;
-      margin: 0 auto 1.25rem;
-      padding: 0 1.25rem;
-    }
-    .budget-bar {
-      position: relative;
-      background: linear-gradient(180deg, #16a34a 0%, #15803d 100%);
-      color: #ffffff;
-      border-radius: 12px;
-      padding: 1rem 1.25rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.14);
-      transition: background 0.25s;
-    }
-    .budget-bar.empty {
-      background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
-    }
-    .budget-amount {
-      font-size: clamp(1.65rem, 4vw, 2.35rem);
-      font-weight: 900;
-      letter-spacing: -0.02em;
-      font-variant-numeric: tabular-nums;
-      transition: transform 0.12s cubic-bezier(0.34, 1.56, 0.64, 1);
-    }
-    .budget-amount.bump { transform: scale(1.06); }
-    .park-telemetry {
-      display: flex;
-      gap: 1.1rem;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin-top: 0.35rem;
-      font-size: 0.8rem;
-      font-weight: 700;
-      opacity: 0.95;
-    }
-
-    .float-delta {
-      position: absolute;
-      right: 1.25rem;
-      top: 0.85rem;
-      font-size: 0.95rem;
-      font-weight: 900;
-      pointer-events: none;
-      animation: floatUpFade 0.85s ease-out forwards;
-    }
-    @keyframes floatUpFade {
-      0% { opacity: 1; transform: translateY(0) scale(1); }
-      100% { opacity: 0; transform: translateY(-22px) scale(1.08); }
     }
 
     .filter-strip {
@@ -201,14 +204,14 @@
       100% { transform: scale(1); }
     }
     .item-art {
-      width: 118px;
-      height: 86px;
+      width: 124px;
+      height: 88px;
       display: flex;
       align-items: center;
       justify-content: center;
       margin-bottom: 0.55rem;
     }
-    .item-art svg, .item-art img { width: 100%; height: 100%; object-fit: contain; }
+    .item-art svg, .item-art img, .item-art canvas { width: 100%; height: 100%; object-fit: contain; }
     .item-name {
       font-size: 1.06rem;
       font-weight: 800;
@@ -325,6 +328,20 @@
 </head>
 <body>
 
+  <!-- Always-Visible Top Budget Bar -->
+  <div class="budget-fixed-header" id="budgetBar">
+    <div class="budget-inner" id="budgetInner">
+      <div class="budget-amount" id="budgetDisplay">£500,000,000</div>
+      <div class="park-telemetry">
+        <span id="telRides">Rides: 0</span>
+        <span>&bull;</span>
+        <span id="telPPH">Throughput: 0 PPH</span>
+        <span>&bull;</span>
+        <span id="telRating">Tier: Empty Farmland</span>
+      </div>
+    </div>
+  </div>
+
   <div class="top-nav">
     <a class="nav-pill" href="index.html">&larr; ZachoThemeParks</a>
     <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
@@ -338,19 +355,6 @@
     <div class="hero-inner">
       <h1>Build a £500M Theme Park</h1>
       <p>You have £500,000,000 to build a world-class resort from empty farmland. Balance coaster headliners, flat rides, and park infrastructure.</p>
-    </div>
-  </div>
-
-  <div class="budget-sticky">
-    <div class="budget-bar" id="budgetBar">
-      <div class="budget-amount" id="budgetDisplay">£500,000,000</div>
-      <div class="park-telemetry">
-        <span id="telRides">Rides: 0</span>
-        <span>&bull;</span>
-        <span id="telPPH">Throughput: 0 PPH</span>
-        <span>&bull;</span>
-        <span id="telRating">Tier: Empty Farmland</span>
-      </div>
     </div>
   </div>
 
@@ -398,7 +402,6 @@
       const g1 = ctx.createGain();
 
       if (mode === "buy") {
-        // Crisp cash-register dual chime (pitch scales subtly with purchase size)
         const baseFreq = price >= 20000000 ? 520 : price >= 1000000 ? 660 : 820;
         o1.type = "triangle";
         o1.frequency.setValueAtTime(baseFreq, now);
@@ -408,7 +411,6 @@
         o1.connect(g1); g1.connect(ctx.destination);
         o1.start(now); o1.stop(now + 0.25);
       } else {
-        // Soft descending refund pop
         o1.type = "sine";
         o1.frequency.setValueAtTime(480, now);
         o1.frequency.exponentialRampToValueAtTime(240, now + 0.14);
@@ -421,12 +423,12 @@
   }
 
   function spawnFloatingDelta(amount, isBuy) {
-    const bar = document.getElementById("budgetBar");
+    const inner = document.getElementById("budgetInner");
     const tag = document.createElement("div");
     tag.className = "float-delta";
     tag.style.color = isBuy ? "#fef08a" : "#bbf7d0";
     tag.textContent = (isBuy ? "-" : "+") + formatGBP(Math.abs(amount));
-    bar.appendChild(tag);
+    inner.appendChild(tag);
     setTimeout(() => tag.remove(), 860);
   }
 
@@ -462,6 +464,7 @@
     budgetAnimId = requestAnimationFrame(step);
   }
 
+  // Optional custom image support: add img: "your-photo.jpg" to any item below and its light background is stripped automatically!
   const PARK_ITEMS = [
     {
       id: "bench",
@@ -715,6 +718,24 @@
     }
   ];
 
+  // Automatic Background Removal for any custom image URLs you drop into PARK_ITEMS
+  function stripLightBackground(imgEl) {
+    try {
+      const c = document.createElement("canvas");
+      c.width = imgEl.naturalWidth || 120;
+      c.height = imgEl.naturalHeight || 90;
+      const ctx = c.getContext("2d");
+      ctx.drawImage(imgEl, 0, 0, c.width, c.height);
+      const frame = ctx.getImageData(0, 0, c.width, c.height);
+      const d = frame.data;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) d[i + 3] = 0;
+      }
+      ctx.putImageData(frame, 0, 0);
+      imgEl.replaceWith(c);
+    } catch (e) {}
+  }
+
   const quantities = {};
   PARK_ITEMS.forEach(item => { quantities[item.id] = 0; });
   let currentCat = "all";
@@ -809,7 +830,9 @@
       const q = quantities[item.id];
       const canBuy = rem >= item.price;
       const statsNote = item.pph > 0 ? " • " + item.pph.toLocaleString() + " PPH" : "";
-      const visual = item.img ? '<img src="' + item.img + '" alt="' + item.name + '">' : item.svg;
+      const visual = item.img
+        ? '<img crossorigin="anonymous" src="' + item.img + '" alt="' + item.name + '" onload="stripLightBackground(this)">'
+        : item.svg;
       const popClass = item.id === lastChangedId ? " pulse-card" : "";
       const ownedClass = q > 0 ? " owned" : "";
 
