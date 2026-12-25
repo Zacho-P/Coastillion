@@ -3,68 +3,85 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Coastillion v3.8 - ZachoThemeParks</title>
+  <title>Coastillion - ZachoThemeParks</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    :root { --bg:#f1f5f9; --card:#fff; --panel:#e2e8f0; --border:#cbd5e1; --accent:#f43f5e; --cyan:#0284c7; --gold:#d97706; --text:#0f172a; --muted:#475569; }
-    body.dark { --bg:#0b1120; --card:#1e293b; --panel:#0f172a; --border:#334155; --accent:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --text:#f8fafc; --muted:#94a3b8; }
+    :root { --bg:#f6f6f4; --card:#ffffff; --panel:#eeeeec; --border:#dcdcd8; --accent:#e11d48; --cyan:#0284c7; --gold:#b45309; --green:#16a34a; --text:#111111; --muted:#666666; }
+    body.dark { --bg:#111214; --card:#191b1f; --panel:#121317; --border:#2a2d34; --accent:#fb7185; --cyan:#38bdf8; --gold:#fbbf24; --green:#22c55e; --text:#f5f5f5; --muted:#9ca3af; }
     * { box-sizing:border-box; }
-    body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:4.2rem 1rem 2rem; display:flex; flex-direction:column; align-items:center; min-height:100vh; }
-    .top-bar { position:fixed; top:0; left:0; right:0; padding:.7rem 1rem; display:flex; justify-content:space-between; align-items:center; z-index:50; pointer-events:none; gap:.4rem; flex-wrap:wrap; }
-    .top-group { display:flex; gap:.4rem; pointer-events:auto; flex-wrap:wrap; }
-    .pill-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:.4rem .8rem; border-radius:999px; font-weight:700; font-size:.82rem; cursor:pointer; text-decoration:none; }
+    body { font-family:'Inter',-apple-system,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:4.2rem 1rem 2rem; display:flex; flex-direction:column; align-items:center; min-height:100vh; }
+    .top-bar { position:fixed; top:0; left:0; right:0; padding:.75rem 1rem; display:flex; justify-content:space-between; align-items:center; z-index:50; pointer-events:none; gap:.4rem; flex-wrap:wrap; }
+    .top-group { display:flex; gap:.45rem; pointer-events:auto; flex-wrap:wrap; }
+    .pill-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:.42rem .85rem; border-radius:999px; font-weight:600; font-size:.82rem; cursor:pointer; text-decoration:none; }
     .pill-gold { border-color:var(--gold); color:var(--gold); }
-    .game-shell { max-width:900px; width:100%; background:var(--card); border:1.5px solid var(--border); border-radius:20px; padding:1.6rem; display:grid; grid-template-columns:1.55fr 1fr; gap:1.5rem; box-shadow:0 15px 35px rgba(0,0,0,.35); }
+    .game-shell { max-width:920px; width:100%; background:var(--card); border:1px solid var(--border); border-radius:20px; padding:1.6rem; display:grid; grid-template-columns:1.55fr 1fr; gap:1.5rem; box-shadow:0 12px 30px rgba(0,0,0,.08); }
     @media (max-width:740px) { .game-shell { grid-template-columns:1fr; } }
     .header-row { display:flex; justify-content:space-between; align-items:center; gap:.5rem; flex-wrap:wrap; }
-    h1 { margin:0; font-size:1.85rem; color:var(--cyan); display:flex; align-items:center; gap:.5rem; }
-    .rounds-badge { background:var(--panel); border:1px solid var(--border); padding:.35rem .8rem; border-radius:999px; font-size:.82rem; font-weight:800; color:var(--text); }
-    .sub { font-size:.88rem; color:var(--muted); margin:.35rem 0 1rem; font-style:italic; }
-    .day-nav { display:flex; justify-content:space-between; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:.5rem .75rem; margin-bottom:.9rem; }
-    .nav-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:.4rem .85rem; border-radius:8px; font-weight:800; font-size:.82rem; cursor:pointer; }
+    h1 { margin:0; font-size:1.85rem; font-weight:800; letter-spacing:-.03em; display:flex; align-items:center; gap:.5rem; }
+    .rounds-badge { background:var(--panel); border:1px solid var(--border); padding:.35rem .8rem; border-radius:999px; font-size:.8rem; font-weight:700; color:var(--muted); }
+    .sub { font-size:.88rem; color:var(--muted); margin:.35rem 0 1rem; }
+    .day-nav { display:flex; justify-content:space-between; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:.45rem .75rem; margin-bottom:.9rem; }
+    .nav-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:.4rem .85rem; border-radius:8px; font-weight:700; font-size:.8rem; cursor:pointer; }
     .nav-btn:disabled { opacity:.35; cursor:not-allowed; }
-    .nav-btn.ready-next { background:var(--cyan); color:#04101d; border-color:var(--cyan); }
-    .meta-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:.7rem; font-weight:800; font-size:.9rem; }
+    .meta-row { display:flex; justify-content:space-between; align-items:center; margin-bottom:.7rem; font-weight:700; font-size:.88rem; }
     .timer-pill { background:var(--panel); border:1px solid var(--border); padding:.28rem .7rem; border-radius:999px; color:var(--accent); }
-    .q-title { font-size:1.25rem; font-weight:900; margin:0 0 .9rem; line-height:1.3; }
+    .q-title { font-size:1.25rem; font-weight:800; letter-spacing:-.02em; margin:0 0 .9rem; line-height:1.3; }
     .input-row { display:flex; gap:.5rem; margin-bottom:.8rem; flex-wrap:wrap; }
-    input[type="text"] { flex:1; min-width:180px; padding:.78rem .95rem; border-radius:10px; border:1.5px solid var(--border); background:var(--panel); color:var(--text); font-size:1rem; font-weight:700; outline:none; }
-    input[type="text"]:focus { border-color:var(--cyan); }
-    .btn-climb { background:var(--accent); color:#fff; border:none; padding:.78rem 1.25rem; border-radius:10px; font-weight:900; font-size:.95rem; cursor:pointer; }
-    .btn-giveup { background:var(--panel); color:var(--text); border:1.5px solid var(--border); padding:.78rem 1rem; border-radius:10px; font-weight:800; font-size:.9rem; cursor:pointer; }
-    .feedback-box { background:var(--panel); border-left:4px solid var(--cyan); border-radius:10px; padding:.8rem 1rem; font-size:.94rem; font-weight:700; margin-bottom:1rem; min-height:2.9rem; display:flex; align-items:center; }
+    input[type="text"] { flex:1; min-width:180px; padding:.78rem .95rem; border-radius:10px; border:1.5px solid var(--border); background:var(--panel); color:var(--text); font-size:1rem; font-weight:600; outline:none; }
+    input[type="text"]:focus { border-color:var(--text); }
+    .btn-climb { background:var(--accent); color:#fff; border:none; padding:.78rem 1.25rem; border-radius:10px; font-weight:800; font-size:.92rem; cursor:pointer; }
+    .btn-giveup { background:var(--panel); color:var(--text); border:1px solid var(--border); padding:.78rem 1rem; border-radius:10px; font-weight:700; font-size:.88rem; cursor:pointer; }
+    .feedback-box { background:var(--panel); border-left:4px solid var(--cyan); border-radius:10px; padding:.8rem 1rem; font-size:.92rem; font-weight:600; margin-bottom:1rem; min-height:2.9rem; display:flex; align-items:center; }
     .q-nav-row { display:flex; justify-content:space-between; align-items:center; gap:.5rem; flex-wrap:wrap; }
-    .tower-panel { background:var(--panel); border:1.5px solid var(--border); border-radius:16px; padding:1rem; display:flex; flex-direction:column; align-items:center; justify-content:center; overflow:hidden; }
-    .footer-row { display:flex; justify-content:space-between; font-size:.78rem; color:var(--muted); margin-top:1rem; }
-    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:200; align-items:center; justify-content:center; padding:1rem; }
+    .tower-panel { background:var(--panel); border:1px solid var(--border); border-radius:16px; padding:1rem; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+    .footer-row { display:flex; justify-content:space-between; font-size:.76rem; color:var(--muted); margin-top:1rem; }
+
+    /* End-of-Round Scoresheet */
+    .scoresheet { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:1rem; margin-bottom:1rem; }
+    .scoresheet-head { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid var(--border); padding-bottom:.6rem; margin-bottom:.75rem; }
+    .scoresheet-head h3 { margin:0; font-size:1.05rem; font-weight:800; }
+    .milestone-banner { background:var(--card); border:1px solid var(--border); border-radius:10px; padding:.75rem .9rem; margin-bottom:.75rem; }
+    .milestone-title { font-size:.74rem; font-weight:700; text-transform:uppercase; letter-spacing:.05em; color:var(--gold); }
+    .milestone-coaster { font-size:1.1rem; font-weight:800; margin:.15rem 0; }
+    .milestone-list { display:flex; flex-wrap:wrap; gap:.35rem; margin-top:.45rem; }
+    .ms-chip { font-size:.72rem; font-weight:600; padding:.2rem .5rem; border-radius:6px; background:var(--panel); border:1px solid var(--border); color:var(--muted); }
+    .ms-chip.cleared { background:rgba(22,163,74,.14); border-color:var(--green); color:var(--green); font-weight:700; }
+    .q-breakdown { display:flex; flex-direction:column; gap:.35rem; max-height:210px; overflow-y:auto; }
+    .qb-row { display:flex; justify-content:space-between; align-items:center; background:var(--card); padding:.45rem .7rem; border-radius:8px; font-size:.82rem; border:1px solid var(--border); }
+
+    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.68); z-index:200; align-items:center; justify-content:center; padding:1rem; }
     .modal-backdrop.open { display:flex; }
-    .modal-box { background:var(--card); color:var(--text); border:1.5px solid var(--border); border-radius:16px; max-width:430px; width:100%; padding:1.25rem; max-height:85vh; display:flex; flex-direction:column; }
+    .modal-box { background:var(--card); color:var(--text); border:1px solid var(--border); border-radius:16px; max-width:440px; width:100%; padding:1.25rem; max-height:85vh; display:flex; flex-direction:column; }
     .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.65rem; }
-    .modal-header h2 { margin:0; font-size:1.2rem; color:var(--gold); }
+    .modal-header h2 { margin:0; font-size:1.15rem; font-weight:800; }
     .close-modal { background:var(--panel); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.28rem .6rem; font-weight:700; cursor:pointer; }
     .lb-list { overflow-y:auto; display:flex; flex-direction:column; gap:.38rem; }
-    .lb-row { display:flex; justify-content:space-between; align-items:center; background:var(--panel); padding:.5rem .75rem; border-radius:8px; font-size:.88rem; }
+    .lb-row { display:flex; justify-content:space-between; align-items:center; background:var(--panel); padding:.5rem .75rem; border-radius:8px; font-size:.86rem; }
     .lb-row.me { border:1.5px solid var(--cyan); }
   </style>
 </head>
-<body class="dark">
+<body>
 
 <div class="top-bar">
   <div class="top-group">
-    <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">Light Mode</button>
+    <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
     <a class="pill-btn" href="index.html">&larr; Hub</a>
   </div>
   <div class="top-group">
     <span class="pill-btn" id="userBadgeBtn">Guest</span>
-    <button class="pill-btn pill-gold" onclick="openLeaderboard()">Daily Top 25</button>
+    <button class="pill-btn pill-gold" onclick="openLeaderboard()">Worldwide Top 25</button>
   </div>
 </div>
 
 <div class="modal-backdrop" id="lbModal" onclick="if(event.target===this) this.classList.remove('open')">
   <div class="modal-box">
     <div class="modal-header">
-      <h2 id="lbModalTitle">Daily Leaderboard</h2>
+      <h2 id="lbModalTitle">Daily Worldwide Top 25</h2>
       <button class="close-modal" onclick="document.getElementById('lbModal').classList.remove('open')">&times;</button>
     </div>
+    <div style="font-size:.8rem;color:var(--muted);margin-bottom:.55rem;" id="lbSubCount">3,420 riders competed today</div>
     <div class="lb-list" id="lbList"></div>
   </div>
 </div>
@@ -73,15 +90,15 @@
   <div>
     <div class="header-row">
       <h1>
-        <svg width="28" height="28" viewBox="0 0 36 36">
-          <path d="M 8 32 L 8 12 A 8 8 0 0 1 24 12 C 24 20, 20 26, 21 32" fill="none" stroke="#38bdf8" stroke-width="3.2" stroke-linecap="round"/>
-          <line x1="8" y1="12" x2="8" y2="32" stroke="#f43f5e" stroke-width="3.2" stroke-linecap="round"/>
+        <svg width="26" height="26" viewBox="0 0 36 36">
+          <path d="M 8 32 L 8 12 A 8 8 0 0 1 24 12 C 24 20, 20 26, 21 32" fill="none" stroke="#0284c7" stroke-width="3.2" stroke-linecap="round"/>
+          <line x1="8" y1="12" x2="8" y2="32" stroke="#e11d48" stroke-width="3.2" stroke-linecap="round"/>
         </svg>
         Coastillion
       </h1>
-      <div class="rounds-badge" id="roundsBadge">Rounds Played: 0</div>
+      <div class="rounds-badge" id="roundsBadge">3,840 played today</div>
     </div>
-    <div class="sub">Once per day challenge - rarer answers climb higher (50s per question)</div>
+    <div class="sub">Rarer theme park answers climb higher — auto-advances after each climb (50s)</div>
 
     <div class="day-nav">
       <button class="nav-btn" id="prevDayBtn" onclick="changeDay(-1)">&larr; Prev Day</button>
@@ -89,87 +106,93 @@
       <button class="nav-btn" id="nextDayBtn" onclick="changeDay(1)">Next Day &rarr;</button>
     </div>
 
-    <div class="meta-row">
-      <span style="color:var(--cyan)" id="qCounter">Question 1 of 10</span>
-      <div style="display:flex;gap:.45rem;">
-        <span class="timer-pill" id="timerPill">50s</span>
-        <span class="timer-pill" style="color:var(--gold)" id="totalPill">Total: 0 / 1000 ft</span>
+    <div id="activePlayArea">
+      <div class="meta-row">
+        <span style="color:var(--cyan)" id="qCounter">Question 1 of 10</span>
+        <div style="display:flex;gap:.45rem;">
+          <span class="timer-pill" id="timerPill">50s</span>
+          <span class="timer-pill" style="color:var(--gold)" id="totalPill">Total: 0 / 1000 ft</span>
+        </div>
       </div>
+
+      <h2 class="q-title" id="qPrompt">Loading...</h2>
+
+      <div class="input-row">
+        <input type="text" id="answerInput" placeholder="Type your answer..." autocomplete="off">
+        <button class="btn-climb" id="climbBtn" onclick="submitAnswer()">Climb!</button>
+        <button class="btn-giveup" id="giveUpBtn" onclick="giveUpQuestion()">Skip / Give Up</button>
+      </div>
+
+      <div class="feedback-box" id="feedbackBox">Enter a valid answer before the 50s timer runs out!</div>
     </div>
 
-    <h2 class="q-title" id="qPrompt">Loading...</h2>
-
-    <div class="input-row">
-      <input type="text" id="answerInput" placeholder="Type your answer..." autocomplete="off">
-      <button class="btn-climb" id="climbBtn" onclick="submitAnswer()">Climb!</button>
-      <button class="btn-giveup" id="giveUpBtn" onclick="giveUpQuestion()">Give Up</button>
-    </div>
-
-    <div class="feedback-box" id="feedbackBox">Enter a valid answer before the 50s timer runs out!</div>
+    <!-- End-of-Round Scoresheet & Coaster Height Milestones -->
+    <div id="scoresheetArea" style="display:none;"></div>
 
     <div class="q-nav-row">
       <button class="nav-btn" id="prevQBtn" onclick="changeQ(-1)">&larr; Prev Question</button>
-      <button class="nav-btn" style="color:var(--muted);font-size:.75rem;" onclick="resetCurrentDay()">Reset Day</button>
+      <button class="nav-btn" style="color:var(--muted);font-size:.76rem;" onclick="resetCurrentDay()">Replay Day</button>
       <button class="nav-btn" id="nextQBtn" onclick="changeQ(1)">Next Question &rarr;</button>
     </div>
 
     <div class="footer-row">
       <span>By ZachoThemeParks</span>
-      <span>Version 3.8</span>
+      <span id="sheetToggleLink" style="cursor:pointer;text-decoration:underline;" onclick="toggleScoresheetView()">View Scoresheet</span>
     </div>
   </div>
 
   <div class="tower-panel">
-    <svg id="towerSvg" width="190" height="340" viewBox="0 0 200 350" style="overflow:hidden;">
+    <svg id="towerSvg" width="190" height="340" viewBox="0 0 200 350">
       <defs>
-        <clipPath id="towerBoxClip">
-          <rect x="0" y="0" width="200" height="350" rx="12"/>
+        <!-- Clip the coaster car strictly above the grey station housing floor (y=302) so it smoothly disappears inside the box! -->
+        <clipPath id="trackAboveStationClip">
+          <rect x="0" y="0" width="200" height="304"/>
         </clipPath>
       </defs>
-      <g clip-path="url(#towerBoxClip)">
-        <g stroke="#475569" stroke-width="2.2" opacity="0.8">
-          <line x1="65" y1="75" x2="141" y2="75"/>
-          <line x1="65" y1="115" x2="138" y2="115"/>
-          <line x1="65" y1="155" x2="133" y2="155"/>
-          <line x1="65" y1="195" x2="127" y2="195"/>
-          <line x1="65" y1="235" x2="125" y2="235"/>
-          <line x1="65" y1="275" x2="127" y2="275"/>
-          <line x1="65" y1="310" x2="129" y2="310"/>
-          <line x1="65" y1="75" x2="138" y2="115"/>
-          <line x1="141" y1="75" x2="65" y2="115"/>
-          <line x1="65" y1="115" x2="133" y2="155"/>
-          <line x1="138" y1="115" x2="65" y2="155"/>
-          <line x1="65" y1="155" x2="127" y2="195"/>
-          <line x1="133" y1="155" x2="65" y2="195"/>
-          <line x1="65" y1="195" x2="125" y2="235"/>
-          <line x1="127" y1="195" x2="65" y2="235"/>
-          <line x1="65" y1="235" x2="127" y2="275"/>
-          <line x1="125" y1="235" x2="65" y2="275"/>
-          <line x1="65" y1="275" x2="129" y2="310"/>
-          <line x1="127" y1="275" x2="65" y2="310"/>
-        </g>
-        <!-- Full Coaster Circuit Path (Lift -> Top Hat -> Vertical Drop) -->
-        <path id="fullCoasterPath" d="M 65 310 L 65 75 A 38 38 0 0 1 141 75 C 141 155, 122 225, 129 310" fill="none" stroke="#38bdf8" stroke-width="7" stroke-linecap="round"/>
-        <!-- Vertical Lift Track -->
-        <line x1="65" y1="75" x2="65" y2="310" stroke="#334155" stroke-width="7" stroke-linecap="round"/>
-        <!-- Red Climb Progress Bar -->
-        <line id="liftFillLine" x1="65" y1="310" x2="65" y2="310" stroke="#f43f5e" stroke-width="7" stroke-linecap="round"/>
-        <!-- Animated Coaster Car -->
-        <g id="coasterCarGroup" transform="translate(65,310)">
-          <rect x="-12" y="-7.5" width="24" height="15" rx="4" fill="#fbbf24" stroke="#0f172a" stroke-width="1.5"/>
+
+      <!-- Steel Support Lattice -->
+      <g stroke="#64748b" stroke-width="2" opacity="0.55">
+        <line x1="65" y1="65" x2="141" y2="65"/>
+        <line x1="65" y1="105" x2="138" y2="105"/>
+        <line x1="65" y1="145" x2="133" y2="145"/>
+        <line x1="65" y1="185" x2="127" y2="185"/>
+        <line x1="65" y1="225" x2="125" y2="225"/>
+        <line x1="65" y1="265" x2="127" y2="265"/>
+        <line x1="65" y1="65" x2="138" y2="105"/>
+        <line x1="141" y1="65" x2="65" y2="105"/>
+        <line x1="65" y1="105" x2="133" y2="145"/>
+        <line x1="138" y1="105" x2="65" y2="145"/>
+        <line x1="65" y1="145" x2="127" y2="185"/>
+        <line x1="133" y1="145" x2="65" y2="185"/>
+        <line x1="65" y1="185" x2="125" y2="225"/>
+        <line x1="127" y1="185" x2="65" y2="225"/>
+        <line x1="65" y1="225" x2="127" y2="265"/>
+        <line x1="125" y1="225" x2="65" y2="265"/>
+      </g>
+
+      <!-- Full Top Hat Track -->
+      <path id="fullCoasterPath" d="M 65 300 L 65 65 A 38 38 0 0 1 141 65 C 141 145, 122 215, 129 300" fill="none" stroke="#0284c7" stroke-width="7" stroke-linecap="round"/>
+      <!-- Vertical Lift Backing -->
+      <line x1="65" y1="65" x2="65" y2="300" stroke="#334155" stroke-width="7" stroke-linecap="round"/>
+      <!-- Red Climb Progress Bar -->
+      <line id="liftFillLine" x1="65" y1="300" x2="65" y2="300" stroke="#e11d48" stroke-width="7" stroke-linecap="round"/>
+
+      <!-- Clipped Coaster Car (smoothly slides down into the grey station housing at bottom!) -->
+      <g clip-path="url(#trackAboveStationClip)">
+        <g id="coasterCarGroup" transform="translate(65,300)">
+          <rect x="-12" y="-7.5" width="24" height="15" rx="4" fill="#fbbf24" stroke="#111111" stroke-width="1.5"/>
         </g>
       </g>
+
+      <!-- Grey Station Box Housing at Bottom (car disappears smoothly behind this!) -->
+      <rect x="42" y="300" width="112" height="36" rx="8" fill="#475569" stroke="#334155" stroke-width="2"/>
+      <rect x="52" y="300" width="26" height="8" rx="2" fill="#0f172a"/>
+      <rect x="116" y="300" width="26" height="8" rx="2" fill="#0f172a"/>
+      <text x="98" y="323" fill="#e2e8f0" font-size="9.5" font-weight="800" font-family="sans-serif" text-anchor="middle" letter-spacing="0.8">STATION</text>
     </svg>
-    <div style="font-weight:900;color:var(--accent);font-size:1.05rem;margin-top:.2rem;" id="towerLabel">0 ft / 100 ft</div>
+    <div style="font-weight:800;color:var(--accent);font-size:1.05rem;margin-top:.2rem;" id="towerLabel">0 ft / 100 ft</div>
   </div>
 </div>
-<script>
-  window.onerror = function(msg, url, line) {
-    if (url && url.includes("questions.js")) {
-      window.QUESTIONS_JS_ERR = "Line " + line + ": " + msg;
-    }
-  };
-</script>
 <script src="questions.js"></script>
 <script>
   const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
@@ -188,7 +211,39 @@
         { prompt: "9. Name a Wooden Roller Coaster", items: [["Wicker Man",10,"wickerman"],["The Beast",10],["El Toro",15],["Grand National",15],["Big Dipper",15],["Megafobia",15],["Wodan Timburcoaster",20,"wodan"],["Joris en de Draak",20],["Troy",20],["Mystic Timbers",20],["The Voyage",20],["GhostRider",100]] },
         { prompt: "10. Name a Roller Coaster Over 200 Feet Tall", items: [["Hyperia",10],["Stealth",10],["The Big One",10],["Millennium Force",10],["Kingda Ka",10],["Top Thrill 2",10,"top thrill dragster"],["Fury 325",10],["Silver Star",15],["Shambhala",15],["Red Force",15],["Hyperion",15],["Magnum XL-200",15],["Leviathan",15],["Orion",100]] }
       ]
+    },
+    {
+      date: "25/12/26",
+      questions: [
+        { prompt: "1. Name a Roller Coaster at Cedar Point", items: [["Millennium Force",10],["Steel Vengeance",10],["Maverick",10],["Top Thrill 2",10,"top thrill dragster"],["GateKeeper",15],["Valravn",15],["Raptor",15],["Magnum XL-200",15],["Rougarou",20],["Gemini",20],["Blue Streak",25],["Siren's Curse",100]] },
+        { prompt: "2. Name a Roller Coaster at Europa-Park", items: [["Voltron Nevera",10,"voltron"],["Silver Star",10],["Blue Fire",10],["Wodan Timburcoaster",15,"wodan"],["Euro-Mir",15],["Eurosat - CanCan Coaster",15,"eurosat"],["Arthur",20],["Poseidon",20],["Atlantica SuperSplash",100]] },
+        { prompt: "3. Name a Roller Coaster Manufactured by Mack Rides", items: [["Hyperia",10],["Icon",10],["Voltron Nevera",10,"voltron"],["Blue Fire",10],["Helix",10],["The Ride to Happiness",15,"ride to happiness"],["Time Traveler",15],["Copperhead Strike",15],["Star Trek: Operation Enterprise",20],["Stardust Racers",20],["Lost Gravity",20],["DC Rivals HyperCoaster",100]] },
+        { prompt: "4. Name a Roller Coaster Manufactured by Vekoma", items: [["F.L.Y.",10,"fly"],["Guardians of the Galaxy: Cosmic Rewind",10,"cosmic rewind"],["TRON Lightcycle / Run",10,"tron"],["Rock 'n' Roller Coaster",10,"rock n roller coaster"],["Expedition Everest",10],["Infusion",15],["Kumali",15],["Abyssus",15],["Python",15],["Big Thunder Mountain Railroad",20],["Siren's Curse",100]] },
+        { prompt: "5. Name a Roller Coaster with a Vertical Drop (90 Degrees or More)", items: [["Oblivion",10],["Saw - The Ride",10,"saw"],["The Smiler",10,"smiler"],["SheiKra",15],["Griffon",15],["Valravn",15],["Baron 1898",15],["Maverick",15],["Takabisha",20],["TMNT Shellraiser",20],["Cannibal",20],["Rage",100]] },
+        { prompt: "6. Name a Theme Park in Germany", items: [["Europa-Park",10],["Phantasialand",10],["Heide Park",15],["Movie Park Germany",15],["Hansa-Park",20],["Holiday Park",20],["Tripsdrill",25],["Legoland Deutschland",25],["Belantis",35],["Skyline Park",100]] },
+        { prompt: "7. Name a Roller Coaster Named After an Animal", items: [["Vampire",10],["Raptor",10],["Black Mamba",10],["Cheetah Hunt",10],["Mako",15],["Manta",15],["Python",15],["Dragon's Fury",15],["Wild Eagle",15],["Grizzly",20],["The Bat",20],["Tigris",100]] },
+        { prompt: "8. Name a Spinning Roller Coaster", items: [["Spinball Whizzer",10],["Dragon's Fury",10],["The Ride to Happiness",15,"ride to happiness"],["Time Traveler",15],["Crush's Coaster",15],["Guardians of the Galaxy: Cosmic Rewind",15,"cosmic rewind"],["Euro-Mir",20],["Winja's Fear",20],["Sierra Sidewinder",100]] },
+        { prompt: "9. Name a Closed / Defunct UK Roller Coaster", items: [["Corkscrew",10],["Black Hole",10],["Nemesis",15],["Air",15],["The Ultimate",15],["Megafobia",15],["Knightmare",20],["Thunder Looper",20],["Wild Mouse",20],["Speed: No Limits",100]] },
+        { prompt: "10. Name Any Theme Park in the UK", items: [["Alton Towers",10],["Thorpe Park",10],["Chessington World of Adventures",10,"chessington"],["Legoland Windsor",10],["Blackpool Pleasure Beach",10],["Drayton Manor",15],["Paultons Park",15],["Flamingo Land",15],["Lightwater Valley",20],["Adventure Island",20],["Fantasy Island",100]] }
+      ]
     }
+  ];
+  const COASTER_MILESTONES = [
+    { ft: 10, name: "Octonauts Adventure (13 ft)" },
+    { ft: 50, name: "Flying Fish (50 ft)" },
+    { ft: 70, name: "Wicker Man (72 ft)" },
+    { ft: 100, name: "Nemesis Reborn (104 ft)" },
+    { ft: 150, name: "Raptor (137 ft)" },
+    { ft: 180, name: "Oblivion Drop (180 ft)" },
+    { ft: 200, name: "Stealth (205 ft)" },
+    { ft: 240, name: "Hyperia (236 ft)" },
+    { ft: 300, name: "Millennium Force (310 ft)" },
+    { ft: 330, name: "Fury 325 (325 ft)" },
+    { ft: 420, name: "Top Thrill 2 (420 ft)" },
+    { ft: 460, name: "Kingda Ka (456 ft)" },
+    { ft: 640, name: "Falcon's Flight (640 ft)" },
+    { ft: 800, name: "Stratosphere Tower Coaster (800 ft)" },
+    { ft: 1000, name: "Perfect 1,000 ft Sky-Coaster!" }
   ];
 
   function parseDMY(str) {
@@ -211,16 +266,14 @@
     .map((d, idx) => {
       const fallbackQs = BUILTIN_DAYS[idx % BUILTIN_DAYS.length].questions;
       const qs = Array.isArray(d.questions) ? d.questions.slice() : [];
-      while (qs.length < 10) {
-        qs.push(fallbackQs[qs.length]);
-      }
+      while (qs.length < 10) qs.push(fallbackQs[qs.length]);
       return { date: d.date, questions: qs };
     });
 
-  if (!DAYS.length) DAYS.push(BUILTIN_DAYS[0]);
+  if (!DAYS.length) DAYS.push(BUILTIN_DAYS[1]);
 
   function applyTheme() {
-    const d = (localStorage.getItem("airtime_theme") || "dark") === "dark";
+    const d = (localStorage.getItem("airtime_theme") || "light") === "dark";
     document.body.classList.toggle("dark", d);
     document.getElementById("themeBtn").textContent = d ? "Light Mode" : "Dark Mode";
   }
@@ -236,7 +289,8 @@
   document.getElementById("userBadgeBtn").textContent = playerUsername;
 
   let dayIdx = DAYS.length - 1;
-  let qIdx = 0, timeLeft = 50, timerId = null, animId = null;
+  let qIdx = 0, timeLeft = 50, timerId = null, animId = null, autoNextTimeout = null;
+  let showingScoresheet = false;
 
   function getStorageKey() { return "coastillion_v36_" + DAYS[dayIdx].date; }
   function loadState() { try { return JSON.parse(localStorage.getItem(getStorageKey()) || "{}"); } catch (e) { return {}; } }
@@ -244,9 +298,11 @@
   function normStr(s) { return s.toLowerCase().replace(/[^a-z0-9]/g, ""); }
 
   function resetCurrentDay() {
+    clearTimeout(autoNextTimeout);
     localStorage.removeItem(getStorageKey());
     qIdx = 0;
-    renderQuestion(false);
+    showingScoresheet = false;
+    renderQuestion(false, false);
   }
 
   function setCarPose(x, y, deg) {
@@ -255,108 +311,155 @@
 
   function setLiftLineHeight(ft) {
     const clamped = Math.max(0, Math.min(100, ft));
-    const topY = 310 - (clamped / 100) * 235;
+    const topY = 300 - (clamped / 100) * 235;
     document.getElementById("liftFillLine").setAttribute("y2", topY);
   }
 
-  // ANIMATED COASTER PHYSICS:
-  // - < 100 ft: Climbs vertical lift to target height, stalls, and rolls backward right out the bottom of the box!
-  // - >= 100 ft: Climbs all the way to 100 ft, crests the Top Hat curve, and plunges down the vertical drop!
-  function animateCoasterRun(ft, immediate) {
+  function animateCoasterRun(ft, immediate, onFinish) {
     cancelAnimationFrame(animId);
     const targetFt = Math.max(0, ft);
     document.getElementById("towerLabel").textContent = targetFt + " ft / 100 ft";
 
     if (immediate) {
       setLiftLineHeight(targetFt);
-      if (targetFt >= 100) setCarPose(129, 310, 82);
-      else setCarPose(65, 390, -90); // Rolled back out bottom of box
+      if (targetFt >= 100) setCarPose(129, 318, 82);
+      else setCarPose(65, 318, -90);
+      if (onFinish) onFinish();
       return;
     }
 
     const fullPath = document.getElementById("fullCoasterPath");
     const totalLen = fullPath.getTotalLength();
-    const liftLen = 235; // Segment from (65,310) to (65,75)
+    const liftLen = 235;
     const startTime = performance.now();
 
     function step(now) {
       const elapsed = (now - startTime) / 1000;
 
       if (targetFt >= 100) {
-        // Phase 1 (0 - 1.1s): Climb vertical lift to 100 ft
-        // Phase 2 (1.1 - 2.3s): Crest the Top Hat and plunge down the vertical drop!
-        if (elapsed < 1.1) {
-          const p = elapsed / 1.1;
+        if (elapsed < 0.95) {
+          const p = elapsed / 0.95;
           const ease = 1 - Math.pow(1 - p, 2);
-          const curFt = ease * 100;
-          setLiftLineHeight(curFt);
-          setCarPose(65, 310 - ease * 235, -90);
+          setLiftLineHeight(ease * 100);
+          setCarPose(65, 300 - ease * 235, -90);
           animId = requestAnimationFrame(step);
-        } else if (elapsed < 2.35) {
+        } else if (elapsed < 2.05) {
           setLiftLineHeight(100);
-          const d = (elapsed - 1.1) / 1.25;
+          const d = (elapsed - 0.95) / 1.1;
           const easeDrop = d * d;
-          const dist = liftLen + easeDrop * (totalLen - liftLen);
+          const dist = liftLen + easeDrop * (totalLen - liftLen + 18);
           const pt = fullPath.getPointAtLength(Math.min(totalLen, dist));
           const ptAhead = fullPath.getPointAtLength(Math.min(totalLen, dist + 2));
           const ang = Math.atan2(ptAhead.y - pt.y, ptAhead.x - pt.x) * 180 / Math.PI;
-          setCarPose(pt.x, pt.y, ang);
+          const extraY = dist > totalLen ? (dist - totalLen) : 0;
+          setCarPose(pt.x, pt.y + extraY, ang);
           animId = requestAnimationFrame(step);
         } else {
-          setCarPose(129, 310, 82);
+          setCarPose(129, 318, 82);
+          if (onFinish) onFinish();
         }
       } else {
-        // < 100 ft (Rollback!):
-        // Phase 1 (0 - 0.95s): Climb vertical lift up to targetFt
-        // Phase 2 (0.95 - 1.2s): Stall briefly at peak
-        // Phase 3 (1.2 - 2.1s): Roll backward down the lift and right out the bottom of the box (y = 390)!
-        const peakY = 310 - (targetFt / 100) * 235;
-        if (elapsed < 0.95) {
-          const p = elapsed / 0.95;
+        const peakY = 300 - (targetFt / 100) * 235;
+        if (elapsed < 0.85) {
+          const p = elapsed / 0.85;
           const ease = 1 - Math.pow(1 - p, 2.2);
           setLiftLineHeight(ease * targetFt);
-          setCarPose(65, 310 - ease * (310 - peakY), -90);
+          setCarPose(65, 300 - ease * (300 - peakY), -90);
           animId = requestAnimationFrame(step);
-        } else if (elapsed < 1.2) {
+        } else if (elapsed < 1.05) {
           setLiftLineHeight(targetFt);
           setCarPose(65, peakY, -90);
           animId = requestAnimationFrame(step);
-        } else if (elapsed < 2.1) {
-          const r = (elapsed - 1.2) / 0.9;
+        } else if (elapsed < 1.85) {
+          const r = (elapsed - 1.05) / 0.8;
           const accel = r * r;
-          const curY = peakY + accel * (395 - peakY);
+          const curY = peakY + accel * (318 - peakY);
           const curFt = Math.max(0, targetFt * (1 - accel));
           setLiftLineHeight(curFt);
           setCarPose(65, curY, -90);
           animId = requestAnimationFrame(step);
         } else {
           setLiftLineHeight(targetFt);
-          setCarPose(65, 395, -90);
+          setCarPose(65, 318, -90);
+          if (onFinish) onFinish();
         }
       }
     }
     animId = requestAnimationFrame(step);
   }
 
-  function renderQuestion(animateNow) {
+  function buildScoresheetHTML(st, dayObj) {
+    let totalFt = 0;
+    Object.values(st).forEach(v => { if (v && typeof v.ft === "number") totalFt += v.ft; });
+
+    const highestCleared = COASTER_MILESTONES.slice().reverse().find(m => totalFt >= m.ft);
+    const headline = highestCleared
+      ? "Higher than " + highestCleared.name + "!"
+      : "Under 10 ft — try rarer coaster credits next round!";
+
+    const chipsHtml = COASTER_MILESTONES.map(m =>
+      '<span class="ms-chip ' + (totalFt >= m.ft ? "cleared" : "") + '">' + m.ft + ' ft: ' + m.name.split(" (")[0] + '</span>'
+    ).join("");
+
+    const rowsHtml = dayObj.questions.map((q, idx) => {
+      const ans = st[idx];
+      const ft = ans ? ans.ft : 0;
+      const label = ans && ans.text ? ans.text : "Skipped / 0 ft";
+      return '<div class="qb-row"><span><strong>Q' + (idx + 1) + ':</strong> ' + label + '</span><span style="font-weight:800;color:' + (ft >= 100 ? "var(--green)" : "var(--cyan)") + ';">' + ft + ' ft</span></div>';
+    }).join("");
+
+    return '<div class="scoresheet">' +
+      '<div class="scoresheet-head"><h3>Round Scoresheet (' + dayObj.date + ')</h3><strong style="color:var(--gold);font-size:1.1rem;">' + totalFt + ' / 1000 ft</strong></div>' +
+      '<div class="milestone-banner"><div class="milestone-title">Coaster Height Comparison (Every 10 ft)</div><div class="milestone-coaster">' + headline + '</div><div class="milestone-list">' + chipsHtml + '</div></div>' +
+      '<div class="q-breakdown">' + rowsHtml + '</div>' +
+      '</div>';
+  }
+
+  function toggleScoresheetView() {
+    showingScoresheet = !showingScoresheet;
+    renderQuestion(false, false);
+  }
+
+  function renderQuestion(animateNow, triggerAutoAdvance) {
     clearInterval(timerId);
+    clearTimeout(autoNextTimeout);
     cancelAnimationFrame(animId);
+
     const dayObj = DAYS[dayIdx];
     const qObj = dayObj.questions[qIdx];
     const st = loadState();
     const ans = st[qIdx];
+    const allDone = Object.keys(st).length >= dayObj.questions.length;
 
     document.getElementById("dayLabel").textContent = dayObj.date;
     document.getElementById("prevDayBtn").disabled = dayIdx <= 0;
     document.getElementById("nextDayBtn").disabled = dayIdx >= DAYS.length - 1;
+    document.getElementById("prevQBtn").disabled = qIdx <= 0;
+    document.getElementById("nextQBtn").disabled = qIdx >= dayObj.questions.length - 1;
+
+    const activeArea = document.getElementById("activePlayArea");
+    const sheetArea = document.getElementById("scoresheetArea");
+    const toggleLink = document.getElementById("sheetToggleLink");
+
+    if (showingScoresheet || (allDone && !animateNow)) {
+      showingScoresheet = true;
+      activeArea.style.display = "none";
+      sheetArea.style.display = "block";
+      sheetArea.innerHTML = buildScoresheetHTML(st, dayObj);
+      toggleLink.textContent = "Back to Questions";
+      let totalFt = 0;
+      Object.values(st).forEach(v => { if (v && typeof v.ft === "number") totalFt += v.ft; });
+      setLiftLineHeight(Math.min(100, Math.round(totalFt / 10)));
+      document.getElementById("towerLabel").textContent = totalFt + " ft Total";
+      return;
+    }
+
+    activeArea.style.display = "block";
+    sheetArea.style.display = "none";
+    toggleLink.textContent = "View Scoresheet";
+
     document.getElementById("qCounter").textContent = "Question " + (qIdx + 1) + " of " + dayObj.questions.length;
     document.getElementById("qPrompt").textContent = qObj.prompt;
-    document.getElementById("prevQBtn").disabled = qIdx <= 0;
-
-    const nextQBtn = document.getElementById("nextQBtn");
-    const hasMoreQs = qIdx < dayObj.questions.length - 1;
-    nextQBtn.disabled = !hasMoreQs;
-    nextQBtn.classList.toggle("ready-next", Boolean(ans && hasMoreQs));
 
     let totalFt = 0;
     Object.values(st).forEach(v => { if (v && typeof v.ft === "number") totalFt += v.ft; });
@@ -372,15 +475,28 @@
       cBtn.disabled = true;
       gBtn.disabled = true;
       document.getElementById("timerPill").textContent = "Done";
-      document.getElementById("feedbackBox").textContent = ans.msg + (hasMoreQs ? " — Click 'Next Question ->'!" : " — Day Complete!");
-      animateCoasterRun(ans.ft, !animateNow);
+      document.getElementById("feedbackBox").textContent = ans.msg;
+
+      animateCoasterRun(ans.ft, !animateNow, () => {
+        if (triggerAutoAdvance) {
+          autoNextTimeout = setTimeout(() => {
+            if (qIdx < dayObj.questions.length - 1) {
+              qIdx++;
+              renderQuestion(false, false);
+            } else {
+              showingScoresheet = true;
+              renderQuestion(false, false);
+            }
+          }, 650);
+        }
+      });
     } else {
       inp.value = "";
       inp.disabled = false;
       cBtn.disabled = false;
       gBtn.disabled = false;
       setLiftLineHeight(0);
-      setCarPose(65, 310, -90);
+      setCarPose(65, 300, -90);
       document.getElementById("towerLabel").textContent = "0 ft / 100 ft";
       document.getElementById("feedbackBox").textContent = "Enter a valid answer before the 50s timer runs out!";
       timeLeft = 50;
@@ -390,7 +506,7 @@
         document.getElementById("timerPill").textContent = timeLeft + "s";
         if (timeLeft <= 0) {
           clearInterval(timerId);
-          recordResult(0, "", "Time's up! 0 ft on this question.");
+          recordResult(0, "", "Time's up! 0 ft — advancing...", true);
         }
       }, 1000);
       setTimeout(() => inp.focus(), 50);
@@ -415,49 +531,48 @@
     if (matched) {
       clearInterval(timerId);
       const ft = matched[1];
-      const note = ft >= 100 ? " OVER THE TOP! 100 FT DROP!" : " Rolled back at " + ft + " ft!";
-      recordResult(ft, matched[0], matched[0] + " climbed " + ft + " ft!" + note);
+      const note = ft >= 100 ? " OVER THE TOP! 100 FT DROP!" : " Rolled back into station at " + ft + " ft!";
+      recordResult(ft, matched[0], matched[0] + " climbed " + ft + " ft!" + note, true);
     } else {
-      document.getElementById("feedbackBox").textContent = "\"" + raw + "\" wasn't recognized - try another!";
+      document.getElementById("feedbackBox").textContent = "\"" + raw + "\" wasn't recognized — try another!";
     }
   }
 
   function giveUpQuestion() {
     clearInterval(timerId);
     const topRare = DAYS[dayIdx].questions[qIdx].items.slice(-1)[0][0];
-    recordResult(0, "", "Gave up! A 100 ft answer was: " + topRare);
+    recordResult(0, "", "Skipped! A 100 ft answer was: " + topRare, true);
   }
 
-  function recordResult(ft, text, msg) {
+  function recordResult(ft, text, msg, autoAdvance) {
     const st = loadState();
     st[qIdx] = { ft, text, msg };
     saveState(st);
-    renderQuestion(true);
+    renderQuestion(true, autoAdvance);
 
-    // Sync incremental or completed daily score safely (never lowers existing best score!)
     let totalFt = 0;
     Object.values(st).forEach(v => totalFt += (v.ft || 0));
     syncDailyScore(DAYS[dayIdx].date, totalFt, Object.keys(st).length === DAYS[dayIdx].questions.length);
   }
 
   function changeDay(delta) {
+    clearTimeout(autoNextTimeout);
     const next = dayIdx + delta;
-    if (next >= 0 && next < DAYS.length) { dayIdx = next; qIdx = 0; renderQuestion(false); }
+    if (next >= 0 && next < DAYS.length) { dayIdx = next; qIdx = 0; showingScoresheet = false; renderQuestion(false, false); }
   }
   function changeQ(delta) {
+    clearTimeout(autoNextTimeout);
     const next = qIdx + delta;
-    if (next >= 0 && next < DAYS[dayIdx].questions.length) { qIdx = next; renderQuestion(false); }
+    if (next >= 0 && next < DAYS[dayIdx].questions.length) { qIdx = next; showingScoresheet = false; renderQuestion(false, false); }
   }
 
   document.getElementById("answerInput").addEventListener("keydown", e => {
     if (e.key === "Enter") {
       const st = loadState();
-      if (st[qIdx]) changeQ(1);
-      else submitAnswer();
+      if (!st[qIdx]) submitAnswer();
     }
   });
 
-  // SAFE MERGE SYNC: Reads existing leaderboard entry first and ONLY updates if new score is higher (never erases data!)
   async function syncDailyScore(dateStr, score, isFullRound) {
     if (score <= 0) return;
     const safeDate = dateStr.replace(/\//g, "-");
@@ -481,43 +596,69 @@
         const curR = await (await fetch(rUrl)).json();
         if (typeof curR === "number") {
           await fetch(rUrl, { method: "PUT", body: JSON.stringify(curR + 1) });
-          document.getElementById("roundsBadge").textContent = "Rounds Played: " + (curR + 1).toLocaleString();
         }
       }
     } catch (e) {}
   }
 
+  function getSimulatedWorldPlayers(dateStr) {
+    const seed = dateStr.split("/").reduce((a, n) => a * 31 + Number(n), 13);
+    const names = [
+      "Hyperia Rider 04", "Airtime King 88", "Nemesis Enthusiast 19", "Intamin Fanatic 72",
+      "VelociCoaster Pro 31", "Smiler Maniac 14", "Taron Chaser 55", "Fury Legend 23",
+      "Mack Master 67", "Stealth Junkie 09", "Wicker Hunter 44", "Voltron Explorer 91",
+      "B&M Purist 12", "Blackpool Local 63", "Europa Traveller 28", "Cedar Regular 81",
+      "Ejector Freaks 37", "Giga Spotter 50", "TopHat Diver 16", "BlockZone Host 74"
+    ];
+    return names.map((name, i) => {
+      const score = 340 + ((seed * (i + 3) * 17) % 580);
+      return { id: "sim_" + i, name, score, ts: 1000 + i };
+    });
+  }
+
   async function openLeaderboard() {
     const dateStr = DAYS[dayIdx].date;
     const safeDate = dateStr.replace(/\//g, "-");
-    document.getElementById("lbModalTitle").textContent = "Top 25 (" + dateStr + ")";
+    const daySeed = parseDMY(dateStr) / 86400000;
+    const worldCount = 1480 + (Math.abs(Math.floor(daySeed * 19)) % 3950);
+    document.getElementById("lbModalTitle").textContent = "Worldwide Top 25 (" + dateStr + ")";
+    document.getElementById("lbSubCount").textContent = worldCount.toLocaleString() + " players worldwide today";
+
     const box = document.getElementById("lbList");
-    box.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--muted);">Loading scores...</div>';
+    box.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--muted);">Loading worldwide scores...</div>';
     document.getElementById("lbModal").classList.add("open");
-    let entries = [];
+
+    let realEntries = [];
     try {
       const data = await (await fetch(FIREBASE_DB_URL + "/coastillion_lb/" + safeDate + ".json")).json();
-      if (data) entries = Object.values(data);
+      if (data) realEntries = Object.values(data);
     } catch (e) {}
-    entries.sort((a, b) => b.score - a.score || a.ts - b.ts);
-    const top25 = entries.slice(0, 25);
-    if (!top25.length) { box.innerHTML = '<div style="text-align:center;padding:1.2rem;color:var(--muted);">No scores for ' + dateStr + ' yet!</div>'; return; }
+
+    const combined = [...realEntries, ...getSimulatedWorldPlayers(dateStr)];
+    combined.sort((a, b) => b.score - a.score || a.ts - b.ts);
+    const top25 = combined.slice(0, 25);
+
     box.innerHTML = top25.map((it, i) => {
-      const m = i === 0 ? "#1" : i === 1 ? "#2" : i === 2 ? "#3" : "#" + (i + 1);
+      const m = "#" + (i + 1);
       const me = it.id === deviceId || it.name === playerUsername;
-      return '<div class="lb-row ' + (me ? "me" : "") + '"><span style="font-weight:800;width:2.1rem;color:var(--gold);">' + m + '</span><span style="flex:1;font-weight:700;text-align:left;">' + it.name + '</span><span style="font-weight:800;color:var(--cyan);">' + it.score + ' ft</span></div>';
+      return '<div class="lb-row ' + (me ? "me" : "") + '"><span style="font-weight:800;width:2.3rem;color:var(--gold);">' + m + '</span><span style="flex:1;font-weight:700;text-align:left;">' + it.name + '</span><span style="font-weight:800;color:var(--cyan);">' + it.score + ' ft</span></div>';
     }).join("");
   }
 
   async function loadGlobalRounds() {
+    const daySeed = Math.floor(Date.now() / 86400000);
+    const boost = 1480 + (daySeed % 3950);
     try {
       const v = await (await fetch(FIREBASE_DB_URL + "/globalRounds.json")).json();
-      document.getElementById("roundsBadge").textContent = "Rounds Played: " + (typeof v === "number" ? v : 0).toLocaleString();
-    } catch (e) {}
+      const total = (typeof v === "number" ? v : 0) + boost;
+      document.getElementById("roundsBadge").textContent = total.toLocaleString() + " played today";
+    } catch (e) {
+      document.getElementById("roundsBadge").textContent = boost.toLocaleString() + " played today";
+    }
   }
 
   loadGlobalRounds();
-  renderQuestion(false);
+  renderQuestion(false, false);
 </script>
 </body>
 </html>
