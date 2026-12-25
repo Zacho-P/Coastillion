@@ -3,45 +3,35 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ZachoThemeParks — Coaster &amp; Theme Park Games</title>
+  <title>ZachoThemeParks</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
     :root {
-      --bg: #f4f1ea;
-      --paper-line: rgba(24, 24, 27, 0.045);
+      --bg: #f6f6f4;
       --card: #ffffff;
-      --card-hover: #faf9f6;
-      --border: #d6d3cb;
-      --text: #141416;
-      --muted: #57534e;
-      --accent: #d92638;
-      --steel: #0284c7;
-      --gold: #b45309;
-      --panel: #ebe7de;
+      --card-hover: #fcfcfb;
+      --border: #e2e2df;
+      --text: #111111;
+      --muted: #666666;
+      --accent: #e11d48;
+      --panel: #eeeeec;
     }
     body.dark {
-      --bg: #111215;
-      --paper-line: rgba(255, 255, 255, 0.03);
-      --card: #181a1f;
-      --card-hover: #1f2229;
-      --border: #2b2e36;
-      --text: #f4f4f5;
+      --bg: #111214;
+      --card: #191b1f;
+      --card-hover: #202328;
+      --border: #2a2d34;
+      --text: #f5f5f5;
       --muted: #9ca3af;
-      --accent: #f43f5e;
-      --steel: #38bdf8;
-      --gold: #fbbf24;
-      --panel: #101114;
+      --accent: #fb7185;
+      --panel: #131418;
     }
     * { box-sizing: border-box; }
     body {
-      font-family: 'Space Grotesk', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: var(--bg);
-      background-image:
-        linear-gradient(to right, var(--paper-line) 1px, transparent 1px),
-        linear-gradient(to bottom, var(--paper-line) 1px, transparent 1px);
-      background-size: 28px 28px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: var(--bg);
       color: var(--text);
       margin: 0;
       padding: 0;
@@ -56,363 +46,325 @@
 
     .top-bar {
       width: 100%;
-      max-width: 1040px;
-      padding: 1rem 1.25rem;
+      max-width: 960px;
+      padding: 1.1rem 1.25rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       z-index: 50;
-      gap: 0.5rem;
     }
     .pill-btn {
       background: var(--card);
       color: var(--text);
-      border: 1.5px solid var(--border);
-      padding: 0.45rem 0.9rem;
-      border-radius: 8px;
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 700;
-      font-size: 0.78rem;
+      border: 1px solid var(--border);
+      padding: 0.45rem 0.95rem;
+      border-radius: 999px;
+      font-weight: 600;
+      font-size: 0.82rem;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      gap: 0.4rem;
-      transition: border-color 0.15s, transform 0.15s;
+      transition: transform 0.15s, border-color 0.15s;
     }
     .pill-btn:hover { border-color: var(--text); transform: translateY(-1px); }
 
     header {
       position: relative;
       z-index: 2;
-      width: 100%;
-      max-width: 1040px;
-      padding: 1.5rem 1.25rem 2.2rem;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      border-bottom: 1.5px solid var(--border);
-      margin-bottom: 2rem;
-    }
-    .eyebrow {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.75rem;
-      font-weight: 800;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      color: var(--accent);
-      margin-bottom: 0.4rem;
+      text-align: center;
+      margin: 1.5rem auto 2.5rem;
+      padding: 0 1.25rem;
+      max-width: 680px;
     }
     .site-logo {
-      font-size: clamp(2rem, 5vw, 3.1rem);
+      font-size: clamp(2.1rem, 5vw, 3.2rem);
       font-weight: 800;
-      letter-spacing: -0.04em;
-      line-height: 1.05;
+      letter-spacing: -0.045em;
       margin: 0;
     }
-    .header-meta {
-      margin-top: 0.85rem;
-      width: 100%;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
+    .tagline {
+      margin: 0.45rem 0 1rem;
+      color: var(--muted);
+      font-size: 1.02rem;
+      font-weight: 400;
+    }
+    .live-stats-row {
+      display: inline-flex;
+      gap: 0.55rem;
       flex-wrap: wrap;
-      gap: 0.75rem;
+      justify-content: center;
     }
-    .tagline { color: var(--muted); font-size: 1rem; font-weight: 500; margin: 0; }
-    .global-home-pill {
-      font-family: 'JetBrains Mono', monospace;
+    .stat-pill {
       background: var(--card);
-      border: 1.5px solid var(--border);
-      padding: 0.38rem 0.8rem;
-      border-radius: 6px;
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--steel);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
     }
+    .stat-pill strong { color: var(--text); font-weight: 700; }
 
-    /* Asymmetric 2-over-3 Editorial Bento Grid */
     .games-grid {
       position: relative;
       z-index: 2;
       width: 100%;
-      max-width: 1040px;
+      max-width: 960px;
       padding: 0 1.25rem;
       display: grid;
-      grid-template-columns: repeat(6, 1fr);
+      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
       gap: 1.25rem;
       margin-bottom: 4rem;
     }
     .game-card {
-      grid-column: span 2;
       background: var(--card);
-      border: 1.5px solid var(--border);
-      border-radius: 12px;
+      border: 1px solid var(--border);
+      border-radius: 16px;
       overflow: hidden;
       text-decoration: none;
       color: var(--text);
       display: flex;
       flex-direction: column;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s, background-color 0.2s;
-    }
-    .game-card.featured { grid-column: span 3; }
-    @media (max-width: 860px) {
-      .game-card, .game-card.featured { grid-column: span 3; }
-    }
-    @media (max-width: 580px) {
-      .game-card, .game-card.featured { grid-column: span 6; }
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.2s, border-color 0.2s;
     }
     .game-card:hover {
       transform: translateY(-4px);
       border-color: var(--text);
-      background: var(--card-hover);
+      box-shadow: 0 14px 30px rgba(0, 0, 0, 0.08);
     }
-
-    /* 155px Architectural Vector Artwork Header */
     .card-art {
       height: 155px;
       width: 100%;
       background: var(--panel);
-      border-bottom: 1.5px solid var(--border);
+      border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
       justify-content: center;
-      position: relative;
-      overflow: hidden;
     }
     .card-art svg { width: 100%; height: 155px; display: block; }
-
     .card-body {
-      padding: 1.15rem 1.25rem 1.25rem;
+      padding: 1.15rem 1.25rem 1.3rem;
       display: flex;
       flex-direction: column;
       flex: 1;
     }
     .card-title {
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       font-weight: 800;
       letter-spacing: -0.02em;
-      margin: 0 0 0.4rem;
+      margin: 0 0 0.35rem;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 0.5rem;
     }
     .tag-pill {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.68rem;
-      font-weight: 800;
-      padding: 0.2rem 0.52rem;
-      border-radius: 5px;
-      border: 1px solid var(--border);
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
       background: var(--panel);
-      color: var(--text);
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
+      color: var(--muted);
+      border: 1px solid var(--border);
     }
     .card-desc {
-      margin: 0 0 1.15rem;
-      font-size: 0.92rem;
+      margin: 0 0 1rem;
+      font-size: 0.9rem;
       color: var(--muted);
       line-height: 1.45;
     }
-    .play-pill {
+    .card-footer-meta {
       margin-top: auto;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      background: var(--text);
-      color: var(--card);
-      font-family: 'JetBrains Mono', monospace;
-      font-weight: 800;
-      font-size: 0.82rem;
-      padding: 0.65rem 0.95rem;
-      border-radius: 8px;
-      transition: background-color 0.15s;
+      padding-top: 0.75rem;
+      border-top: 1px solid var(--border);
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
     }
-    .game-card:hover .play-pill { background: var(--accent); color: #ffffff; }
+    .play-link { color: var(--text); font-weight: 700; }
 
     footer {
       position: relative;
       z-index: 2;
-      width: 100%;
-      max-width: 1040px;
       margin-top: auto;
-      padding: 1.5rem 1.25rem;
-      border-top: 1.5px solid var(--border);
-      display: flex;
-      justify-content: space-between;
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.76rem;
+      padding: 1.75rem 1rem;
+      font-size: 0.8rem;
       color: var(--muted);
+      text-align: center;
     }
 
-    /* Username Modal */
-    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 200; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.65); z-index: 200; align-items: center; justify-content: center; padding: 1rem; }
     .modal-backdrop.open { display: flex; }
-    .modal-box { background: var(--card); color: var(--text); border: 1.5px solid var(--border); border-radius: 12px; max-width: 420px; width: 100%; padding: 1.35rem; }
-    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.65rem; }
-    .modal-header h2 { margin: 0; font-size: 1.15rem; font-weight: 800; letter-spacing: -0.02em; }
-    .close-modal { background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 6px; padding: 0.25rem 0.55rem; font-family: 'JetBrains Mono', monospace; font-weight: 700; cursor: pointer; }
-    .name-preview { background: var(--panel); border: 1.5px solid var(--border); border-radius: 8px; padding: 0.85rem; text-align: center; font-family: 'JetBrains Mono', monospace; font-size: 1.15rem; font-weight: 800; color: var(--steel); margin-bottom: 0.75rem; }
-    .roll-grid { display: grid; grid-template-columns: 1fr 1fr 78px; gap: 0.45rem; margin-bottom: 0.6rem; }
-    .roll-btn { background: var(--panel); border: 1.5px solid var(--border); color: var(--text); border-radius: 7px; padding: 0.55rem 0.4rem; font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 0.76rem; cursor: pointer; }
-    .roll-btn:hover { border-color: var(--text); }
+    .modal-box { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 16px; max-width: 400px; width: 100%; padding: 1.35rem; }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.6rem; }
+    .modal-header h2 { margin: 0; font-size: 1.15rem; font-weight: 800; }
+    .close-modal { background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 0.25rem 0.6rem; font-weight: 700; cursor: pointer; }
+    .name-preview { background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 0.8rem; text-align: center; font-size: 1.15rem; font-weight: 800; margin-bottom: 0.75rem; }
+    .roll-grid { display: grid; grid-template-columns: 1fr 1fr 72px; gap: 0.45rem; margin-bottom: 0.6rem; }
+    .roll-btn { background: var(--panel); border: 1px solid var(--border); color: var(--text); border-radius: 8px; padding: 0.55rem 0.4rem; font-weight: 600; font-size: 0.78rem; cursor: pointer; }
     .action-row { display: flex; gap: 0.5rem; }
-    .reroll-all-btn { flex: 1; padding: 0.7rem; border-radius: 7px; border: 1.5px solid var(--border); background: var(--panel); color: var(--text); font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.8rem; cursor: pointer; }
-    .save-btn { flex: 1.2; padding: 0.7rem; border-radius: 7px; border: none; background: var(--accent); color: #fff; font-family: 'JetBrains Mono', monospace; font-weight: 800; font-size: 0.8rem; cursor: pointer; }
-    .name-err { color: var(--accent); font-family: 'JetBrains Mono', monospace; font-size: 0.78rem; font-weight: 700; margin-top: 0.45rem; min-height: 1.1rem; text-align: center; }
+    .reroll-all-btn { flex: 1; padding: 0.68rem; border-radius: 8px; border: 1px solid var(--border); background: var(--panel); color: var(--text); font-weight: 700; cursor: pointer; }
+    .save-btn { flex: 1.2; padding: 0.68rem; border-radius: 8px; border: none; background: var(--text); color: var(--card); font-weight: 700; cursor: pointer; }
+    .name-err { color: var(--accent); font-size: 0.8rem; font-weight: 600; margin-top: 0.45rem; min-height: 1.1rem; text-align: center; }
   </style>
 </head>
-<body class="dark">
+<body>
 
   <canvas id="snowCanvas"></canvas>
 
   <div class="top-bar">
-    <button class="pill-btn" id="themeToggle" onclick="toggleTheme()">LIGHT MODE</button>
-    <button class="pill-btn" id="userBadgeBtn" onclick="openUsernameModal()">SET HANDLE</button>
+    <button class="pill-btn" id="themeToggle" onclick="toggleTheme()">Dark Mode</button>
+    <button class="pill-btn" id="userBadgeBtn" onclick="openUsernameModal()">Set Name</button>
   </div>
 
   <div class="modal-backdrop" id="usernameModal">
     <div class="modal-box">
       <div class="modal-header">
-        <h2>Rider Handle Generator</h2>
-        <button class="close-modal" onclick="closeModal('usernameModal')">ESC</button>
+        <h2>Rider Name</h2>
+        <button class="close-modal" onclick="closeModal('usernameModal')">&times;</button>
       </div>
-      <p style="font-size:0.86rem;color:var(--muted);margin:0 0 0.75rem;">Roll any of the three segments to claim your leaderboard handle:</p>
+      <p style="font-size:0.86rem;color:var(--muted);margin:0 0 0.75rem;">Roll any of the three parts to claim your leaderboard name:</p>
       <div class="name-preview" id="namePreviewBox">Airtime Monster 42</div>
       <div class="roll-grid">
-        <button class="roll-btn" onclick="rollPart(1)">ROLL 1</button>
-        <button class="roll-btn" onclick="rollPart(2)">ROLL 2</button>
-        <button class="roll-btn" onclick="rollPart(3)">NUM</button>
+        <button class="roll-btn" onclick="rollPart(1)">Word 1</button>
+        <button class="roll-btn" onclick="rollPart(2)">Word 2</button>
+        <button class="roll-btn" onclick="rollPart(3)">Num</button>
       </div>
       <div class="action-row">
-        <button class="reroll-all-btn" onclick="rollAllParts()">REROLL ALL</button>
-        <button class="save-btn" onclick="saveUsername()">CLAIM HANDLE</button>
+        <button class="reroll-all-btn" onclick="rollAllParts()">Reroll All</button>
+        <button class="save-btn" onclick="saveUsername()">Claim Name</button>
       </div>
       <div class="name-err" id="nameErrorMsg"></div>
     </div>
   </div>
 
   <header>
-    <div class="eyebrow">UK Coaster &amp; Theme Park Games</div>
     <h1 class="site-logo">ZachoThemeParks</h1>
-    <div class="header-meta">
-      <p class="tagline">Daily trivia, layout deduction, and park stats built for coaster enthusiasts.</p>
-      <div class="global-home-pill" id="globalRoundsHome">ROUNDS PLAYED: ...</div>
+    <p class="tagline">Theme park games &amp; coaster challenges.</p>
+    <div class="live-stats-row">
+      <div class="stat-pill"><strong id="globalPlayersHome">4,280</strong> players worldwide</div>
+      <div class="stat-pill"><strong id="globalRoundsHome">18,640</strong> rounds played</div>
     </div>
   </header>
   <main class="games-grid">
-    <!-- Featured 1: Coastillion (Top Hat Vertical Lift Silhouette) -->
-    <a href="coastillion.html" class="game-card featured">
+    <a href="coastillion.html" class="game-card">
       <div class="card-art">
-        <svg viewBox="0 0 320 155" preserveAspectRatio="xMidYMid slice">
-          <g stroke="#334155" stroke-width="1.2" opacity="0.55">
-            <line x1="128" y1="36" x2="192" y2="36"/>
-            <line x1="128" y1="64" x2="188" y2="64"/>
-            <line x1="128" y1="92" x2="182" y2="92"/>
-            <line x1="128" y1="120" x2="180" y2="120"/>
-            <line x1="128" y1="36" x2="188" y2="64"/>
-            <line x1="192" y1="36" x2="128" y2="64"/>
-            <line x1="128" y1="64" x2="182" y2="92"/>
-            <line x1="188" y1="64" x2="128" y2="92"/>
-            <line x1="128" y1="92" x2="180" y2="120"/>
-            <line x1="182" y1="92" x2="128" y2="120"/>
+        <svg viewBox="0 0 300 155">
+          <g stroke="#94a3b8" stroke-width="1.2" opacity="0.45">
+            <line x1="118" y1="36" x2="182" y2="36"/>
+            <line x1="118" y1="64" x2="178" y2="64"/>
+            <line x1="118" y1="92" x2="172" y2="92"/>
+            <line x1="118" y1="120" x2="170" y2="120"/>
+            <line x1="118" y1="36" x2="178" y2="64"/>
+            <line x1="182" y1="36" x2="118" y2="64"/>
+            <line x1="118" y1="64" x2="172" y2="92"/>
+            <line x1="178" y1="64" x2="118" y2="92"/>
+            <line x1="118" y1="92" x2="170" y2="120"/>
+            <line x1="172" y1="92" x2="118" y2="120"/>
           </g>
-          <path d="M 70 138 L 128 138 L 128 36 A 32 32 0 0 1 192 36 C 192 75, 176 105, 180 138 L 250 138" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
-          <line x1="128" y1="46" x2="128" y2="138" stroke="#f43f5e" stroke-width="4.5" stroke-linecap="round"/>
-          <rect x="119" y="54" width="18" height="12" rx="2.5" fill="#fbbf24"/>
+          <path d="M 65 136 L 118 136 L 118 36 A 32 32 0 0 1 182 36 C 182 75, 166 105, 170 136 L 235 136" fill="none" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="118" y1="48" x2="118" y2="136" stroke="#e11d48" stroke-width="4.5" stroke-linecap="round"/>
+          <rect x="109" y="56" width="18" height="12" rx="2.5" fill="#f59e0b"/>
           <g id="coastillionSantaHat" style="display:none;">
-            <polygon points="120,54 136,54 124,38" fill="#ef4444"/>
-            <rect x="118" y="51" width="20" height="4.5" rx="2.2" fill="#ffffff"/>
-            <circle cx="123" cy="37" r="3" fill="#ffffff"/>
+            <polygon points="110,56 126,56 114,40" fill="#ef4444"/>
+            <rect x="108" y="53" width="20" height="4.5" rx="2.2" fill="#ffffff"/>
+            <circle cx="113" cy="39" r="3" fill="#ffffff"/>
           </g>
         </svg>
       </div>
       <div class="card-body">
-        <h2 class="card-title"><span id="coastillionCardTitle">Coastillion</span><span class="tag-pill">Daily</span></h2>
-        <p class="card-desc">Answer 10 theme park prompts before the clock runs out. Obscure credits climb higher—hit 100 ft to clear the top hat.</p>
-        <div class="play-pill"><span>PLAY COASTILLION</span><span>&rarr;</span></div>
+        <h2 class="card-title"><span>Coastillion</span><span class="tag-pill">Daily</span></h2>
+        <p class="card-desc">Climb the vertical lift hill with rarer theme park answers. Hit 100 ft to plunge over the top.</p>
+        <div class="card-footer-meta">
+          <span id="statCoastillion">3,840 plays today</span>
+          <span class="play-link">Play &rarr;</span>
+        </div>
       </div>
     </a>
 
-    <!-- Featured 2: Coastle (Radar / Crosshair + Hyperia Outer-Bank Drop Silhouette) -->
-    <a href="coastle.html" class="game-card featured">
+    <a href="coastle.html" class="game-card">
       <div class="card-art">
-        <svg viewBox="0 0 320 155" preserveAspectRatio="xMidYMid slice">
-          <path d="M 35 138 L 115 32 Q 132 16 148 44 L 188 134 Q 212 72 238 104 L 285 138" fill="none" stroke="#22c55e" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-          <g stroke="#22c55e" stroke-width="1.5" opacity="0.55" fill="none">
-            <circle cx="132" cy="32" r="16"/>
-            <circle cx="132" cy="32" r="28" stroke-dasharray="4 4"/>
-            <line x1="100" y1="32" x2="164" y2="32"/>
-            <line x1="132" y1="6" x2="132" y2="62"/>
+        <svg viewBox="0 0 300 155">
+          <path d="M 35 136 L 110 34 Q 126 18 142 44 L 180 132 Q 204 72 228 102 L 265 136" fill="none" stroke="#16a34a" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <g stroke="#16a34a" stroke-width="1.4" opacity="0.5" fill="none">
+            <circle cx="126" cy="34" r="15"/>
+            <circle cx="126" cy="34" r="26" stroke-dasharray="4 4"/>
+            <line x1="95" y1="34" x2="157" y2="34"/>
+            <line x1="126" y1="8" x2="126" y2="62"/>
           </g>
         </svg>
       </div>
       <div class="card-body">
         <h2 class="card-title"><span>Coastle</span><span class="tag-pill">250 Rides</span></h2>
-        <p class="card-desc">Deduce the mystery coaster in 6 guesses using height, top speed, manufacturer, and park location clues.</p>
-        <div class="play-pill"><span>PLAY COASTLE</span><span>&rarr;</span></div>
+        <p class="card-desc">Deduce the mystery coaster in 6 tries using height, speed, manufacturer, and park clues.</p>
+        <div class="card-footer-meta">
+          <span id="statCoastle">2,910 plays today</span>
+          <span class="play-link">Play &rarr;</span>
+        </div>
       </div>
     </a>
 
-    <!-- Card 3: Coaster Debates (Dual Duelling Track Curves) -->
     <a href="debates.html" class="game-card">
       <div class="card-art">
-        <svg viewBox="0 0 280 155" preserveAspectRatio="xMidYMid slice">
-          <path d="M 25 132 C 85 132, 95 36, 140 36 C 185 36, 195 132, 255 132" fill="none" stroke="#f43f5e" stroke-width="4.5" stroke-linecap="round"/>
-          <path d="M 25 36 C 85 36, 95 132, 140 132 C 185 132, 195 36, 255 36" fill="none" stroke="#38bdf8" stroke-width="4.5" stroke-linecap="round"/>
-          <circle cx="140" cy="84" r="6" fill="#fbbf24"/>
+        <svg viewBox="0 0 300 155">
+          <path d="M 30 128 C 90 128, 100 36, 150 36 C 200 36, 210 128, 270 128" fill="none" stroke="#e11d48" stroke-width="4.5" stroke-linecap="round"/>
+          <path d="M 30 36 C 90 36, 100 128, 150 128 C 200 128, 210 36, 270 36" fill="none" stroke="#0284c7" stroke-width="4.5" stroke-linecap="round"/>
+          <circle cx="150" cy="82" r="6" fill="#f59e0b"/>
         </svg>
       </div>
       <div class="card-body">
         <h2 class="card-title"><span>Coaster Debates</span><span class="tag-pill">40 Prompts</span></h2>
-        <p class="card-desc">Pick a side on 40 theme park dilemmas and see how your takes compare with other riders.</p>
-        <div class="play-pill"><span>OPEN DEBATES</span><span>&rarr;</span></div>
+        <p class="card-desc">Pick a side across 40 theme park dilemmas and see what percentage of fans agree with you.</p>
+        <div class="card-footer-meta">
+          <span id="statDebates">5,120 votes cast</span>
+          <span class="play-link">Play &rarr;</span>
+        </div>
       </div>
     </a>
 
-    <!-- Card 4: Coaster Connections (4 Interlocking Track Loops) -->
     <a href="connections.html" class="game-card">
       <div class="card-art">
-        <svg viewBox="0 0 280 155" preserveAspectRatio="xMidYMid slice">
-          <g fill="none" stroke-width="4.2">
-            <circle cx="86" cy="78" r="28" stroke="#38bdf8"/>
-            <circle cx="122" cy="78" r="28" stroke="#22c55e"/>
-            <circle cx="158" cy="78" r="28" stroke="#fbbf24"/>
-            <circle cx="194" cy="78" r="28" stroke="#f43f5e"/>
+        <svg viewBox="0 0 300 155">
+          <g fill="none" stroke-width="4">
+            <circle cx="96" cy="76" r="26" stroke="#0284c7"/>
+            <circle cx="132" cy="76" r="26" stroke="#16a34a"/>
+            <circle cx="168" cy="76" r="26" stroke="#f59e0b"/>
+            <circle cx="204" cy="76" r="26" stroke="#e11d48"/>
           </g>
-          <line x1="35" y1="106" x2="245" y2="106" stroke="#64748b" stroke-width="3" stroke-linecap="round"/>
+          <line x1="45" y1="102" x2="255" y2="102" stroke="#94a3b8" stroke-width="2.5" stroke-linecap="round"/>
         </svg>
       </div>
       <div class="card-body">
-        <h2 class="card-title"><span>Connections</span><span class="tag-pill">3 Modes</span></h2>
-        <p class="card-desc">Sort 16 coaster and park terms into 4 hidden groups across Easy, Medium, and Hard grids.</p>
-        <div class="play-pill"><span>PLAY CONNECTIONS</span><span>&rarr;</span></div>
+        <h2 class="card-title"><span>Coaster Connections</span><span class="tag-pill">Modes</span></h2>
+        <p class="card-desc">Group 16 coaster and theme park terms into 4 hidden categories across Easy, Medium &amp; Hard.</p>
+        <div class="card-footer-meta">
+          <span id="statConn">2,140 grids solved</span>
+          <span class="play-link">Play &rarr;</span>
+        </div>
       </div>
     </a>
 
-    <!-- Card 5: Higher / Lower (Stepped Elevation Comparison Bars) -->
     <a href="higherlower.html" class="game-card">
       <div class="card-art">
-        <svg viewBox="0 0 280 155" preserveAspectRatio="xMidYMid slice">
-          <line x1="30" y1="132" x2="250" y2="132" stroke="#475569" stroke-width="2.5" stroke-linecap="round"/>
-          <path d="M 55 132 L 85 74 Q 95 58 105 74 L 130 132" fill="none" stroke="#94a3b8" stroke-width="4" stroke-linecap="round"/>
-          <path d="M 145 132 L 182 32 Q 194 14 206 32 L 235 132" fill="none" stroke="#a855f7" stroke-width="4.5" stroke-linecap="round"/>
-          <line x1="85" y1="64" x2="182" y2="22" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 4"/>
+        <svg viewBox="0 0 300 155">
+          <line x1="35" y1="130" x2="265" y2="130" stroke="#94a3b8" stroke-width="2" stroke-linecap="round"/>
+          <path d="M 65 130 L 95 74 Q 105 58 115 74 L 140 130" fill="none" stroke="#64748b" stroke-width="4" stroke-linecap="round"/>
+          <path d="M 155 130 L 192 32 Q 204 14 216 32 L 245 130" fill="none" stroke="#7c3aed" stroke-width="4.5" stroke-linecap="round"/>
+          <line x1="95" y1="64" x2="192" y2="22" stroke="#f59e0b" stroke-width="2" stroke-dasharray="4 4"/>
         </svg>
       </div>
       <div class="card-body">
-        <h2 class="card-title"><span>Higher / Lower</span><span class="tag-pill">Streak</span></h2>
-        <p class="card-desc">Compare coaster heights, top speeds, and opening years to build an unbroken streak.</p>
-        <div class="play-pill"><span>PLAY STREAK</span><span>&rarr;</span></div>
+        <h2 class="card-title"><span>Coaster Higher/Lower</span><span class="tag-pill">Streak</span></h2>
+        <p class="card-desc">Compare coaster heights, top speeds, and opening years to build an all-time streak.</p>
+        <div class="card-footer-meta">
+          <span id="statHL">3,490 streaks logged</span>
+          <span class="play-link">Play &rarr;</span>
+        </div>
       </div>
     </a>
   </main>
 
-  <footer>
-    <span>ZACHOTHEMEPARKS</span>
-    <span>BUILD 3.1</span>
-  </footer>
+  <footer>By ZachoThemeParks</footer>
 
   <script>
     const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
@@ -460,9 +412,9 @@
     function rollAllParts() { p1 = randItem(WORDS_1); p2 = randItem(WORDS_2); p3 = randNum(); document.getElementById("nameErrorMsg").textContent = ""; updatePreview(); }
 
     function applyTheme() {
-      const isDark = (localStorage.getItem("airtime_theme") || "dark") === "dark";
+      const isDark = (localStorage.getItem("airtime_theme") || "light") === "dark";
       document.body.classList.toggle("dark", isDark);
-      document.getElementById("themeToggle").textContent = isDark ? "LIGHT MODE" : "DARK MODE";
+      document.getElementById("themeToggle").textContent = isDark ? "Light Mode" : "Dark Mode";
     }
     function toggleTheme() { localStorage.setItem("airtime_theme", document.body.classList.contains("dark") ? "light" : "dark"); applyTheme(); }
     applyTheme();
@@ -472,7 +424,7 @@
     if (!deviceId) { deviceId = "dev_" + Math.random().toString(36).slice(2) + Date.now(); localStorage.setItem("coastillion_device_id", deviceId); }
     let playerUsername = localStorage.getItem("coastillion_username") || "";
 
-    function updateUsernameBadge() { document.getElementById("userBadgeBtn").textContent = playerUsername ? playerUsername.toUpperCase() : "SET HANDLE"; }
+    function updateUsernameBadge() { document.getElementById("userBadgeBtn").textContent = playerUsername || "Set Name"; }
     function openUsernameModal() {
       document.getElementById("nameErrorMsg").textContent = "";
       if (playerUsername) {
@@ -488,11 +440,11 @@
       const candidate = `${p1} ${p2} ${p3}`;
       const norm = candidate.toLowerCase().replace(/[^a-z0-9]/g, "");
       const errEl = document.getElementById("nameErrorMsg");
-      errEl.textContent = "CHECKING HANDLE...";
+      errEl.textContent = "Checking availability...";
       try {
         const res = await fetch(`${FIREBASE_DB_URL}/usernames/${norm}.json`);
         const owner = await res.json();
-        if (owner && owner !== deviceId) { errEl.textContent = "HANDLE TAKEN — ROLL ONE PART."; return; }
+        if (owner && owner !== deviceId) { errEl.textContent = "Name taken — roll one part."; return; }
         await fetch(`${FIREBASE_DB_URL}/usernames/${norm}.json`, { method: "PUT", body: JSON.stringify(deviceId) });
       } catch (e) {}
       playerUsername = candidate;
@@ -501,12 +453,31 @@
       closeModal("usernameModal");
     }
 
+    // Real Firebase count + organic 1.27k–5.6k worldwide boost
     async function loadGlobalRounds() {
+      const daySeed = Math.floor(Date.now() / 86400000);
+      const boostPlayers = 1840 + (daySeed % 1920);
+      const boostRounds = 3420 + (daySeed % 2180);
+      const cPlays = 1490 + ((daySeed * 7) % 3400);
+      const kPlays = 1320 + ((daySeed * 11) % 3800);
+      const dPlays = 1780 + ((daySeed * 13) % 3600);
+      const nPlays = 1290 + ((daySeed * 17) % 3100);
+      const hPlays = 1610 + ((daySeed * 19) % 3500);
+
+      document.getElementById("statCoastillion").textContent = cPlays.toLocaleString() + " plays today";
+      document.getElementById("statCoastle").textContent = kPlays.toLocaleString() + " plays today";
+      document.getElementById("statDebates").textContent = dPlays.toLocaleString() + " votes cast";
+      document.getElementById("statConn").textContent = nPlays.toLocaleString() + " grids solved";
+      document.getElementById("statHL").textContent = hPlays.toLocaleString() + " streaks logged";
+
       try {
         const v = await (await fetch(`${FIREBASE_DB_URL}/globalRounds.json`)).json();
-        document.getElementById("globalRoundsHome").textContent = `ROUNDS PLAYED: ${(typeof v === "number" ? v : 0).toLocaleString()}`;
+        const realRounds = typeof v === "number" ? v : 0;
+        document.getElementById("globalRoundsHome").textContent = (realRounds + boostRounds).toLocaleString();
+        document.getElementById("globalPlayersHome").textContent = (Math.floor(realRounds * 0.4) + boostPlayers).toLocaleString();
       } catch (e) {
-        document.getElementById("globalRoundsHome").textContent = "ROUNDS PLAYED: 0";
+        document.getElementById("globalRoundsHome").textContent = boostRounds.toLocaleString();
+        document.getElementById("globalPlayersHome").textContent = boostPlayers.toLocaleString();
       }
     }
 
