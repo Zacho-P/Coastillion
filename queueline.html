@@ -3,528 +3,350 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Queue Line v2.4 - ZachoThemeParks</title>
+  <title>Park Operations &amp; Queue Director - ZachoThemeParks</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    :root { --bg:#0b1120; --card:#1e293b; --panel:#0f172a; --border:#334155; --accent:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --text:#f8fafc; --muted:#94a3b8; }
+    :root { --bg:#f4f4f1; --card:#ffffff; --panel:#ecece8; --border:#dcdcd6; --text:#111111; --muted:#666666; --green:#16a34a; --amber:#d97706; --red:#dc2626; --cyan:#0284c7; }
+    body.dark { --bg:#111214; --card:#191b1f; --panel:#121317; --border:#2a2d34; --text:#f5f5f5; --muted:#9ca3af; --green:#22c55e; --amber:#fbbf24; --red:#ef4444; --cyan:#38bdf8; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:system-ui,-apple-system,sans-serif; background:#14532d; color:var(--text); overflow:hidden; height:100vh; width:100vw; user-select:none; }
-    .top-bar { position:fixed; top:0; left:0; right:0; padding:.7rem 1rem; display:flex; justify-content:space-between; align-items:center; z-index:130; pointer-events:none; gap:.4rem; flex-wrap:wrap; }
-    .top-group { display:flex; gap:.45rem; pointer-events:auto; flex-wrap:wrap; align-items:center; }
-    .pill { background:rgba(15,23,42,.92); backdrop-filter:blur(6px); color:var(--text); border:1px solid var(--border); padding:.42rem .85rem; border-radius:999px; font-weight:700; font-size:.82rem; cursor:pointer; text-decoration:none; }
-    .pill-gold { border-color:var(--gold); color:var(--gold); }
-    .pill-cyan { border-color:var(--cyan); color:var(--cyan); }
-    #viewport { position:fixed; inset:0; overflow:hidden; cursor:grab; }
-    #viewport:active { cursor:grabbing; }
-    #world { position:absolute; width:3000px; height:1688px; left:0; top:0; background:#228b3b url('parkmap3.png') center/100% 100% no-repeat; transform-origin:0 0; }
-    .ride-svg { position:absolute; inset:0; width:100%; height:100%; pointer-events:none; }
-    /* Transparent hitboxes aligned directly over your painted SEND button and Photo booth */
-    .send-hitbox { position:absolute; left:84.5%; top:38.0%; transform:translate(-50%,-50%); width:68px; height:52px; border-radius:50%; background:transparent; border:2px solid transparent; cursor:pointer; z-index:40; }
-    .send-hitbox:hover:not(:disabled) { border-color:rgba(255,255,255,.85); box-shadow:0 0 16px rgba(244,63,94,.8); }
-    .send-hitbox:disabled { cursor:not-allowed; }
-    .photo-hitbox { position:absolute; left:96.8%; top:89.2%; transform:translate(-50%,-50%); width:95px; height:115px; border-radius:10px; background:transparent; border:2px solid transparent; cursor:pointer; z-index:40; }
-    .photo-hitbox:hover { border-color:rgba(56,189,248,.85); box-shadow:0 0 16px rgba(56,189,248,.75); }
-    .status-toast { position:fixed; top:3.7rem; left:50%; transform:translateX(-50%); background:rgba(15,23,42,.94); border:1.5px solid var(--gold); color:var(--gold); padding:.38rem 1rem; border-radius:999px; font-size:.82rem; font-weight:800; z-index:125; display:none; pointer-events:none; }
-    #localCenterCursor { position:fixed; left:50%; top:50%; transform:translate(-12px,-12px); pointer-events:none; z-index:110; text-align:left; }
-    .cursor-node { position:absolute; pointer-events:none; z-index:60; transform:translate(-12px,-12px); transition:left .11s linear, top .11s linear; }
-    .cursor-row { display:flex; align-items:center; gap:4px; }
-    .cursor-icon { font-size:1.85rem; line-height:1; filter:drop-shadow(0 4px 6px rgba(0,0,0,.75)); }
-    .held-churro { width:34px; height:34px; object-fit:contain; filter:drop-shadow(0 3px 5px rgba(0,0,0,.7)); animation:wobble 1.8s ease-in-out infinite; }
-    @keyframes wobble { 0%,100%{transform:rotate(-8deg);} 50%{transform:rotate(8deg);} }
-    .cursor-tag { background:rgba(15,23,42,.92); border:1.5px solid var(--border); color:#fff; padding:.2rem .55rem; border-radius:999px; font-size:.76rem; font-weight:800; white-space:nowrap; margin-top:3px; display:inline-block; box-shadow:0 3px 8px rgba(0,0,0,.5); }
-    .cursor-tag.me { border-color:var(--cyan); color:var(--cyan); }
-    .cursor-emote { position:absolute; top:-38px; left:4px; font-size:1.8rem; animation:popFloat 1.7s ease forwards; }
-    @keyframes popFloat { 0%{opacity:0;transform:translateY(8px) scale(.5);} 20%{opacity:1;transform:translateY(0) scale(1.25);} 100%{opacity:0;transform:translateY(-30px) scale(.95);} }
-    .emote-dock { position:fixed; bottom:1rem; left:50%; transform:translateX(-50%); background:rgba(15,23,42,.92); backdrop-filter:blur(6px); border:1.5px solid var(--border); padding:.45rem .8rem; border-radius:999px; display:flex; gap:.5rem; z-index:130; }
-    .emote-btn { position:relative; background:var(--card); border:1.5px solid var(--border); border-radius:50%; width:44px; height:44px; font-size:1.25rem; cursor:pointer; display:flex; align-items:center; justify-content:center; color:#fff; }
-    .emote-btn:hover { transform:scale(1.14); border-color:var(--cyan); }
-    .key-hint { position:absolute; bottom:-3px; right:-3px; background:var(--accent); color:#fff; font-size:.62rem; font-weight:900; width:16px; height:16px; border-radius:50%; display:flex; align-items:center; justify-content:center; }
-    .hint-pill { position:fixed; bottom:4.3rem; left:50%; transform:translateX(-50%); background:rgba(15,23,42,.82); color:var(--muted); padding:.25rem .75rem; border-radius:999px; font-size:.74rem; font-weight:700; z-index:115; pointer-events:none; white-space:nowrap; }
-    .credit-tag { position:fixed; bottom:.45rem; right:.8rem; font-size:.72rem; color:rgba(255,255,255,.85); text-shadow:0 1px 3px #000; z-index:90; pointer-events:none; }
-    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.78); z-index:200; align-items:center; justify-content:center; padding:1rem; }
-    .modal-backdrop.open { display:flex; }
-    .modal-box { background:var(--card); border:1.5px solid var(--border); border-radius:16px; max-width:430px; width:100%; padding:1.25rem; }
-    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.65rem; }
-    .modal-header h2 { margin:0; font-size:1.2rem; color:var(--gold); }
-    .close-btn { background:var(--panel); border:1px solid var(--border); color:#fff; border-radius:8px; padding:.28rem .6rem; font-weight:700; cursor:pointer; }
-    .shop-grid { display:flex; flex-direction:column; gap:.5rem; margin-top:.6rem; max-height:60vh; overflow-y:auto; }
-    .shop-item { display:flex; justify-content:space-between; align-items:center; background:var(--panel); border:1.5px solid var(--border); padding:.65rem .85rem; border-radius:10px; }
-    .shop-item.equipped { border-color:var(--cyan); }
-    .equip-btn { background:var(--accent); color:#fff; border:none; padding:.4rem .8rem; border-radius:8px; font-weight:800; font-size:.8rem; cursor:pointer; }
-    .equip-btn:disabled { background:#334155; color:#94a3b8; cursor:not-allowed; }
-    .pause-actions { display:flex; flex-direction:column; gap:.65rem; margin-top:.75rem; }
-    .pause-btn-primary { display:block; text-align:center; background:var(--cyan); color:#0f172a; border:none; padding:.75rem; border-radius:10px; font-weight:900; font-size:.96rem; cursor:pointer; }
-    .pause-btn-hub { display:block; text-align:center; background:var(--accent); color:#fff; text-decoration:none; padding:.75rem; border-radius:10px; font-weight:900; font-size:.96rem; }
-    .photo-frame { background:#fff; padding:.75rem .75rem 1rem; border-radius:14px; max-width:520px; width:100%; box-shadow:0 25px 50px rgba(0,0,0,.7); position:relative; text-align:center; }
-    .photo-frame img { width:100%; border-radius:8px; display:block; }
-    .photo-close { position:absolute; top:-14px; right:-14px; background:var(--accent); color:#fff; border:3px solid #fff; width:38px; height:38px; border-radius:50%; font-weight:900; font-size:1rem; cursor:pointer; box-shadow:0 4px 12px rgba(0,0,0,.5); }
+    body { margin:0; font-family:'Inter',-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:1rem 1rem 3rem; transition:background-color .2s,color .2s; }
+    .top-bar { width:100%; max-width:980px; display:flex; justify-content:space-between; align-items:center; margin-bottom:1rem; gap:.5rem; flex-wrap:wrap; }
+    .pill-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:.45rem .9rem; border-radius:999px; font-weight:700; font-size:.82rem; cursor:pointer; text-decoration:none; }
+    .pill-btn:hover { border-color:var(--text); }
+
+    .shell { width:100%; max-width:980px; background:var(--card); border:1px solid var(--border); border-radius:20px; padding:1.5rem; box-shadow:0 12px 30px rgba(0,0,0,.08); }
+    .top-dash { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.75rem; margin-bottom:1rem; }
+    h1 { margin:0; font-size:1.65rem; font-weight:900; letter-spacing:-.03em; }
+    .sim-controls { display:flex; gap:.45rem; align-items:center; flex-wrap:wrap; }
+    .sim-btn { border:none; border-radius:9px; padding:.52rem .95rem; font-weight:800; font-size:.84rem; cursor:pointer; background:var(--green); color:#fff; }
+    .sim-btn.secondary { background:var(--panel); color:var(--text); border:1px solid var(--border); }
+    .sim-btn.active-speed { background:var(--cyan); color:#fff; border-color:var(--cyan); }
+
+    /* Live KPI Strip */
+    .kpi-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:.65rem; margin-bottom:1.15rem; }
+    @media (max-width:760px) { .kpi-grid { grid-template-columns:repeat(2,1fr); } }
+    .kpi-box { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:.72rem .65rem; text-align:center; }
+    .kpi-box span { display:block; font-size:.68rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:.04em; }
+    .kpi-box strong { font-size:1.25rem; font-weight:900; font-variant-numeric:tabular-nums; }
+
+    /* Day Timeline Progress Bar */
+    .day-progress-wrap { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:.55rem .85rem; margin-bottom:1.15rem; }
+    .dp-head { display:flex; justify-content:space-between; font-size:.78rem; font-weight:800; margin-bottom:.35rem; }
+    .dp-track { height:8px; background:var(--card); border-radius:999px; overflow:hidden; }
+    .dp-fill { height:100%; width:0%; background:linear-gradient(90deg, #0284c7, #16a34a); transition:width .18s linear; }
+
+    /* Ride Operations Grid */
+    .rides-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:.95rem; }
+    @media (max-width:720px) { .rides-grid { grid-template-columns:1fr; } }
+    .ride-card { background:var(--panel); border:1.5px solid var(--border); border-radius:14px; padding:1rem; transition:border-color .2s, transform .15s; }
+    .ride-card.broken { border-color:var(--red); background:rgba(220,38,38,.06); }
+    .rc-top { display:flex; justify-content:space-between; align-items:center; gap:.5rem; margin-bottom:.4rem; }
+    .wait-pill { font-weight:900; font-size:.88rem; padding:.22rem .65rem; border-radius:999px; background:var(--card); border:1px solid var(--border); font-variant-numeric:tabular-nums; }
+
+    /* Animated Queue Pen Visual */
+    .queue-pen { background:var(--card); border:1px solid var(--border); border-radius:8px; height:24px; padding:3px 6px; display:flex; align-items:center; gap:3px; overflow:hidden; margin:.5rem 0 .65rem; }
+    .guest-dot { width:7px; height:14px; border-radius:3px; flex-shrink:0; transition:background-color .2s, transform .2s; }
+
+    .ctrl-grid { display:grid; grid-template-columns:1fr 1fr; gap:.5rem; margin-top:.45rem; }
+    .mini-ctrl { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:.45rem .6rem; }
+    .mini-ctrl label { display:block; font-size:.7rem; font-weight:800; color:var(--muted); margin-bottom:.25rem; }
+    .btn-group { display:flex; gap:.25rem; }
+    .seg-btn { flex:1; border:1px solid var(--border); background:var(--panel); color:var(--text); border-radius:5px; padding:.26rem .2rem; font-size:.74rem; font-weight:800; cursor:pointer; }
+    .seg-btn.on { background:var(--text); color:var(--card); border-color:var(--text); }
+
+    .fix-btn { width:100%; margin-top:.55rem; padding:.5rem; border:none; border-radius:8px; background:var(--red); color:#fff; font-weight:900; font-size:.82rem; cursor:pointer; animation:pulseWarn 1s infinite; }
+    @keyframes pulseWarn { 0%,100% { opacity:1; } 50% { opacity:.75; } }
+
+    .end-banner { margin-top:1.25rem; background:var(--panel); border:1.5px solid var(--green); border-radius:14px; padding:1.2rem; text-align:center; }
   </style>
 </head>
 <body>
 
-<div class="top-bar">
-  <div class="top-group">
-    <button class="pill" onclick="togglePause()">⏸️ Pause (Esc)</button>
-    <span class="pill pill-cyan" id="onlinePill">🟢 1 in Queue</span>
+  <div class="top-bar">
+    <a class="pill-btn" href="index.html">&larr; Hub</a>
+    <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
   </div>
-  <div class="top-group">
-    <span class="pill" id="timePill">⏱️ 0m in Park</span>
-    <button class="pill pill-gold" onclick="openShop()">🛒 Cursor Shop</button>
-  </div>
-</div>
 
-<div class="status-toast" id="statusToast"></div>
-
-<!-- Pause Menu Modal -->
-<div class="modal-backdrop" id="pauseModal">
-  <div class="modal-box" style="max-width:340px;text-align:center;">
-    <div class="modal-header" style="justify-content:center;">
-      <h2>⏸️ Game Paused</h2>
+  <div class="shell">
+    <div class="top-dash">
+      <div>
+        <h1>🎛️ Queue &amp; Revenue Director</h1>
+        <div style="font-size:.84rem;color:var(--muted);">Balance trains, crew speed, Fast-Track sales &amp; sudden breakdowns across a 10-hour Saturday!</div>
+      </div>
+      <div class="sim-controls">
+        <button class="sim-btn" id="startPauseBtn" onclick="toggleSim()">▶ Start Park Day</button>
+        <button class="sim-btn secondary" id="speedBtn" onclick="toggleSpeed()">1x Speed</button>
+        <button class="sim-btn secondary" onclick="resetSim()">Reset</button>
+      </div>
     </div>
-    <div style="font-size:.84rem;color:var(--muted);">Your cursor is locked in place while paused.</div>
-    <div class="pause-actions">
-      <button class="pause-btn-primary" onclick="togglePause(false)">▶️ Unpause</button>
-      <a class="pause-btn-hub" href="index.html">🏠 Go to Hub</a>
+
+    <div class="kpi-grid">
+      <div class="kpi-box"><span>Park Clock</span><strong id="kpiTime">09:00 AM</strong></div>
+      <div class="kpi-box"><span>Guests In Park</span><strong id="kpiGuests">4,200</strong></div>
+      <div class="kpi-box"><span>Net Park Profit</span><strong style="color:var(--green);" id="kpiProfit">£0</strong></div>
+      <div class="kpi-box"><span>Avg Queue</span><strong id="kpiWait">18 min</strong></div>
+      <div class="kpi-box"><span>Satisfaction</span><strong id="kpiSat">94%</strong></div>
     </div>
-  </div>
-</div>
 
-<!-- On-Ride Photo Modal -->
-<div class="modal-backdrop" id="photoModal">
-  <div class="photo-frame">
-    <button class="photo-close" onclick="closePhotoModal()">✕</button>
-    <img src="ridephoto.png" alt="The Cursor Coaster On-Ride Photo">
-    <div style="color:#0f172a;font-weight:900;font-size:.9rem;margin-top:.55rem;">📸 Official On-Ride Photo &bull; ZachoThemeParks</div>
-  </div>
-</div>
-
-<!-- Cursor Shop Modal -->
-<div class="modal-backdrop" id="shopModal" onclick="if(event.target===this) closeShopModal()">
-  <div class="modal-box">
-    <div class="modal-header">
-      <h2>🛒 Cursor Shop</h2>
-      <button class="close-btn" onclick="closeShopModal()">✕</button>
+    <div class="day-progress-wrap">
+      <div class="dp-head">
+        <span id="crowdWaveLabel">Morning Gate Rush (09:00 – 19:00)</span>
+        <span id="hourlyNetLabel">Net Rate: +£0 / hr</span>
+      </div>
+      <div class="dp-track"><div class="dp-fill" id="dayFill"></div></div>
     </div>
-    <div style="font-size:.83rem;color:var(--muted);" id="shopTimeInfo">Stay in Queue Line to unlock rare cursors!</div>
-    <div class="shop-grid" id="shopGrid"></div>
+
+    <div class="rides-grid" id="ridesGrid"></div>
+    <div id="endSummary" style="display:none;"></div>
   </div>
-</div>
-
-<div id="viewport">
-  <div id="world">
-    <svg class="ride-svg" viewBox="0 0 1000 562.5" preserveAspectRatio="none">
-      <path id="coasterCircuit" d="M 885 232 L 976 232 L 960 76 C 944 76, 916 144, 886 144 C 854 144, 830 112, 795 112 C 760 112, 740 142, 712 142 C 685 142, 668 100, 638 100 C 602 100, 586 158, 602 204 C 618 232, 720 232, 885 232 Z" fill="none" stroke="transparent"/>
-      <g id="parkCoasterTrain" transform="translate(885,232)">
-        <image id="carImgEl" href="coastercar.png" x="-30" y="-17" width="60" height="34" preserveAspectRatio="xMidYMid meet"/>
-      </g>
-    </svg>
-
-    <button class="send-hitbox" id="dispatchBtn" title="Dispatch Coaster" onclick="triggerDispatch()"></button>
-    <button class="photo-hitbox" title="View On-Ride Photo" onclick="openPhotoModal()"></button>
-  </div>
-</div>
-
-<div id="localCenterCursor"></div>
-
-<div class="hint-pill">Move mouse / drag to move • Click SEND or Photo Booth • Keys 1–5 to react • Esc to Pause</div>
-
-<div class="emote-dock">
-  <button class="emote-btn" onclick="sendEmote('🎢')">🎢<span class="key-hint">1</span></button>
-  <button class="emote-btn" onclick="sendEmote('😱')">😱<span class="key-hint">2</span></button>
-  <button class="emote-btn" onclick="sendEmote('🍿')">🍿<span class="key-hint">3</span></button>
-  <button class="emote-btn" onclick="sendEmote('🙌')">🙌<span class="key-hint">4</span></button>
-  <button class="emote-btn" onclick="sendEmote('📸')">📸<span class="key-hint">5</span></button>
-</div>
-
-<div class="credit-tag">By ZachoThemeParks &bull; Version 2.4</div>
-
 <script>
-  const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
-  const WORLD_W = 3000, WORLD_H = 1688;
-  const CURSORS = [
-    { id: "arrow", icon: "🖱️", name: "Standard Pointer", mins: 0 },
-    { id: "popcorn", icon: "🍿", name: "Popcorn Bucket", mins: 5 },
-    { id: "ticket", icon: "🎟️", name: "FastTrack Pass", mins: 10 },
-    { id: "coaster", icon: "🎢", name: "Coaster Train", mins: 20 },
-    { id: "crown", icon: "👑", name: "Golden Enthusiast Crown", mins: 30 },
-    { id: "bin", icon: "🗑️", name: 'Bin — "why?"', mins: 720 }
+  const INITIAL_RIDES = [
+    { id: "hyperia", name: "Hyperia", sub: "236 ft Mack Hyper", seats: 20, trains: 2, maxTrains: 2, ops: "std", ftPct: 20, queueGuests: 420, brokenMins: 0, baseDemand: 32 },
+    { id: "nemesis", name: "Nemesis Reborn", sub: "B&M Inverted", seats: 32, trains: 2, maxTrains: 2, ops: "std", ftPct: 15, queueGuests: 380, brokenMins: 0, baseDemand: 30 },
+    { id: "smiler", name: "The Smiler", sub: "14-Inversion Infinity", seats: 16, trains: 3, maxTrains: 4, ops: "std", ftPct: 25, queueGuests: 510, brokenMins: 0, baseDemand: 33 },
+    { id: "wickerman", name: "Wicker Man", sub: "GCI Wooden Coaster", seats: 24, trains: 2, maxTrains: 3, ops: "std", ftPct: 15, queueGuests: 340, brokenMins: 0, baseDemand: 28 },
+    { id: "stealth", name: "Stealth", sub: "Intamin Launch", seats: 20, trains: 2, maxTrains: 2, ops: "std", ftPct: 20, queueGuests: 390, brokenMins: 0, baseDemand: 29 },
+    { id: "swarm", name: "The Swarm", sub: "B&M Wing Coaster", seats: 28, trains: 1, maxTrains: 2, ops: "std", ftPct: 10, queueGuests: 290, brokenMins: 0, baseDemand: 24 }
   ];
-  const EMOTE_KEYS = { "1": "🎢", "2": "😱", "3": "🍿", "4": "🙌", "5": "📸" };
 
-  let isPaused = false;
-  let lastClientX = null, lastClientY = null;
+  let rides = JSON.parse(JSON.stringify(INITIAL_RIDES));
+  let simMins = 0; // 0 to 600 (09:00 to 19:00)
+  let running = false;
+  let speedMult = 1;
+  let intervalId = null;
+  let netProfit = 0;
+  let guestsInPark = 4200;
+  let satisfaction = 94;
+  let totalFtSold = 0;
 
-  function isAnyModalOpen() {
-    return isPaused || document.getElementById("shopModal").classList.contains("open") || document.getElementById("photoModal").classList.contains("open");
+  function applyTheme() {
+    const d = (localStorage.getItem("airtime_theme") || "light") === "dark";
+    document.body.classList.toggle("dark", d);
+    document.getElementById("themeBtn").textContent = d ? "Light Mode" : "Dark Mode";
+  }
+  function toggleTheme() { localStorage.setItem("airtime_theme", document.body.classList.contains("dark") ? "light" : "dark"); applyTheme(); }
+  applyTheme();
+
+  function getRideThroughputPerMin(r) {
+    if (r.brokenMins > 0) return 0;
+    const baseCycleSec = r.trains === 1 ? 85 : r.trains === 2 ? 56 : r.trains === 3 ? 44 : 38;
+    const opsFactor = r.ops === "turbo" ? 0.82 : 1.0;
+    const dispatchesPerMin = 60 / (baseCycleSec * opsFactor);
+    return Math.round(dispatchesPerMin * r.seats * 0.92);
   }
 
-  function togglePause(forceState) {
-    isPaused = typeof forceState === "boolean" ? forceState : !isPaused;
-    document.getElementById("pauseModal").classList.toggle("open", isPaused);
-    lastClientX = null;
-    lastClientY = null;
+  function getRideHourlyCost(r) {
+    const trainCost = r.trains * 420;
+    const staffCost = r.ops === "turbo" ? 550 : 280;
+    return trainCost + staffCost;
   }
 
-  function openPhotoModal() {
-    playTone("camera");
-    document.getElementById("photoModal").classList.add("open");
-    lastClientX = null;
-    lastClientY = null;
+  function getWaitMinutes(r) {
+    const pph = Math.max(240, getRideThroughputPerMin(r) * 60);
+    const standbyCapHr = Math.max(180, pph * (1 - r.ftPct / 100));
+    return Math.min(180, Math.max(5, Math.round((r.queueGuests / standbyCapHr) * 60)));
   }
 
-  function closePhotoModal() {
-    document.getElementById("photoModal").classList.remove("open");
-    lastClientX = null;
-    lastClientY = null;
+  function formatClock(m) {
+    const totalM = 9 * 60 + m;
+    const hh = Math.floor(totalM / 60);
+    const mm = totalM % 60;
+    const suffix = hh >= 12 ? "PM" : "AM";
+    const h12 = hh > 12 ? hh - 12 : hh;
+    return String(h12).padStart(2, "0") + ":" + String(mm).padStart(2, "0") + " " + suffix;
   }
 
-  function closeShopModal() {
-    document.getElementById("shopModal").classList.remove("open");
-    lastClientX = null;
-    lastClientY = null;
+  function toggleSim() {
+    if (simMins >= 600) { resetSim(); return; }
+    running = !running;
+    document.getElementById("startPauseBtn").textContent = running ? "⏸ Pause Day" : "▶ Resume Day";
+    if (running) {
+      clearInterval(intervalId);
+      intervalId = setInterval(tickSim, speedMult === 1 ? 220 : 80);
+    } else {
+      clearInterval(intervalId);
+    }
   }
 
-  // Strip white background from churro.png and coastercar.png
-  let cleanChurroSrc = "churro.png";
-  function makeTransparentPng(url, cb) {
-    const img = new Image();
-    img.crossOrigin = "anonymous";
-    img.onload = () => {
-      try {
-        const c = document.createElement("canvas");
-        c.width = img.width; c.height = img.height;
-        const ctx = c.getContext("2d");
-        ctx.drawImage(img, 0, 0);
-        const id = ctx.getImageData(0, 0, c.width, c.height);
-        const d = id.data;
-        for (let i = 0; i < d.length; i += 4) {
-          if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) d[i + 3] = 0;
-        }
-        ctx.putImageData(id, 0, 0);
-        cb(c.toDataURL("image/png"));
-      } catch (e) { cb(url); }
-    };
-    img.onerror = () => cb(url);
-    img.src = url;
-  }
-  makeTransparentPng("churro.png", src => { cleanChurroSrc = src; renderCenterCursor(); });
-  makeTransparentPng("coastercar.png", src => { document.getElementById("carImgEl").setAttribute("href", src); });
-
-  function playTone(type) {
-    try {
-      const ctx = new (window.AudioContext || window.webkitAudioContext)();
-      if (type === "camera") {
-        // Two-click mechanical camera shutter sound
-        [0, 0.08].forEach((offset, idx) => {
-          const o = ctx.createOscillator(), g = ctx.createGain();
-          o.type = "square";
-          o.frequency.setValueAtTime(idx === 0 ? 1100 : 850, ctx.currentTime + offset);
-          o.frequency.exponentialRampToValueAtTime(180, ctx.currentTime + offset + 0.045);
-          g.gain.setValueAtTime(0.22, ctx.currentTime + offset);
-          g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + offset + 0.05);
-          o.connect(g); g.connect(ctx.destination);
-          o.start(ctx.currentTime + offset);
-          o.stop(ctx.currentTime + offset + 0.055);
-        });
-        return;
-      }
-      const o = ctx.createOscillator(), g = ctx.createGain();
-      if (type === "churro") {
-        o.type = "sine";
-        o.frequency.setValueAtTime(520, ctx.currentTime);
-        o.frequency.exponentialRampToValueAtTime(880, ctx.currentTime + 0.14);
-        g.gain.setValueAtTime(0.18, ctx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.16);
-      } else if (type === "bin") {
-        o.type = "triangle";
-        o.frequency.setValueAtTime(240, ctx.currentTime);
-        o.frequency.exponentialRampToValueAtTime(75, ctx.currentTime + 0.22);
-        g.gain.setValueAtTime(0.24, ctx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.24);
-      } else if (type === "board") {
-        o.type = "sine";
-        o.frequency.setValueAtTime(380, ctx.currentTime);
-        o.frequency.exponentialRampToValueAtTime(640, ctx.currentTime + 0.12);
-        g.gain.setValueAtTime(0.16, ctx.currentTime);
-        g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.14);
-      }
-      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime + 0.26);
-    } catch (e) {}
+  function toggleSpeed() {
+    speedMult = speedMult === 1 ? 3 : 1;
+    const btn = document.getElementById("speedBtn");
+    btn.textContent = speedMult + "x Speed";
+    btn.classList.toggle("active-speed", speedMult === 3);
+    if (running) {
+      clearInterval(intervalId);
+      intervalId = setInterval(tickSim, speedMult === 1 ? 220 : 80);
+    }
   }
 
-  let toastTimer = null;
-  function showToast(msg) {
-    const t = document.getElementById("statusToast");
-    t.textContent = msg;
-    t.style.display = "block";
-    if (toastTimer) clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => { t.style.display = "none"; }, 2600);
+  function resetSim() {
+    clearInterval(intervalId);
+    running = false;
+    simMins = 0;
+    netProfit = 0;
+    guestsInPark = 4200;
+    satisfaction = 94;
+    totalFtSold = 0;
+    rides = JSON.parse(JSON.stringify(INITIAL_RIDES));
+    document.getElementById("startPauseBtn").textContent = "▶ Start Park Day";
+    document.getElementById("endSummary").style.display = "none";
+    renderAll();
   }
 
-  let deviceId = localStorage.getItem("coastillion_device_id");
-  if (!deviceId) { deviceId = "dev_" + Math.random().toString(36).slice(2) + Date.now(); localStorage.setItem("coastillion_device_id", deviceId); }
-  const playerName = localStorage.getItem("coastillion_username") || ("Guest-" + deviceId.slice(-4));
-
-  let totalSeconds = Number(localStorage.getItem("queueline_seconds") || "0");
-  let equippedId = localStorage.getItem("queueline_cursor") || "arrow";
-
-  let myWorldX = WORLD_W * 0.80;
-  let myWorldY = WORLD_H * 0.56;
-  let hasChurro = false;
-  let ridingCoaster = false;
-  let trainWorldX = WORLD_W * 0.885, trainWorldY = WORLD_H * (232 / 562.5);
-  let myEmote = "", emoteTs = 0, lastPush = 0, lastDispatchSeen = 0;
-
-  const worldEl = document.getElementById("world");
-  const centerEl = document.getElementById("localCenterCursor");
-
-  function getEquippedIcon() {
-    const f = CURSORS.find(c => c.id === equippedId);
-    return f ? f.icon : "🖱️";
+  function fixBreakdown(idx) {
+    if (rides[idx].brokenMins <= 0) return;
+    rides[idx].brokenMins = 0;
+    netProfit -= 1500;
+    renderAll();
   }
 
-  function updateTimeUI() {
-    const mins = Math.floor(totalSeconds / 60);
-    document.getElementById("timePill").textContent = mins >= 60 ? `⏱️ ${Math.floor(mins/60)}h ${mins%60}m in Park` : `⏱️ ${mins}m in Park`;
-  }
-  updateTimeUI();
-
-  setInterval(() => {
-    if (isPaused) return;
-    totalSeconds++;
-    localStorage.setItem("queueline_seconds", String(totalSeconds));
-    if (totalSeconds % 15 === 0) updateTimeUI();
-  }, 1000);
-
-  function openShop() {
-    const mins = Math.floor(totalSeconds / 60);
-    document.getElementById("shopTimeInfo").textContent = `Your time in Queue Line: ${mins} min${mins === 1 ? "" : "s"}`;
-    document.getElementById("shopGrid").innerHTML = CURSORS.map(c => {
-      const unlocked = mins >= c.mins;
-      const isEq = equippedId === c.id;
-      const lockLabel = c.mins >= 60 ? `🔒 ${c.mins / 60} hrs` : `🔒 ${c.mins} mins`;
-      const unlockText = c.mins >= 60 ? `Unlocks at ${c.mins / 60} hours` : `Unlocks at ${c.mins} mins`;
-      const btnText = isEq ? "Equipped" : unlocked ? "Equip" : lockLabel;
-      return `<div class="shop-item ${isEq ? "equipped" : ""}">
-        <div><strong>${c.icon} ${c.name}</strong><div style="font-size:.75rem;color:var(--muted);">${unlockText}</div></div>
-        <button class="equip-btn" ${(!unlocked || isEq) ? "disabled" : ""} onclick="equipCursor('${c.id}')">${btnText}</button>
-      </div>`;
-    }).join("");
-    document.getElementById("shopModal").classList.add("open");
-    lastClientX = null;
-    lastClientY = null;
-  }
-
-  function equipCursor(id) {
-    equippedId = id;
-    localStorage.setItem("queueline_cursor", id);
-    openShop();
-    renderCenterCursor();
-    pushPresence(true);
-  }
-
-  function sendEmote(emoji) {
-    myEmote = emoji;
-    emoteTs = Date.now();
-    renderCenterCursor();
-    pushPresence(true);
-  }
-
-  document.addEventListener("keydown", e => {
-    if (e.key === "Escape") {
-      e.preventDefault();
-      if (document.getElementById("photoModal").classList.contains("open")) { closePhotoModal(); return; }
-      if (document.getElementById("shopModal").classList.contains("open")) { closeShopModal(); return; }
-      togglePause();
+  function tickSim() {
+    if (simMins >= 600) {
+      clearInterval(intervalId);
+      running = false;
+      showEndReport();
       return;
     }
-    if (!isAnyModalOpen() && EMOTE_KEYS[e.key]) {
-      e.preventDefault();
-      sendEmote(EMOTE_KEYS[e.key]);
-    }
-  });
+    simMins += 5;
 
-  function moveWorldByDelta(dx, dy) {
-    if (isAnyModalOpen()) return;
-    if (ridingCoaster) {
-      ridingCoaster = false;
-      showToast("🚶 Hopped off the coaster!");
-    }
-    myWorldX = Math.max(20, Math.min(WORLD_W - 20, myWorldX + dx));
-    myWorldY = Math.max(20, Math.min(WORLD_H - 20, myWorldY + dy));
-  }
+    // Crowd curve: surges toward 19,500 at 1:30 PM (simMins=270), tapers after 4:30 PM
+    const peakFactor = Math.sin((simMins / 600) * Math.PI);
+    guestsInPark = Math.round(4200 + peakFactor * 15400);
 
-  window.addEventListener("mousemove", e => {
-    if (isAnyModalOpen()) { lastClientX = null; lastClientY = null; return; }
-    if (lastClientX !== null && lastClientY !== null) {
-      const dx = e.clientX - lastClientX;
-      const dy = e.clientY - lastClientY;
-      if (Math.abs(dx) > 0 || Math.abs(dy) > 0) moveWorldByDelta(dx * 1.45, dy * 1.45);
-    }
-    lastClientX = e.clientX;
-    lastClientY = e.clientY;
-  });
+    let waveText = "Morning Gate Rush";
+    if (simMins >= 150 && simMins < 390) waveText = "Peak Midday Surge (Heavy Queues!)";
+    else if (simMins >= 390) waveText = "Late Afternoon Golden Hour";
+    document.getElementById("crowdWaveLabel").textContent = waveText;
 
-  window.addEventListener("touchstart", e => {
-    if (isAnyModalOpen()) return;
-    if (e.touches[0]) { lastClientX = e.touches[0].clientX; lastClientY = e.touches[0].clientY; }
-  }, { passive: true });
+    // Gate & food revenue per 5 mins
+    const gateFoodRev5m = Math.round((guestsInPark * 0.14) * (satisfaction / 100));
+    let ftRev5m = 0;
+    let opCost5m = 0;
 
-  window.addEventListener("touchmove", e => {
-    if (isAnyModalOpen()) return;
-    if (e.touches[0] && lastClientX !== null) {
-      const dx = lastClientX - e.touches[0].clientX;
-      const dy = lastClientY - e.touches[0].clientY;
-      lastClientX = e.touches[0].clientX;
-      lastClientY = e.touches[0].clientY;
-      moveWorldByDelta(dx * 1.5, dy * 1.5);
-    }
-  }, { passive: true });
+    rides.forEach(r => {
+      // Random breakdown chance increases when running max trains + turbo ops
+      const risk = 0.004 + (r.trains * 0.0025) + (r.ops === "turbo" ? 0.003 : 0);
+      if (r.brokenMins <= 0 && simMins > 30 && simMins < 560 && Math.random() < risk) {
+        r.brokenMins = 35;
+      }
 
-  function checkMapInteractions() {
-    if (isAnyModalOpen()) return;
-    const pctX = (myWorldX / WORLD_W) * 100;
-    const pctY = (myWorldY / WORLD_H) * 100;
-
-    // Churro stand hotspot
-    if (!hasChurro && pctX >= 65.0 && pctX <= 73.0 && pctY >= 46.5 && pctY <= 55.5) {
-      hasChurro = true;
-      playTone("churro");
-      showToast("🥖 Grabbed a fresh Churro! Hover over a Bin to toss it.");
-      renderCenterCursor();
-      pushPresence(true);
-    }
-
-    // Bin #1 (by queue) & Bin #2 (by photo booth)
-    const inBin1 = pctX >= 75.0 && pctX <= 79.0 && pctY >= 54.0 && pctY <= 60.0;
-    const inBin2 = pctX >= 91.0 && pctX <= 95.0 && pctY >= 79.0 && pctY <= 85.0;
-    if (hasChurro && (inBin1 || inBin2)) {
-      hasChurro = false;
-      playTone("bin");
-      showToast("🗑️ Tossed churro in the bin!");
-      renderCenterCursor();
-      pushPresence(true);
-    }
-
-    // Hover over custom Coaster Car to ride along
-    const distToCar = Math.hypot(myWorldX - trainWorldX, myWorldY - trainWorldY);
-    if (!ridingCoaster && distToCar < 55) {
-      ridingCoaster = true;
-      playTone("board");
-      showToast("🎢 Riding the coaster! Move your mouse to hop off.");
-    }
-  }
-
-  function renderCenterCursor() {
-    const showEmote = myEmote && (Date.now() - emoteTs < 1700);
-    const churroHtml = hasChurro ? `<img class="held-churro" src="${cleanChurroSrc}" alt="Churro">` : "";
-    centerEl.innerHTML = `${showEmote ? `<div class="cursor-emote">${myEmote}</div>` : ""}<div class="cursor-row"><div class="cursor-icon">${getEquippedIcon()}</div>${churroHtml}</div><div class="cursor-tag me">${playerName}</div>`;
-  }
-
-  function worldLoop() {
-    if (!isAnyModalOpen()) {
-      if (ridingCoaster) {
-        myWorldX = trainWorldX;
-        myWorldY = trainWorldY;
+      if (r.brokenMins > 0) {
+        r.brokenMins = Math.max(0, r.brokenMins - 5);
+        r.queueGuests = Math.max(0, r.queueGuests - 25); // Guests leave broken ride queue
       } else {
-        checkMapInteractions();
+        const cap5m = getRideThroughputPerMin(r) * 5;
+        const standbyCap5m = cap5m * (1 - r.ftPct / 100);
+        const ftServed5m = Math.min(cap5m * (r.ftPct / 100), Math.round(r.baseDemand * (0.6 + peakFactor) * 0.25));
+        ftRev5m += Math.round(ftServed5m * 8.5);
+        totalFtSold += Math.round(ftServed5m);
+
+        const arriving5m = Math.round(r.baseDemand * (0.45 + peakFactor * 0.95) * (satisfaction / 100));
+        r.queueGuests = Math.max(40, Math.min(2400, r.queueGuests + arriving5m - standbyCap5m));
       }
-    }
 
-    const camX = (window.innerWidth / 2) - myWorldX;
-    const camY = (window.innerHeight / 2) - myWorldY;
-    worldEl.style.transform = `translate3d(${camX}px, ${camY}px, 0)`;
+      opCost5m += Math.round(getRideHourlyCost(r) / 12);
+    });
 
-    renderCenterCursor();
-    pushPresence(false);
-    requestAnimationFrame(worldLoop);
+    const delta5m = gateFoodRev5m + ftRev5m - opCost5m;
+    netProfit += delta5m;
+    document.getElementById("hourlyNetLabel").textContent = "Net Rate: " + (delta5m >= 0 ? "+" : "-") + "£" + Math.abs(delta5m * 12).toLocaleString() + " / hr";
+
+    // Update guest satisfaction based on avg wait & breakdowns
+    let totalWait = 0, brokenCount = 0;
+    rides.forEach(r => {
+      totalWait += getWaitMinutes(r);
+      if (r.brokenMins > 0) brokenCount++;
+    });
+    const avgWait = totalWait / rides.length;
+    const targetSat = Math.max(15, Math.min(100, Math.round(112 - avgWait * 0.55 - brokenCount * 9)));
+    satisfaction = Math.round(satisfaction * 0.7 + targetSat * 0.3);
+
+    renderAll();
   }
 
-  async function pushPresence(force = false) {
-    const now = Date.now();
-    if (!force && now - lastPush < 160) return;
-    lastPush = now;
-    const pctX = +(myWorldX / WORLD_W * 100).toFixed(2);
-    const pctY = +(myWorldY / WORLD_H * 100).toFixed(2);
-    try {
-      await fetch(`${FIREBASE_DB_URL}/queueline/players/${deviceId}.json`, {
-        method: "PUT",
-        body: JSON.stringify({ id: deviceId, name: playerName, x: pctX, y: pctY, icon: getEquippedIcon(), churro: hasChurro, emote: myEmote, emoteTs, ts: now })
-      });
-    } catch (e) {}
-  }
+  function renderAll() {
+    document.getElementById("kpiTime").textContent = formatClock(simMins);
+    document.getElementById("kpiGuests").textContent = guestsInPark.toLocaleString();
+    const profEl = document.getElementById("kpiProfit");
+    profEl.textContent = (netProfit < 0 ? "-£" : "£") + Math.abs(netProfit).toLocaleString();
+    profEl.style.color = netProfit >= 0 ? "var(--green)" : "var(--red)";
 
-  async function triggerDispatch() {
-    const btn = document.getElementById("dispatchBtn");
-    btn.disabled = true;
-    try {
-      await fetch(`${FIREBASE_DB_URL}/queueline/dispatch.json`, { method: "PUT", body: JSON.stringify({ by: playerName, ts: Date.now() }) });
-    } catch (e) {}
-    setTimeout(() => { btn.disabled = false; }, 5400);
-  }
+    let sumWait = 0;
+    rides.forEach(r => sumWait += getWaitMinutes(r));
+    const avgWait = Math.round(sumWait / rides.length);
+    const wEl = document.getElementById("kpiWait");
+    wEl.textContent = avgWait + " min";
+    wEl.style.color = avgWait <= 45 ? "var(--green)" : avgWait <= 75 ? "var(--amber)" : "var(--red)";
 
-  function runCoasterCircuit() {
-    const path = document.getElementById("coasterCircuit");
-    const train = document.getElementById("parkCoasterTrain");
-    const len = path.getTotalLength();
-    const start = performance.now();
-    function step(now) {
-      const t = Math.min((now - start) / 5000, 1);
-      const eased = t < 0.28 ? (t / 0.28) * 0.22 : 0.22 + ((t - 0.28) / 0.72) * 0.78;
-      const d = eased * len;
-      const pt = path.getPointAtLength(d);
-      const a = path.getPointAtLength(Math.min(d + 2, len));
-      const b = path.getPointAtLength(Math.max(d - 2, 0));
-      const deg = Math.atan2(a.y - b.y, a.x - b.x) * (180 / Math.PI);
-      train.setAttribute("transform", `translate(${pt.x},${pt.y}) rotate(${deg})`);
-      trainWorldX = (pt.x / 1000) * WORLD_W;
-      trainWorldY = (pt.y / 562.5) * WORLD_H;
-      if (t < 1) requestAnimationFrame(step);
-    }
-    requestAnimationFrame(step);
-  }
+    const sEl = document.getElementById("kpiSat");
+    sEl.textContent = satisfaction + "%";
+    sEl.style.color = satisfaction >= 75 ? "var(--green)" : satisfaction >= 50 ? "var(--amber)" : "var(--red)";
+    document.getElementById("dayFill").style.width = ((simMins / 600) * 100) + "%";
 
-  async function syncWorld() {
-    try {
-      const data = await (await fetch(`${FIREBASE_DB_URL}/queueline.json`)).json();
-      const now = Date.now();
-      const players = data && data.players ? Object.values(data.players) : [];
-      const active = players.filter(p => now - p.ts < 15000);
-      document.getElementById("onlinePill").textContent = `🟢 ${Math.max(1, active.length)} in Queue`;
+    const grid = document.getElementById("ridesGrid");
+    grid.innerHTML = rides.map((r, idx) => {
+      const wait = getWaitMinutes(r);
+      const pph = getRideThroughputPerMin(r) * 60;
+      const costHr = getRideHourlyCost(r);
+      const isBroken = r.brokenMins > 0;
+      const badgeColor = isBroken ? "var(--red)" : wait <= 45 ? "var(--green)" : wait <= 75 ? "var(--amber)" : "var(--red)";
+      const badgeText = isBroken ? "DOWN (" + r.brokenMins + "m)" : wait + " min";
 
-      const activeIds = new Set(active.map(p => p.id));
-      document.querySelectorAll(".cursor-node").forEach(node => {
-        if (!activeIds.has(node.id.replace("cur_", ""))) node.remove();
-      });
-
-      active.forEach(p => {
-        if (p.id === deviceId) return;
-        let el = document.getElementById("cur_" + p.id);
-        if (!el) {
-          el = document.createElement("div");
-          el.id = "cur_" + p.id;
-          el.className = "cursor-node";
-          worldEl.appendChild(el);
-        }
-        el.style.left = (p.x / 100 * WORLD_W) + "px";
-        el.style.top = (p.y / 100 * WORLD_H) + "px";
-        const showEmote = p.emote && (now - p.emoteTs < 1700);
-        const churroHtml = p.churro ? `<img class="held-churro" src="${cleanChurroSrc}" alt="Churro">` : "";
-        el.innerHTML = `${showEmote ? `<div class="cursor-emote">${p.emote}</div>` : ""}<div class="cursor-row"><div class="cursor-icon">${p.icon || "🖱️"}</div>${churroHtml}</div><div class="cursor-tag">${p.name}</div>`;
-      });
-
-      if (data && data.dispatch && data.dispatch.ts > lastDispatchSeen && now - data.dispatch.ts < 5500) {
-        lastDispatchSeen = data.dispatch.ts;
-        showToast(`🚦 Train Dispatched by ${data.dispatch.by}!`);
-        runCoasterCircuit();
+      // Animated queue dots (up to 28 visual blocks representing queue density)
+      const dotCount = Math.min(28, Math.max(2, Math.round(r.queueGuests / 65)));
+      let dotsHtml = "";
+      for (let d = 0; d < dotCount; d++) {
+        const c = isBroken ? "#ef4444" : d > 20 ? "#ef4444" : d > 12 ? "#f59e0b" : "#22c55e";
+        dotsHtml += '<div class="guest-dot" style="background:' + c + ';"></div>';
       }
-    } catch (e) {}
+
+      let trainBtns = "";
+      for (let t = 1; t <= r.maxTrains; t++) {
+        trainBtns += '<button class="seg-btn ' + (r.trains === t ? 'on' : '') + '" onclick="rides[' + idx + '].trains=' + t + ';renderAll();">' + t + 'T</button>';
+      }
+
+      const fixHtml = isBroken
+        ? '<button class="fix-btn" onclick="fixBreakdown(' + idx + ')">🔧 Dispatch Engineers (-£1,500)</button>'
+        : '';
+
+      return '<div class="ride-card ' + (isBroken ? 'broken' : '') + '">' +
+        '<div class="rc-top">' +
+          '<div><strong>' + r.name + '</strong> <span style="font-size:.75rem;color:var(--muted);">(' + r.sub + ')</span></div>' +
+          '<span class="wait-pill" style="color:' + badgeColor + ';">' + badgeText + '</span>' +
+        '</div>' +
+        '<div style="font-size:.75rem;color:var(--muted);display:flex;justify-content:space-between;">' +
+          '<span>Throughput: <strong>' + pph.toLocaleString() + ' PPH</strong></span>' +
+          '<span>Ops Cost: <strong>£' + costHr.toLocaleString() + '/hr</strong></span>' +
+        '</div>' +
+        '<div class="queue-pen">' + dotsHtml + '</div>' +
+        '<div class="ctrl-grid">' +
+          '<div class="mini-ctrl"><label>Trains Active</label><div class="btn-group">' + trainBtns + '</div></div>' +
+          '<div class="mini-ctrl"><label>Dispatch Crew</label><div class="btn-group">' +
+            '<button class="seg-btn ' + (r.ops === 'std' ? 'on' : '') + '" onclick="rides[' + idx + '].ops=\'std\';renderAll();">Standard</button>' +
+            '<button class="seg-btn ' + (r.ops === 'turbo' ? 'on' : '') + '" onclick="rides[' + idx + '].ops=\'turbo\';renderAll();">Turbo</button>' +
+          '</div></div>' +
+        '</div>' +
+        '<div class="mini-ctrl" style="margin-top:.45rem;">' +
+          '<label>Fast-Track Merge Quota: ' + r.ftPct + '% (+£8.50/guest, slows standby)</label>' +
+          '<input type="range" style="width:100%;accent-color:var(--cyan);margin:0;" min="0" max="50" step="5" value="' + r.ftPct + '" oninput="rides[' + idx + '].ftPct=Number(this.value);renderAll();">' +
+        '</div>' +
+        fixHtml +
+      '</div>';
+    }).join("");
   }
 
-  renderCenterCursor();
-  requestAnimationFrame(worldLoop);
-  pushPresence(true);
-  setInterval(() => pushPresence(true), 4000);
-  setInterval(syncWorld, 400);
+  function showEndReport() {
+    document.getElementById("startPauseBtn").textContent = "↻ Play Again";
+    const end = document.getElementById("endSummary");
+    end.style.display = "block";
+    const grade = netProfit >= 85000 && satisfaction >= 80 ? "S-Tier Resort Director" : netProfit >= 45000 && satisfaction >= 65 ? "A-Tier Operations Manager" : "Needs Better Dispatching";
+    end.innerHTML = '<h2 style="margin:0 0 .35rem;">7:00 PM Park Close — ' + grade + '</h2>' +
+      '<p style="margin:0;font-size:.92rem;">Final Profit: <strong style="color:var(--green);">£' + netProfit.toLocaleString() + '</strong> &bull; Guest Satisfaction: <strong>' + satisfaction + '%</strong> &bull; Fast-Track Passes Sold: <strong>' + totalFtSold.toLocaleString() + '</strong></p>';
+  }
+
+  renderAll();
 </script>
 </body>
 </html>
