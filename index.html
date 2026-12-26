@@ -26,6 +26,7 @@
     .game-card:hover { transform:translateY(-6px) scale(1.015); box-shadow:var(--shadow-hover); background:var(--card-hover); }
     .card-art { height:155px; display:flex; align-items:center; justify-content:center; }
     .art-coastillion { background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#f43f5e 160%); }
+    .art-checklist { background:linear-gradient(135deg,#0d9488 0%,#10b981 55%,#a7f3d0 160%); }
     .art-clicker { background:linear-gradient(135deg,#0284c7 0%,#6366f1 55%,#f43f5e 160%); }
     .art-budget { background:linear-gradient(135deg,#15803d 0%,#059669 55%,#fbbf24 160%); }
     .art-auction { background:linear-gradient(135deg,#b45309 0%,#f59e0b 60%,#fef08a 160%); }
@@ -270,6 +271,16 @@
       </div>
     </a>
 
+    <a href="checklist.html" class="game-card">
+      <div class="card-art art-checklist"><span style="font-size:3.2rem;">🎟️</span></div>
+      <div class="card-body">
+        <h2 class="card-title"><span>🎟️ Coaster Life Checklist</span><span class="badge-new" style="background:#0d9488;">New</span></h2>
+        <p class="card-desc">Tick off 65 coaster milestones—from zen rides, evacs &amp; rollbacks to 500ft drops and 100+ credits!</p>
+        <div class="card-plays" id="playsChecklist">... total checklists</div>
+        <div class="play-pill" style="background:#0d9488;">Open Checklist &rarr;</div>
+      </div>
+    </a>
+
     <a href="creditclicker.html" class="game-card">
       <div class="card-art art-clicker"><span style="font-size:3.2rem;">🎢</span></div>
       <div class="card-body">
@@ -341,7 +352,7 @@
     </a>
   </main>
 
-  <footer>By ZachoThemeParks &bull; Version 4.0</footer>
+  <footer>By ZachoThemeParks &bull; Version 4.1</footer>
 
   <script>
     const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
@@ -390,7 +401,6 @@
       return Math.abs(h);
     }
 
-    // Builds realistic bot candidates matching any partial query (e.g., "zierer engineer" -> 10 numbered variants, narrowed as user types digits!)
     function generateBotCandidates(queryRaw) {
       const clean = queryRaw.trim().replace(/\s+/g, " ");
       if (!clean) return [];
@@ -399,7 +409,6 @@
       let w2Prefix = tokens[1] || "";
       let numPrefix = tokens[2] || "";
 
-      // If user typed a digit at the end of token 2 (e.g. "zierer engineer2"), split it cleanly
       const numMatch = clean.match(/(\d{1,2})$/);
       if (numMatch && tokens.length >= 2) {
         numPrefix = numMatch[1];
@@ -419,7 +428,6 @@
         for (let j = 0; j < m2.length && results.length < 18; j++) {
           const basePair = m1[i] + " " + m2[j];
           const baseHash = hashString(basePair);
-          // Generate 10 deterministic 2-digit numbers for this word pair
           for (let k = 0; k < 10; k++) {
             const numStr = String((baseHash + k * 19 + 3) % 100).padStart(2, "0");
             if (numPrefix && !numStr.startsWith(numPrefix)) continue;
@@ -466,7 +474,6 @@
       const existing = getFriendsList();
       const matches = [];
 
-      // 1. Check real Firebase profiles first
       if (cachedProfiles) {
         Object.values(cachedProfiles).forEach(p => {
           if (!p || !p.name || p.id === deviceId) return;
@@ -484,7 +491,6 @@
         });
       }
 
-      // 2. Fill remaining up to 10 closest bot matches
       const bots = generateBotCandidates(query);
       bots.forEach(b => {
         if (matches.length < 10 && !matches.some(m => m.name.toLowerCase() === b.name.toLowerCase())) {
@@ -523,7 +529,6 @@
       if (targetId.startsWith("bot_")) {
         const bot = generateBotCandidates(q).find(b => b.id === targetId);
         if (!bot) return;
-        // Bots show up on your friends list with "Pending..." and never accept!
         list.unshift({
           id: bot.id,
           name: bot.name,
@@ -775,6 +780,7 @@
       const playersToday = Math.max(10, Math.min(40, Math.round(10 + (dailyTarget - 10) * dayProgress)));
 
       const cTotal = 3140 + ((dayNum * 13) % 780);
+      const chkTotal = 2480 + ((dayNum * 17) % 610);
       const clTotal = 2290 + ((dayNum * 15) % 640);
       const aTotal = 2040 + ((dayNum * 9) % 620);
       const bTotal = 2180 + ((dayNum * 11) % 690);
@@ -790,11 +796,12 @@
       } catch (e) {}
 
       const coastillionTotal = Math.min(3995, cTotal + (realRounds % 250));
-      const grandRounds = coastillionTotal + clTotal + aTotal + bTotal + dTotal + kTotal + nTotal + hTotal;
+      const grandRounds = coastillionTotal + chkTotal + clTotal + aTotal + bTotal + dTotal + kTotal + nTotal + hTotal;
 
       document.getElementById("globalPlayersHome").textContent = `👥 Players Today: ${playersToday}`;
       document.getElementById("globalRoundsHome").textContent = `🌍 Total Rounds Played: ${grandRounds.toLocaleString()}`;
       document.getElementById("playsCoastillion").textContent = `${coastillionTotal.toLocaleString()} total plays`;
+      document.getElementById("playsChecklist").textContent = `${chkTotal.toLocaleString()} total checklists`;
       document.getElementById("playsClicker").textContent = `${clTotal.toLocaleString()} total plays`;
       document.getElementById("playsAuction").textContent = `${aTotal.toLocaleString()} total plays`;
       document.getElementById("playsBudget").textContent = `${bTotal.toLocaleString()} total parks built`;
