@@ -8,81 +8,148 @@
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    :root { --bg:#f4f4f1; --card:#ffffff; --panel:#ecece8; --border:#dcdcd6; --text:#111111; --muted:#666666; --green:#16a34a; --accent:#e11d48; --gold:#d97706; }
-    body.dark { --bg:#111214; --card:#191b1f; --panel:#121317; --border:#2a2d34; --text:#f5f5f5; --muted:#9ca3af; --green:#22c55e; --accent:#fb7185; --gold:#fbbf24; }
+    :root { --bg:#f4f4f1; --card:#ffffff; --panel:#ecece8; --border:#dcdcd6; --text:#111111; --muted:#666666; --green:#16a34a; --accent:#e11d48; --gold:#d97706; --cyan:#0284c7; }
+    body.dark { --bg:#111214; --card:#191b1f; --panel:#121317; --border:#2a2d34; --text:#f5f5f5; --muted:#9ca3af; --green:#22c55e; --accent:#fb7185; --gold:#fbbf24; --cyan:#38bdf8; }
     * { box-sizing:border-box; }
-    body { margin:0; font-family:'Inter',-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:1rem 1rem 3rem; }
-    .top-bar { width:100%; max-width:740px; display:flex; justify-content:space-between; align-items:center; margin-bottom:1.25rem; gap:.5rem; }
+    body { margin:0; font-family:'Inter',-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:1rem 1rem 3rem; transition:background-color .2s,color .2s; }
+    .top-bar { width:100%; max-width:760px; display:flex; justify-content:space-between; align-items:center; margin-bottom:1.1rem; gap:.5rem; }
     .pill-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:.45rem .9rem; border-radius:999px; font-weight:700; font-size:.82rem; cursor:pointer; text-decoration:none; }
     .pill-btn:hover { border-color:var(--text); }
-    .shell { width:100%; max-width:740px; background:var(--card); border:1px solid var(--border); border-radius:18px; padding:1.65rem; box-shadow:0 12px 28px rgba(0,0,0,.07); }
-    .header-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-bottom:1rem; }
+
+    .shell { width:100%; max-width:760px; background:var(--card); border:1px solid var(--border); border-radius:20px; padding:1.75rem; box-shadow:0 14px 32px rgba(0,0,0,.08); }
+    .header-row { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:.5rem; margin-bottom:1.1rem; }
     h1 { margin:0; font-size:1.75rem; font-weight:900; letter-spacing:-.03em; }
-    .score-pill { background:var(--panel); border:1px solid var(--border); padding:.35rem .85rem; border-radius:999px; font-weight:800; font-size:.85rem; color:var(--green); }
-    .ride-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:1.35rem; margin-bottom:1.25rem; }
+    .hud-pills { display:flex; gap:.45rem; flex-wrap:wrap; }
+    .score-pill { background:var(--panel); border:1px solid var(--border); padding:.36rem .85rem; border-radius:999px; font-weight:800; font-size:.84rem; font-variant-numeric:tabular-nums; }
+
+    .ride-card { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:1.35rem; margin-bottom:1.3rem; animation:fadeSlide .3s ease-out; }
+    @keyframes fadeSlide { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:translateY(0); } }
     .ride-meta-tags { display:flex; gap:.45rem; flex-wrap:wrap; margin-bottom:.55rem; }
-    .tag { background:var(--card); border:1px solid var(--border); padding:.22rem .6rem; border-radius:6px; font-size:.75rem; font-weight:700; color:var(--muted); }
-    .ride-name { font-size:1.55rem; font-weight:900; letter-spacing:-.02em; margin:0 0 .35rem; }
+    .tag { background:var(--card); border:1px solid var(--border); padding:.24rem .62rem; border-radius:6px; font-size:.75rem; font-weight:700; color:var(--muted); }
+    .ride-name { font-size:1.6rem; font-weight:900; letter-spacing:-.02em; margin:0 0 .35rem; }
     .ride-desc { margin:0; font-size:.92rem; color:var(--muted); line-height:1.45; }
-    .bid-display { text-align:center; margin:1.25rem 0 .75rem; }
-    .bid-label { font-size:.78rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
-    .bid-value { font-size:2.45rem; font-weight:900; color:var(--green); font-variant-numeric:tabular-nums; letter-spacing:-.03em; }
-    input[type="range"] { width:100%; accent-color:var(--green); height:8px; cursor:pointer; margin-bottom:.65rem; }
-    .quick-steps { display:flex; justify-content:center; gap:.45rem; flex-wrap:wrap; margin-bottom:1.1rem; }
-    .step-btn { background:var(--panel); border:1px solid var(--border); color:var(--text); padding:.35rem .7rem; border-radius:8px; font-weight:700; font-size:.78rem; cursor:pointer; }
-    .primary-btn { width:100%; padding:.85rem; border-radius:10px; border:none; background:var(--text); color:var(--card); font-weight:800; font-size:1rem; cursor:pointer; }
-    .reveal-box { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:1rem 1.15rem; margin-top:1rem; }
+
+    /* Interactive Numeric Bid Box + Rolling Number */
+    .bid-stage { text-align:center; margin:1.1rem 0 .85rem; }
+    .bid-label { font-size:.76rem; font-weight:800; text-transform:uppercase; letter-spacing:.07em; color:var(--muted); margin-bottom:.35rem; }
+    .bid-rolling-hero {
+      font-size:clamp(2.2rem, 5vw, 3rem);
+      font-weight:900;
+      color:var(--green);
+      font-variant-numeric:tabular-nums;
+      letter-spacing:-.03em;
+      line-height:1.1;
+      transition:transform .12s cubic-bezier(.34,1.56,.64,1);
+    }
+    .bid-rolling-hero.pop { transform:scale(1.05); }
+
+    .exact-input-wrap {
+      display:inline-flex;
+      align-items:center;
+      gap:.35rem;
+      background:var(--panel);
+      border:1.5px solid var(--border);
+      border-radius:10px;
+      padding:.35rem .75rem;
+      margin-top:.55rem;
+    }
+    .exact-input-wrap:focus-within { border-color:var(--green); }
+    .exact-input-wrap span { font-weight:800; font-size:.9rem; color:var(--muted); }
+    .exact-num-input {
+      width:92px;
+      border:none;
+      background:transparent;
+      color:var(--text);
+      font-weight:900;
+      font-size:1.05rem;
+      text-align:center;
+      outline:none;
+      font-variant-numeric:tabular-nums;
+    }
+
+    input[type="range"] { width:100%; accent-color:var(--green); height:9px; cursor:pointer; margin:.9rem 0 .65rem; }
+    .quick-steps { display:flex; justify-content:center; gap:.45rem; flex-wrap:wrap; margin-bottom:1.15rem; }
+    .step-btn { background:var(--panel); border:1px solid var(--border); color:var(--text); padding:.38rem .72rem; border-radius:8px; font-weight:700; font-size:.78rem; cursor:pointer; transition:transform .08s; }
+    .step-btn:active { transform:scale(.94); }
+
+    .primary-btn { width:100%; padding:.88rem; border-radius:11px; border:none; background:var(--text); color:var(--card); font-weight:800; font-size:1rem; cursor:pointer; transition:transform .1s; }
+    .primary-btn:active { transform:scale(.98); }
+
+    /* Animated Comparison Gauge on Reveal */
+    .reveal-box { background:var(--panel); border:1px solid var(--border); border-radius:14px; padding:1.15rem 1.25rem; margin-top:1rem; animation:fadeSlide .28s ease-out; }
+    .gauge-track { position:relative; height:14px; background:var(--card); border:1px solid var(--border); border-radius:999px; margin:1.35rem 0 1.65rem; }
+    .gauge-fill { position:absolute; top:0; bottom:0; background:rgba(22,163,74,.25); border-radius:999px; transition:left .55s cubic-bezier(.22,1,.36,1), width .55s cubic-bezier(.22,1,.36,1); }
+    .gauge-pin { position:absolute; top:-22px; transform:translateX(-50%); font-size:.7rem; font-weight:900; padding:.15rem .45rem; border-radius:5px; white-space:nowrap; transition:left .55s cubic-bezier(.22,1,.36,1); }
+    .pin-guess { background:var(--cyan); color:#fff; }
+    .pin-actual { top:18px; background:var(--green); color:#fff; }
+
     .reveal-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:.6rem; text-align:center; margin-bottom:.85rem; }
-    .rev-stat span { display:block; font-size:.74rem; color:var(--muted); font-weight:700; }
-    .rev-stat strong { font-size:1.15rem; font-weight:900; }
-    .rec-row { display:flex; justify-content:space-between; padding:.5rem .7rem; background:var(--panel); border-radius:8px; margin-bottom:.4rem; font-size:.86rem; }
+    .rev-stat span { display:block; font-size:.72rem; color:var(--muted); font-weight:700; }
+    .rev-stat strong { font-size:1.2rem; font-weight:900; font-variant-numeric:tabular-nums; }
+    .rec-row { display:flex; justify-content:space-between; padding:.55rem .75rem; background:var(--panel); border-radius:8px; margin-bottom:.42rem; font-size:.88rem; }
   </style>
 </head>
 <body>
 
   <div class="top-bar">
     <a class="pill-btn" href="index.html">&larr; Hub</a>
-    <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
+    <div style="display:flex;gap:.45rem;">
+      <button class="pill-btn" id="soundBtn" onclick="toggleSound()">Sound: ON</button>
+      <button class="pill-btn" id="themeBtn" onclick="toggleTheme()">Dark Mode</button>
+    </div>
   </div>
 
   <div class="shell">
     <div class="header-row">
       <h1>🔨 Coaster Cost Auction</h1>
-      <div style="display:flex;gap:.45rem;">
-        <span class="score-pill" style="color:var(--text);" id="roundPill">Round 1 / 8</span>
-        <span class="score-pill" id="scorePill">Score: 0</span>
+      <div class="hud-pills">
+        <span class="score-pill" id="roundPill">Round 1 / 10</span>
+        <span class="score-pill" style="color:var(--gold);" id="streakPill">Streak: 0</span>
+        <span class="score-pill" style="color:var(--green);" id="scorePill">0 pts</span>
       </div>
     </div>
 
     <div id="gameArea">
-      <div class="ride-card">
+      <div class="ride-card" id="rideCard">
         <div class="ride-meta-tags" id="rideTags"></div>
         <h2 class="ride-name" id="rideName">Loading...</h2>
         <p class="ride-desc" id="rideDesc"></p>
       </div>
 
-      <div class="bid-display">
+      <div class="bid-stage">
         <div class="bid-label">Your Construction Cost Estimate</div>
-        <div class="bid-value" id="bidValText">£25,000,000</div>
+        <div class="bid-rolling-hero" id="bidHeroText">£25,000,000</div>
+        <div class="exact-input-wrap">
+          <span>Type Exact £M:</span>
+          <input type="number" id="exactNumInput" class="exact-num-input" min="0.5" max="500" step="0.5" value="25" oninput="onExactTyped(this.value)">
+          <span>Million</span>
+        </div>
       </div>
 
-      <input type="range" id="costSlider" min="1" max="150" step="1" value="25" oninput="onSlide(this.value)">
+      <input type="range" id="costSlider" min="1" max="150" step="0.5" value="25" oninput="onSlide(this.value)">
       <div class="quick-steps">
-        <button class="step-btn" onclick="nudgeBid(-5)">-£5M</button>
-        <button class="step-btn" onclick="nudgeBid(-1)">-£1M</button>
-        <button class="step-btn" onclick="nudgeBid(1)">+£1M</button>
-        <button class="step-btn" onclick="nudgeBid(5)">+£5M</button>
+        <button class="step-btn" onclick="nudgeBid(-10)">-£10M</button>
+        <button class="step-btn" onclick="nudgeBid(-2)">-£2M</button>
+        <button class="step-btn" onclick="nudgeBid(-0.5)">-£0.5M</button>
+        <button class="step-btn" onclick="nudgeBid(0.5)">+£0.5M</button>
+        <button class="step-btn" onclick="nudgeBid(2)">+£2M</button>
+        <button class="step-btn" onclick="nudgeBid(10)">+£10M</button>
       </div>
 
-      <button class="primary-btn" id="submitBidBtn" onclick="lockInBid()">Submit Estimate</button>
+      <button class="primary-btn" id="submitBidBtn" onclick="lockInBid()">Lock In Estimate</button>
 
       <div class="reveal-box" id="revealBox" style="display:none;">
-        <div class="reveal-grid">
-          <div class="rev-stat"><span>YOUR GUESS</span><strong id="revGuess">£0M</strong></div>
-          <div class="rev-stat"><span>ACTUAL COST</span><strong style="color:var(--green);" id="revActual">£0M</strong></div>
-          <div class="rev-stat"><span>ROUND POINTS</span><strong style="color:var(--gold);" id="revPts">+0</strong></div>
+        <div class="gauge-track">
+          <div class="gauge-fill" id="gaugeFill"></div>
+          <div class="gauge-pin pin-guess" id="pinGuess">You: £0M</div>
+          <div class="gauge-pin pin-actual" id="pinActual">Actual: £0M</div>
         </div>
-        <div style="font-size:.86rem;color:var(--muted);margin-bottom:.85rem;text-align:center;" id="revNote"></div>
+        <div class="reveal-grid">
+          <div class="rev-stat"><span>DIFFERENCE</span><strong id="revDiff">£0M</strong></div>
+          <div class="rev-stat"><span>ACTUAL COST</span><strong style="color:var(--green);" id="revActual">£0M</strong></div>
+          <div class="rev-stat"><span>ROUND SCORE</span><strong style="color:var(--gold);" id="revPts">+0</strong></div>
+        </div>
+        <div style="font-size:.88rem;color:var(--muted);margin-bottom:.9rem;text-align:center;" id="revNote"></div>
         <button class="primary-btn" style="background:var(--green);color:#fff;" id="nextRoundBtn" onclick="nextRound()">Next Attraction &rarr;</button>
       </div>
     </div>
@@ -94,12 +161,75 @@
     { name: "Wicker Man", park: "Alton Towers (UK)", mfr: "GCI", year: 2018, actual: 16, maxRange: 60, desc: "First wooden roller coaster built in the UK in 21 years, featuring a 57 ft flaming wicker effigy structure.", note: "Alton Towers invested £16M into Wicker Man and its SW8 themed village." },
     { name: "Hyperia", park: "Thorpe Park (UK)", mfr: "Mack Rides", year: 2024, actual: 18, maxRange: 60, desc: "The UK's tallest and fastest roller coaster at 236 ft and 81 mph with an outer-banked airtime hill.", note: "Reportedly cost Thorpe Park around £18M—remarkably lean for a 236 ft hypercoaster." },
     { name: "The Smiler", park: "Alton Towers (UK)", mfr: "Gerstlauer", year: 2013, actual: 18, maxRange: 60, desc: "World-record 14-inversion Infinity Coaster squeezed into the former Black Hole site.", note: "Cost £18M including extensive groundwork and the Marmaliser centerpiece." },
-    { name: "Taron", park: "Phantasialand (Germany)", mfr: "Intamin", year: 2016, actual: 24, maxRange: 80, desc: "Dual-LSM multi-launch coaster woven through the basalt rockwork of Klugheim.", note: "Estimated at ~£24M (€28M) including Klugheim's dense rockwork and theming." },
+    { name: "Steel Vengeance", park: "Cedar Point (USA)", mfr: "RMC", year: 2018, actual: 19, maxRange: 75, desc: "205 ft I-Box hybrid conversion of Mean Streak with 27.2 seconds of airtime.", note: "Because RMC reused Mean Streak's wooden structure, it cost ~$25M (~£19M)." },
     { name: "Fury 325", park: "Carowinds (USA)", mfr: "B&M", year: 2015, actual: 23, maxRange: 80, desc: "325 ft tall, 95 mph B&M Giga Coaster spanning 6,602 ft of track across the state line.", note: "Carowinds spent $30M (~£23M) on Fury 325 and its new main entrance plaza." },
-    { name: "Steel Vengeance", park: "Cedar Point (USA)", mfr: "RMC", year: 2018, actual: 19, maxRange: 80, desc: "205 ft I-Box hybrid conversion of Mean Streak with 27.2 seconds of airtime.", note: "Because RMC reused Mean Streak's wooden structure, it cost ~$25M (~£19M)." },
+    { name: "Taron", park: "Phantasialand (Germany)", mfr: "Intamin", year: 2016, actual: 24, maxRange: 85, desc: "Dual-LSM multi-launch coaster woven through the basalt rockwork of Klugheim.", note: "Estimated at ~£24M (€28M) including Klugheim's dense rockwork and theming." },
+    { name: "Expedition Everest", park: "Disney's Animal Kingdom (USA)", mfr: "Vekoma", year: 2006, actual: 78, maxRange: 150, desc: "199 ft Forbidden Mountain coaster featuring a backwards dark section and a massive Yeti animatronic.", note: "Disney spent roughly $100M (~£78M) constructing the 200 ft mountain and ride system." },
     { name: "VelociCoaster", park: "Islands of Adventure (USA)", mfr: "Intamin", year: 2021, actual: 78, maxRange: 150, desc: "70 mph dual-launch coaster racing through Jurassic World raptor paddocks over the lagoon.", note: "Universal invested roughly $100M (~£78M) in VelociCoaster's ride hardware and show scenes." },
-    { name: "Hagrid's Motorbike Adventure", park: "Islands of Adventure (USA)", mfr: "Intamin", year: 2019, actual: 235, maxRange: 300, desc: "Story coaster featuring 7 launches, a vertical drop track, and over 1,200 live trees.", note: "One of the costliest coasters ever built at an estimated $300M (~£235M)!" }
+    { name: "Hagrid's Motorbike Adventure", park: "Islands of Adventure (USA)", mfr: "Intamin", year: 2019, actual: 235, maxRange: 320, desc: "Story coaster featuring 7 launches, a vertical drop track, and over 1,200 live trees.", note: "One of the costliest coasters ever built at an estimated $300M (~£235M)!" },
+    { name: "Guardians: Cosmic Rewind", park: "EPCOT (USA)", mfr: "Vekoma", year: 2022, actual: 390, maxRange: 480, desc: "Indoor reverse-launch spinning OmniCoaster housed inside an enormous show building.", note: "Disney's indoor blockbuster cost an estimated $500M (~£390M)!" }
   ];
+
+  let soundOn = true;
+  let displayedMillions = 25;
+  let targetMillions = 25;
+  let rollAnimId = null;
+  let displayedScore = 0;
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    document.getElementById("soundBtn").textContent = soundOn ? "Sound: ON" : "Sound: OFF";
+  }
+
+  function playTone(freq, dur, type) {
+    if (!soundOn) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type = type || "triangle";
+      o.frequency.setValueAtTime(freq, ctx.currentTime);
+      g.gain.setValueAtTime(0.11, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + dur);
+    } catch (e) {}
+  }
+
+  function smoothAnimateBid(nextM, popHero) {
+    targetMillions = Math.max(0.5, Math.min(500, Number(nextM) || 0.5));
+    const hero = document.getElementById("bidHeroText");
+    if (popHero) {
+      hero.classList.remove("pop");
+      void hero.offsetWidth;
+      hero.classList.add("pop");
+      setTimeout(() => hero.classList.remove("pop"), 130);
+    }
+
+    cancelAnimationFrame(rollAnimId);
+    const startM = displayedMillions;
+    const diff = targetMillions - startM;
+    if (Math.abs(diff) < 0.01) {
+      displayedMillions = targetMillions;
+      hero.textContent = "£" + Math.round(displayedMillions * 1000000).toLocaleString("en-GB");
+      return;
+    }
+
+    const t0 = performance.now();
+    const dur = 240;
+    function step(now) {
+      const p = Math.min(1, (now - t0) / dur);
+      const ease = 1 - Math.pow(1 - p, 3);
+      displayedMillions = startM + diff * ease;
+      hero.textContent = "£" + Math.round(displayedMillions * 1000000).toLocaleString("en-GB");
+      if (p < 1) rollAnimId = requestAnimationFrame(step);
+      else {
+        displayedMillions = targetMillions;
+        hero.textContent = "£" + Math.round(targetMillions * 1000000).toLocaleString("en-GB");
+      }
+    }
+    rollAnimId = requestAnimationFrame(step);
+  }
 
   function applyTheme() {
     const d = (localStorage.getItem("airtime_theme") || "light") === "dark";
@@ -109,14 +239,19 @@
   function toggleTheme() { localStorage.setItem("airtime_theme", document.body.classList.contains("dark") ? "light" : "dark"); applyTheme(); }
   applyTheme();
 
-  let round = 0, totalScore = 0, locked = false;
+  let round = 0, totalScore = 0, streak = 0, locked = false;
   const history = [];
 
   function loadRound() {
     locked = false;
     const item = ATTRACTIONS[round];
+    const card = document.getElementById("rideCard");
+    card.style.animation = "none";
+    void card.offsetWidth;
+    card.style.animation = "fadeSlide .3s ease-out";
+
     document.getElementById("roundPill").textContent = "Round " + (round + 1) + " / " + ATTRACTIONS.length;
-    document.getElementById("scorePill").textContent = "Score: " + totalScore.toLocaleString();
+    document.getElementById("streakPill").textContent = "Streak: " + streak;
     document.getElementById("rideName").textContent = item.name;
     document.getElementById("rideDesc").textContent = item.desc;
     document.getElementById("rideTags").innerHTML =
@@ -125,25 +260,58 @@
       '<span class="tag">Opened ' + item.year + '</span>';
 
     const slider = document.getElementById("costSlider");
+    const exact = document.getElementById("exactNumInput");
     slider.max = item.maxRange;
-    slider.value = Math.round(item.maxRange * 0.35);
+    exact.max = 500;
+    const startGuess = Math.round(item.maxRange * 0.35);
+    slider.value = startGuess;
+    exact.value = startGuess;
     slider.disabled = false;
-    onSlide(slider.value);
+    exact.disabled = false;
+    smoothAnimateBid(startGuess, false);
 
     document.getElementById("submitBidBtn").style.display = "block";
     document.getElementById("revealBox").style.display = "none";
   }
 
   function onSlide(v) {
-    document.getElementById("bidValText").textContent = "£" + Number(v).toLocaleString() + ",000,000";
+    if (locked) return;
+    document.getElementById("exactNumInput").value = v;
+    smoothAnimateBid(v, false);
+  }
+
+  function onExactTyped(v) {
+    if (locked) return;
+    const num = Math.max(0.5, Math.min(500, parseFloat(v) || 0.5));
+    const slider = document.getElementById("costSlider");
+    if (num > Number(slider.max)) slider.max = Math.ceil(num / 10) * 10;
+    slider.value = num;
+    smoothAnimateBid(num, true);
   }
 
   function nudgeBid(delta) {
     if (locked) return;
+    const next = Math.max(0.5, Math.min(500, Number((targetMillions + delta).toFixed(1))));
     const slider = document.getElementById("costSlider");
-    const next = Math.max(1, Math.min(Number(slider.max), Number(slider.value) + delta));
+    if (next > Number(slider.max)) slider.max = Math.ceil(next / 10) * 10;
     slider.value = next;
-    onSlide(next);
+    document.getElementById("exactNumInput").value = next;
+    playTone(540, 0.08, "sine");
+    smoothAnimateBid(next, true);
+  }
+
+  function animateScoreTo(newScore) {
+    const el = document.getElementById("scorePill");
+    const s0 = displayedScore;
+    const diff = newScore - s0;
+    const t0 = performance.now();
+    function tick(now) {
+      const p = Math.min(1, (now - t0) / 420);
+      displayedScore = Math.round(s0 + diff * (1 - Math.pow(1 - p, 3)));
+      el.textContent = displayedScore.toLocaleString() + " pts";
+      if (p < 1) requestAnimationFrame(tick);
+    }
+    requestAnimationFrame(tick);
   }
 
   function lockInBid() {
@@ -151,18 +319,40 @@
     locked = true;
     const item = ATTRACTIONS[round];
     const slider = document.getElementById("costSlider");
+    const exact = document.getElementById("exactNumInput");
     slider.disabled = true;
+    exact.disabled = true;
 
-    const guess = Number(slider.value);
+    const guess = targetMillions;
     const diff = Math.abs(guess - item.actual);
     const ratio = diff / Math.max(10, item.actual);
     const pts = Math.max(0, Math.round(1000 * Math.exp(-1.35 * ratio)));
+    if (pts >= 700) {
+      streak++;
+      playTone(780, 0.25, "triangle");
+    } else {
+      streak = 0;
+      playTone(360, 0.2, "sine");
+    }
     totalScore += pts;
+    animateScoreTo(totalScore);
+    document.getElementById("streakPill").textContent = "Streak: " + streak;
 
     history.push({ name: item.name, guess, actual: item.actual, pts });
 
-    document.getElementById("scorePill").textContent = "Score: " + totalScore.toLocaleString();
-    document.getElementById("revGuess").textContent = "£" + guess + "M";
+    const scaleMax = Math.max(item.maxRange, guess * 1.1, item.actual * 1.1);
+    const gPct = Math.min(96, Math.max(4, (guess / scaleMax) * 100));
+    const aPct = Math.min(96, Math.max(4, (item.actual / scaleMax) * 100));
+
+    document.getElementById("pinGuess").textContent = "You: £" + guess + "M";
+    document.getElementById("pinActual").textContent = "Actual: £" + item.actual + "M";
+    document.getElementById("pinGuess").style.left = gPct + "%";
+    document.getElementById("pinActual").style.left = aPct + "%";
+    const fill = document.getElementById("gaugeFill");
+    fill.style.left = Math.min(gPct, aPct) + "%";
+    fill.style.width = Math.abs(gPct - aPct) + "%";
+
+    document.getElementById("revDiff").textContent = "£" + diff.toFixed(1).replace(/\.0$/, "") + "M off";
     document.getElementById("revActual").textContent = "£" + item.actual + "M";
     document.getElementById("revPts").textContent = "+" + pts + " pts";
     document.getElementById("revNote").textContent = item.note;
@@ -188,9 +378,9 @@
       '<div class="rec-row"><span><strong>' + h.name + '</strong> (Guess £' + h.guess + 'M vs £' + h.actual + 'M)</span><strong style="color:var(--green);">+' + h.pts + ' pts</strong></div>'
     ).join("");
     sum.innerHTML = '<h2 style="margin:0 0 .35rem;">Auction Complete!</h2>' +
-      '<p style="color:var(--muted);margin:0 0 1rem;">Final Score: <strong>' + totalScore.toLocaleString() + ' / 8,000 pts</strong></p>' +
+      '<p style="color:var(--muted);margin:0 0 1rem;">Final Score: <strong>' + totalScore.toLocaleString() + ' / 10,000 pts</strong></p>' +
       rows +
-      '<button class="primary-btn" style="margin-top:1rem;" onclick="round=0;totalScore=0;history.length=0;document.getElementById(\'summaryArea\').style.display=\'none\';document.getElementById(\'gameArea\').style.display=\'block\';loadRound();">Play Again</button>';
+      '<button class="primary-btn" style="margin-top:1rem;" onclick="round=0;totalScore=0;displayedScore=0;streak=0;history.length=0;document.getElementById(\'scorePill\').textContent=\'0 pts\';document.getElementById(\'summaryArea\').style.display=\'none\';document.getElementById(\'gameArea\').style.display=\'block\';loadRound();">Play Again</button>';
   }
 
   loadRound();
