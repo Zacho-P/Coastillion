@@ -1,0 +1,780 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Coaster Credit Clicker - ZachoThemeParks</title>
+  <link rel="preconnect" href="https://googleapis.com">
+  <link rel="preconnect" href="https://gstatic.com" crossorigin>
+  <link href="https://googleapis.com" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #ffffff;
+      --text: #111827;
+      --muted: #6b7280;
+      --panel: #f3f4f6;
+      --border: #e5e7eb;
+      --accent: #e11d48;
+      --cyan: #0284c7;
+      --green: #16a34a;
+      --gold: #d97706;
+    }
+    body.night-ride {
+      --bg: #070b14;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --panel: #111827;
+      --border: #1f2937;
+      --accent: #f43f5e;
+      --cyan: #38bdf8;
+      --green: #22c55e;
+      --gold: #fbbf24;
+    }
+    * { box-sizing: border-box; user-select: none; }
+    body {
+      margin: 0;
+      font-family: 'Inter', -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.4s, color 0.4s;
+    }
+
+    #fxCanvas {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    #cameraFlash {
+      position: fixed;
+      inset: 0;
+      background: #ffffff;
+      opacity: 0;
+      pointer-events: none;
+      z-index: 200;
+      transition: opacity 0.35s ease-out;
+    }
+
+    /* Bouncing DVD-style Coaster Manufacturer Logo */
+    #dvdLogo {
+      display: none;
+      position: fixed;
+      width: 112px;
+      height: 54px;
+      border-radius: 10px;
+      background: #0284c7;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.9rem;
+      letter-spacing: 0.04em;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      z-index: 15;
+      cursor: pointer;
+    }
+    #dvdLogo span { font-size: 0.62rem; opacity: 0.85; font-weight: 700; }
+
+    /* Top Minimal Bar */
+    .top-bar {
+      position: relative;
+      z-index: 50;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 0.85rem 1.1rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+    .pill-btn {
+      background: var(--panel);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.42rem 0.88rem;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 0.8rem;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .pill-btn:hover { border-color: var(--text); }
+
+    /* Center Clicker Stage (Neal.fun Minimalist Start -> Chaos) */
+    .stage {
+      position: relative;
+      z-index: 20;
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 1.5rem 1rem 4rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+    }
+
+    .credit-counter {
+      font-size: clamp(2.6rem, 7vw, 4.4rem);
+      font-weight: 900;
+      letter-spacing: -0.04em;
+      font-variant-numeric: tabular-nums;
+      line-height: 1.05;
+      transition: transform 0.08s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    .credit-counter.pop { transform: scale(1.07); }
+    .credit-sub {
+      font-size: 0.92rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 0.25rem;
+    }
+
+    /* Live Cash & CPS Strip (Unlocks progressively) */
+    .live-tickers {
+      display: none;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 0.85rem;
+    }
+    .ticker-chip {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.85rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Main Dispatch Button */
+    .dispatch-wrap {
+      margin: 1.75rem 0 1.4rem;
+      display: flex;
+      gap: 0.85rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      align-items: center;
+    }
+    .main-btn {
+      background: var(--text);
+      color: var(--bg);
+      border: none;
+      padding: 1.15rem 2.3rem;
+      border-radius: 14px;
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.16);
+      transition: transform 0.06s, box-shadow 0.12s;
+    }
+    .main-btn:active { transform: scale(0.94); }
+
+    .launch-btn {
+      display: none;
+      background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+      color: #ffffff;
+      border: none;
+      padding: 1.15rem 1.75rem;
+      border-radius: 14px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 10px 24px rgba(220,38,38,0.35);
+      transition: transform 0.08s, opacity 0.2s;
+    }
+    .launch-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .launch-btn:active:not(:disabled) { transform: scale(0.94); }
+
+    /* Floating +Credits Popups */
+    .float-credit {
+      position: fixed;
+      font-weight: 900;
+      font-size: 1.05rem;
+      pointer-events: none;
+      z-index: 150;
+      animation: floatCredit 0.85s ease-out forwards;
+    }
+    @keyframes floatCredit {
+      0% { opacity: 1; transform: translateY(0) scale(1); }
+      100% { opacity: 0; transform: translateY(-48px) scale(1.15); }
+    }
+
+    /* Interactive Toys Deck (Spawns as you unlock stimulation!) */
+    .toys-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(270px, 1fr));
+      gap: 0.95rem;
+      margin-bottom: 1.5rem;
+    }
+    .toy-card {
+      display: none;
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 0.85rem;
+      text-align: left;
+      animation: toyPop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+    @keyframes toyPop {
+      from { opacity: 0; transform: scale(0.88); }
+      to { opacity: 1; transform: scale(1); }
+    }
+    .toy-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.8rem;
+      font-weight: 900;
+      margin-bottom: 0.5rem;
+    }
+    #povCanvas {
+      width: 100%;
+      height: 120px;
+      background: #090d16;
+      border-radius: 9px;
+      display: block;
+    }
+
+    /* Block Zone Mini-Game Toy */
+    .block-track {
+      position: relative;
+      height: 44px;
+      background: #0f172a;
+      border-radius: 9px;
+      overflow: hidden;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+    .block-zone-target {
+      position: absolute;
+      right: 12%;
+      width: 18%;
+      top: 0;
+      bottom: 0;
+      background: rgba(34, 197, 94, 0.35);
+      border-left: 2px solid #22c55e;
+      border-right: 2px solid #22c55e;
+    }
+    .block-train {
+      position: absolute;
+      left: 0%;
+      width: 26px;
+      height: 16px;
+      border-radius: 4px;
+      background: #fbbf24;
+    }
+
+    /* Upgrades & Unlocks Shop */
+    .shop-wrap {
+      width: 100%;
+      max-width: 760px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
+      gap: 0.75rem;
+    }
+    .upg-card {
+      background: var(--panel);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 0.85rem;
+      text-align: left;
+      cursor: pointer;
+      transition: transform 0.1s, border-color 0.15s;
+    }
+    .upg-card:hover:not(.locked) { border-color: var(--cyan); transform: translateY(-2px); }
+    .upg-card.locked { opacity: 0.45; cursor: not-allowed; }
+    .upg-card.owned { border-color: var(--green); }
+    .upg-top { display: flex; justify-content: space-between; align-items: center; gap: 0.4rem; margin-bottom: 0.25rem; }
+    .upg-cost { font-size: 0.78rem; font-weight: 900; color: var(--green); }
+    .upg-desc { font-size: 0.76rem; color: var(--muted); line-height: 1.35; }
+  </style>
+</head>
+<body>
+
+  <canvas id="fxCanvas"></canvas>
+  <div id="cameraFlash"></div>
+
+  <!-- Bouncing Coaster Manufacturer Logo -->
+  <div id="dvdLogo" onclick="bonusDvdClick()">
+    <strong id="dvdBrand">B&amp;M</strong>
+    <span>BOLLIGER &amp; MABILLARD</span>
+  </div>
+
+  <div class="top-bar">
+    <a class="pill-btn" href="index.html">&larr; Hub</a>
+    <div style="display:flex;gap:0.45rem;flex-wrap:wrap;">
+      <button class="pill-btn" id="soundBtn" onclick="toggleSound()">Sound: ON</button>
+      <button class="pill-btn" onclick="resetClickSave()">Reset Save</button>
+    </div>
+  </div>
+
+  <main class="stage">
+    <div class="credit-counter" id="creditCounter">0</div>
+    <div class="credit-sub" id="creditSubtitle">Coaster Credits</div>
+
+    <div class="live-tickers" id="liveTickers">
+      <div class="ticker-chip" style="color:var(--cyan);" id="cpsChip">+0 Credits / sec</div>
+      <div class="ticker-chip" style="color:var(--green);display:none;" id="cashChip">Fast-Track Revenue: £0</div>
+      <div class="ticker-chip" style="color:var(--gold);display:none;" id="multChip">Multiplier: 1x</div>
+    </div>
+
+    <div class="dispatch-wrap">
+      <button class="main-btn" id="mainClickBtn" onmousedown="handleMainClick(event)">Dispatch Train (+1 Credit)</button>
+      <button class="launch-btn" id="launchBtn" onclick="fireHydraulicLaunch()">🚀 128 MPH LAUNCH (READY)</button>
+    </div>
+
+    <!-- Layered Visual Chaos Toys -->
+    <div class="toys-grid">
+      <!-- Toy 1: Live 60fps Front-Row POV Monitor -->
+      <div class="toy-card" id="toyPov">
+        <div class="toy-head">
+          <span>🎢 LIVE FRONT-ROW POV</span>
+          <span style="color:var(--cyan);" id="povSpeed">81 MPH • -1.2G</span>
+        </div>
+        <canvas id="povCanvas"></canvas>
+      </div>
+
+      <!-- Toy 2: Block Zone Brake Run Mini-Game -->
+      <div class="toy-card" id="toyBlockZone">
+        <div class="toy-head">
+          <span>🛑 BLOCK ZONE CLEARANCE</span>
+          <span style="color:var(--green);" id="bzStatus">Click in Green Zone!</span>
+        </div>
+        <div class="block-track" onmousedown="checkBlockZoneHit()">
+          <div class="block-zone-target"></div>
+          <div class="block-train" id="blockTrain"></div>
+        </div>
+        <div style="font-size:0.72rem;color:var(--muted);margin-top:0.35rem;">Hit the green block brake window for <strong>+250 Credits</strong>!</div>
+      </div>
+
+      <!-- Toy 3: On-Ride Photo Booth & Night Mode Control -->
+      <div class="toy-card" id="toyCamera">
+        <div class="toy-head">
+          <span>📸 ON-RIDE CAMERA &amp; NIGHT OPS</span>
+          <span style="color:var(--gold);" id="photoCount">0 Photos</span>
+        </div>
+        <div style="font-size:0.78rem;color:var(--muted);margin-bottom:0.55rem;">Automatic mid-drop camera flashes trigger bonus credits!</div>
+        <button class="pill-btn" style="width:100%;font-weight:800;" id="nightToggleBtn" onclick="toggleNightRide()">🌙 Toggle Night-Ride Mode (2x Credits)</button>
+      </div>
+    </div>
+
+    <div style="font-size:0.78rem;font-weight:900;text-transform:uppercase;letter-spacing:0.06em;color:var(--muted);margin-bottom:0.65rem;" id="shopHeader">Upgrades &amp; Sensory Unlocks</div>
+    <div class="shop-wrap" id="upgradesGrid"></div>
+  </main>
+<script>
+  let credits = 0;
+  let totalClicks = 0;
+  let parkCash = 0;
+  let photoSnaps = 0;
+  let soundOn = true;
+  let nightRide = false;
+  let launchCharge = 100;
+  let povPhase = 0;
+  let bzPos = 0;
+  let bzDir = 1;
+
+  const BRANDS = [
+    { short: "B&M", full: "BOLLIGER & MABILLARD", bg: "#0284c7" },
+    { short: "INTAMIN", full: "INTAMIN AMUSEMENT RIDES", bg: "#dc2626" },
+    { short: "MACK", full: "MACK RIDES GMBH", bg: "#d97706" },
+    { short: "RMC", full: "ROCKY MOUNTAIN CONSTR.", bg: "#16a34a" },
+    { short: "VEKOMA", full: "VEKOMA RIDES MFG", bg: "#7c3aed" }
+  ];
+  let brandIdx = 0;
+  let dvdX = 60, dvdY = 120, dvdVx = 2.1, dvdVy = 1.7;
+
+  const UPGRADES = [
+    { id: "clack", name: "Chain-Lift Anti-Rollback", cost: 10, desc: "Unlocks mechanical chain-lift clack audio & +2 per click.", owned: false },
+    { id: "dvd", name: "Bouncing B&M Logo", cost: 25, desc: "B&M / Intamin logo bounces around your screen (+15 per bounce!).", owned: false },
+    { id: "hosts", name: "Auto-Dispatch Station Crew", cost: 50, desc: "Ride hosts dispatch trains automatically (+5 Credits/sec).", owned: false },
+    { id: "pov", name: "Front-Row Coaster POV", cost: 120, desc: "Opens a live 60fps wireframe coaster POV screen (+18 Credits/sec).", owned: false },
+    { id: "fasttrack", name: "Fast-Track Cash Printer", cost: 250, desc: "Prints £ Fast-Track revenue every second & doubles click power.", owned: false },
+    { id: "camera", name: "On-Ride Camera & Night Ops", cost: 500, desc: "Unlocks random camera flashes (+85 Credits) & 2x Night-Ride Mode.", owned: false },
+    { id: "launch", name: "128 MPH Hydraulic Launch", cost: 1000, desc: "Unlocks the Hydraulic Launch Overdrive button for massive bursts!", owned: false },
+    { id: "blockzone", name: "Block Zone Brake Radar", cost: 2200, desc: "Spawns an interactive block-brake timing mini-game (+250 Credits).", owned: false },
+    { id: "giga", name: "325 ft Giga Coaster Marathon", cost: 5000, desc: "Supercharges all auto-dispatches (+140 Credits/sec).", owned: false },
+    { id: "fireworks", name: "10,000 Credit Fireworks Finale", cost: 10000, desc: "Launches continuous theme park fireworks & 5x credit overdrive!", owned: false }
+  ];
+
+  // Fireworks particles
+  const particles = [];
+
+  function toggleSound() {
+    soundOn = !soundOn;
+    document.getElementById("soundBtn").textContent = soundOn ? "Sound: ON" : "Sound: OFF";
+  }
+
+  // Synthesized Coaster Web Audio Engine
+  function playCoasterSfx(type) {
+    if (!soundOn) return;
+    try {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const now = ctx.currentTime;
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+
+      if (type === "clack") {
+        // Metallic anti-rollback dog clack
+        o.type = "square";
+        o.frequency.setValueAtTime(190 + Math.random() * 55, now);
+        o.frequency.exponentialRampToValueAtTime(75, now + 0.045);
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.055);
+      } else if (type === "buy") {
+        o.type = "triangle";
+        o.frequency.setValueAtTime(520, now);
+        o.frequency.setValueAtTime(780, now + 0.07);
+        g.gain.setValueAtTime(0.15, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.25);
+      } else if (type === "launch") {
+        // Intamin hydraulic launch cable whine
+        o.type = "sawtooth";
+        o.frequency.setValueAtTime(140, now);
+        o.frequency.exponentialRampToValueAtTime(920, now + 0.55);
+        g.gain.setValueAtTime(0.14, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.6);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.62);
+      } else if (type === "flash") {
+        // Camera shutter pop
+        o.type = "sine";
+        o.frequency.setValueAtTime(1100, now);
+        o.frequency.exponentialRampToValueAtTime(300, now + 0.08);
+        g.gain.setValueAtTime(0.12, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        o.connect(g); g.connect(ctx.destination);
+        o.start(now); o.stop(now + 0.1);
+      }
+    } catch (e) {}
+  }
+
+  function hasUpg(id) {
+    const u = UPGRADES.find(x => x.id === id);
+    return u ? u.owned : false;
+  }
+
+  function getMultiplier() {
+    let m = 1;
+    if (nightRide) m *= 2;
+    if (hasUpg("fireworks")) m *= 5;
+    return m;
+  }
+
+  function getClickValue() {
+    let base = 1;
+    if (hasUpg("clack")) base += 2;
+    if (hasUpg("fasttrack")) base *= 2;
+    if (hasUpg("giga")) base += 15;
+    return base * getMultiplier();
+  }
+
+  function getPassiveCPS() {
+    let cps = 0;
+    if (hasUpg("hosts")) cps += 5;
+    if (hasUpg("pov")) cps += 18;
+    if (hasUpg("giga")) cps += 140;
+    return cps * getMultiplier();
+  }
+
+  function spawnFloatText(x, y, text, color) {
+    const el = document.createElement("div");
+    el.className = "float-credit";
+    el.textContent = text;
+    el.style.left = x + "px";
+    el.style.top = y + "px";
+    el.style.color = color || "var(--green)";
+    document.body.appendChild(el);
+    setTimeout(() => el.remove(), 860);
+  }
+
+  function handleMainClick(e) {
+    const gain = getClickValue();
+    credits += gain;
+    totalClicks++;
+
+    if (hasUpg("clack")) playCoasterSfx("clack");
+    const counter = document.getElementById("creditCounter");
+    counter.classList.remove("pop");
+    void counter.offsetWidth;
+    counter.classList.add("pop");
+    setTimeout(() => counter.classList.remove("pop"), 90);
+
+    const cx = e && e.clientX ? e.clientX - 24 : window.innerWidth / 2;
+    const cy = e && e.clientY ? e.clientY - 24 : 220;
+    spawnFloatText(cx, cy, "+" + gain.toLocaleString(), "var(--cyan)");
+
+    if (hasUpg("fireworks")) spawnFirework(cx, cy);
+    updateUI();
+  }
+
+  function buyUpgrade(id) {
+    const u = UPGRADES.find(x => x.id === id);
+    if (!u || u.owned || credits < u.cost) return;
+    credits -= u.cost;
+    u.owned = true;
+    playCoasterSfx("buy");
+
+    if (id === "dvd") document.getElementById("dvdLogo").style.display = "flex";
+    if (id === "pov") document.getElementById("toyPov").style.display = "block";
+    if (id === "fasttrack") document.getElementById("cashChip").style.display = "inline-block";
+    if (id === "camera") document.getElementById("toyCamera").style.display = "block";
+    if (id === "launch") document.getElementById("launchBtn").style.display = "inline-block";
+    if (id === "blockzone") document.getElementById("toyBlockZone").style.display = "block";
+    if (id === "fireworks") {
+      for (let i = 0; i < 6; i++) {
+        spawnFirework(Math.random() * window.innerWidth, Math.random() * window.innerHeight * 0.5);
+      }
+    }
+    updateUI();
+  }
+
+  function bonusDvdClick() {
+    const bonus = 50 * getMultiplier();
+    credits += bonus;
+    playCoasterSfx("buy");
+    spawnFloatText(dvdX + 20, dvdY, "+" + bonus + " LOGO HIT!", "#fbbf24");
+    updateUI();
+  }
+
+  function fireHydraulicLaunch() {
+    if (launchCharge < 100) return;
+    launchCharge = 0;
+    const burst = (350 + getPassiveCPS() * 6) * getMultiplier();
+    credits += burst;
+    playCoasterSfx("launch");
+    spawnFloatText(window.innerWidth / 2 - 40, 210, "🚀 +" + Math.round(burst).toLocaleString() + " LAUNCH!", "#ef4444");
+    for (let i = 0; i < 4; i++) {
+      spawnFirework(window.innerWidth * (0.25 + i * 0.16), 180);
+    }
+    updateUI();
+  }
+
+  function checkBlockZoneHit() {
+    // Green zone is from 70% to 88%
+    if (bzPos >= 68 && bzPos <= 90) {
+      const reward = 250 * getMultiplier();
+      credits += reward;
+      playCoasterSfx("buy");
+      document.getElementById("bzStatus").textContent = "PERFECT BLOCK CLEAR! +" + reward;
+      spawnFloatText(window.innerWidth / 2, 340, "+" + reward + " BLOCK CLEAR!", "#22c55e");
+    } else {
+      document.getElementById("bzStatus").textContent = "Missed! Wait for Green Zone";
+      playCoasterSfx("clack");
+    }
+    updateUI();
+  }
+
+  function toggleNightRide() {
+    nightRide = !nightRide;
+    document.body.classList.toggle("night-ride", nightRide);
+    document.getElementById("nightToggleBtn").textContent = nightRide
+      ? "☀️ Switch to Day Ops"
+      : "🌙 Toggle Night-Ride Mode (2x Credits)";
+    updateUI();
+  }
+
+  function triggerCameraFlash() {
+    if (!hasUpg("camera")) return;
+    const flash = document.getElementById("cameraFlash");
+    flash.style.opacity = "0.75";
+    setTimeout(() => { flash.style.opacity = "0"; }, 90);
+    playCoasterSfx("flash");
+    photoSnaps++;
+    const bonus = 85 * getMultiplier();
+    credits += bonus;
+    document.getElementById("photoCount").textContent = photoSnaps + " Photos";
+    spawnFloatText(window.innerWidth * 0.7, 140, "📸 +" + bonus + " ON-RIDE PHOTO!", "#fbbf24");
+  }
+
+  function spawnFirework(x, y) {
+    const colors = ["#f43f5e", "#38bdf8", "#fbbf24", "#22c55e", "#a855f7"];
+    const col = colors[Math.floor(Math.random() * colors.length)];
+    for (let i = 0; i < 26; i++) {
+      const ang = (Math.PI * 2 * i) / 26;
+      const spd = 1.5 + Math.random() * 3.5;
+      particles.push({ x, y, vx: Math.cos(ang) * spd, vy: Math.sin(ang) * spd, life: 1, color: col });
+    }
+  }
+
+  function resetClickSave() {
+    credits = 0; totalClicks = 0; parkCash = 0; photoSnaps = 0; nightRide = false;
+    document.body.classList.remove("night-ride");
+    UPGRADES.forEach(u => { u.owned = false; });
+    document.getElementById("dvdLogo").style.display = "none";
+    document.getElementById("toyPov").style.display = "none";
+    document.getElementById("toyBlockZone").style.display = "none";
+    document.getElementById("toyCamera").style.display = "none";
+    document.getElementById("launchBtn").style.display = "none";
+    document.getElementById("cashChip").style.display = "none";
+    updateUI();
+  }
+
+  function renderShop() {
+    const grid = document.getElementById("upgradesGrid");
+    grid.innerHTML = UPGRADES.map(u => {
+      const canAfford = credits >= u.cost;
+      const cls = u.owned ? "upg-card owned" : canAfford ? "upg-card" : "upg-card locked";
+      const badge = u.owned ? "UNLOCKED" : u.cost.toLocaleString() + " Credits";
+      return '<div class="' + cls + '" onclick="buyUpgrade(\'' + u.id + '\')">' +
+        '<div class="upg-top"><strong style="font-size:0.86rem;">' + u.name + '</strong><span class="upg-cost">' + badge + '</span></div>' +
+        '<div class="upg-desc">' + u.desc + '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  function updateUI() {
+    document.getElementById("creditCounter").textContent = Math.floor(credits).toLocaleString();
+    document.getElementById("mainClickBtn").textContent = "Dispatch Train (+" + getClickValue().toLocaleString() + " Credit" + (getClickValue() > 1 ? "s" : "") + ")";
+
+    const cps = getPassiveCPS();
+    const mult = getMultiplier();
+    const tickers = document.getElementById("liveTickers");
+    if (cps > 0 || mult > 1 || hasUpg("fasttrack")) {
+      tickers.style.display = "flex";
+      document.getElementById("cpsChip").textContent = "+" + cps.toLocaleString() + " Credits / sec";
+      document.getElementById("cashChip").textContent = "Fast-Track Cash: £" + Math.floor(parkCash).toLocaleString();
+      const mChip = document.getElementById("multChip");
+      mChip.style.display = mult > 1 ? "inline-block" : "none";
+      mChip.textContent = "Multiplier: " + mult + "x";
+    } else {
+      tickers.style.display = "none";
+    }
+
+    const lBtn = document.getElementById("launchBtn");
+    if (hasUpg("launch")) {
+      lBtn.disabled = launchCharge < 100;
+      lBtn.textContent = launchCharge >= 100 ? "🚀 128 MPH LAUNCH (READY!)" : "Charging Accumulators... " + Math.floor(launchCharge) + "%";
+    }
+
+    renderShop();
+  }
+
+  // 1-Second Passive Income & Random Camera Flash Loop
+  setInterval(() => {
+    const cps = getPassiveCPS();
+    if (cps > 0) credits += cps;
+    if (hasUpg("fasttrack")) parkCash += 45 * getMultiplier();
+    if (hasUpg("launch") && launchCharge < 100) launchCharge = Math.min(100, launchCharge + 10);
+    if (hasUpg("camera") && Math.random() < 0.14) triggerCameraFlash();
+    if (hasUpg("fireworks") && Math.random() < 0.45) {
+      spawnFirework(Math.random() * window.innerWidth, Math.random() * window.innerHeight * 0.45);
+    }
+    updateUI();
+  }, 1000);
+
+  // 60fps Animation Loop (Bouncing DVD Logo + POV Track + Block Zone + Fireworks)
+  function mainLoop() {
+    // 1. Bouncing Manufacturer Logo
+    if (hasUpg("dvd")) {
+      const logo = document.getElementById("dvdLogo");
+      const maxX = window.innerWidth - 116;
+      const maxY = window.innerHeight - 58;
+      dvdX += dvdVx;
+      dvdY += dvdVy;
+      let hit = false;
+      if (dvdX <= 0 || dvdX >= maxX) { dvdVx *= -1; dvdX = Math.max(0, Math.min(maxX, dvdX)); hit = true; }
+      if (dvdY <= 0 || dvdY >= maxY) { dvdVy *= -1; dvdY = Math.max(0, Math.min(maxY, dvdY)); hit = true; }
+      if (hit) {
+        brandIdx = (brandIdx + 1) % BRANDS.length;
+        logo.style.background = BRANDS[brandIdx].bg;
+        document.getElementById("dvdBrand").textContent = BRANDS[brandIdx].short;
+        logo.querySelector("span").textContent = BRANDS[brandIdx].full;
+        credits += 15 * getMultiplier();
+      }
+      logo.style.left = dvdX + "px";
+      logo.style.top = dvdY + "px";
+    }
+
+    // 2. Live Wireframe Coaster POV Monitor
+    if (hasUpg("pov")) {
+      const pc = document.getElementById("povCanvas");
+      const pctx = pc.getContext("2d");
+      const pw = pc.width = pc.clientWidth || 260;
+      const ph = pc.height = 120;
+      pctx.fillStyle = "#090d16";
+      pctx.fillRect(0, 0, pw, ph);
+
+      povPhase += 0.08;
+      const hillOffset = Math.sin(povPhase * 0.45) * 22;
+      const gVal = (-1.2 + Math.cos(povPhase * 0.45) * 2.6).toFixed(1);
+      const mphVal = Math.round(76 + Math.sin(povPhase * 0.45) * 18);
+      if (Math.random() < 0.08) {
+        document.getElementById("povSpeed").textContent = mphVal + " MPH • " + gVal + "G";
+      }
+
+      // Draw scrolling cross-ties & dual steel rails
+      pctx.strokeStyle = nightRide ? "#f43f5e" : "#38bdf8";
+      pctx.lineWidth = 2.5;
+      for (let i = 1; i <= 14; i++) {
+        const z = ((i - (povPhase % 1)) / 14);
+        const y = ph * 0.32 + Math.pow(z, 1.7) * (ph * 0.68) + hillOffset * (1 - z);
+        const halfW = 8 + Math.pow(z, 1.5) * (pw * 0.42);
+        pctx.beginPath();
+        pctx.moveTo(pw / 2 - halfW, y);
+        pctx.lineTo(pw / 2 + halfW, y);
+        pctx.stroke();
+      }
+      // Left & Right Rails
+      pctx.strokeStyle = "#fbbf24";
+      pctx.lineWidth = 3;
+      pctx.beginPath();
+      pctx.moveTo(pw / 2 - 8, ph * 0.32 + hillOffset);
+      pctx.lineTo(pw / 2 - pw * 0.42, ph);
+      pctx.moveTo(pw / 2 + 8, ph * 0.32 + hillOffset);
+      pctx.lineTo(pw / 2 + pw * 0.42, ph);
+      pctx.stroke();
+    }
+
+    // 3. Block Zone Mini-Game Train Movement
+    if (hasUpg("blockzone")) {
+      bzPos += bzDir * 1.15;
+      if (bzPos >= 92) { bzPos = 92; bzDir = -1; }
+      if (bzPos <= 0) { bzPos = 0; bzDir = 1; }
+      document.getElementById("blockTrain").style.left = bzPos + "%";
+    }
+
+    // 4. Background Fireworks Canvas
+    const fc = document.getElementById("fxCanvas");
+    if (fc.width !== window.innerWidth || fc.height !== window.innerHeight) {
+      fc.width = window.innerWidth;
+      fc.height = window.innerHeight;
+    }
+    const fctx = fc.getContext("2d");
+    fctx.clearRect(0, 0, fc.width, fc.height);
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.06;
+      p.life -= 0.018;
+      if (p.life <= 0) {
+        particles.splice(i, 1);
+      } else {
+        fctx.globalAlpha = p.life;
+        fctx.fillStyle = p.color;
+        fctx.beginPath();
+        fctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+        fctx.fill();
+      }
+    }
+    fctx.globalAlpha = 1;
+
+    requestAnimationFrame(mainLoop);
+  }
+
+  updateUI();
+  requestAnimationFrame(mainLoop);
+</script>
+</body>
+</html>
