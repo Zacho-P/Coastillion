@@ -11,7 +11,8 @@
     body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; transition:background-color .25s,color .25s; overflow-x:hidden; }
     #snowCanvas { position:fixed; inset:0; pointer-events:none; z-index:1; display:none; }
     .top-bar { position:fixed; top:0; left:0; right:0; padding:.85rem 1rem; display:flex; justify-content:space-between; align-items:center; z-index:100; pointer-events:none; gap:.5rem; }
-    .pill-btn { pointer-events:auto; background:var(--card); color:var(--text); border:1.5px solid var(--border); padding:.48rem .9rem; border-radius:999px; font-weight:700; font-size:.84rem; cursor:pointer; box-shadow:var(--shadow); display:inline-flex; align-items:center; gap:.35rem; transition:transform .2s; }
+    .top-left-group { display:flex; gap:.45rem; pointer-events:auto; }
+    .pill-btn { pointer-events:auto; background:var(--card); color:var(--text); border:1.5px solid var(--border); padding:.48rem .9rem; border-radius:999px; font-weight:700; font-size:.84rem; cursor:pointer; box-shadow:var(--shadow); display:inline-flex; align-items:center; gap:.35rem; transition:transform .2s; text-decoration:none; }
     .pill-btn:hover { transform:scale(1.05); }
     header { position:relative; z-index:2; text-align:center; margin-top:4.6rem; margin-bottom:2.4rem; padding:0 1rem; max-width:92%; }
     .site-logo { font-size:clamp(1.6rem,4.2vw,2.6rem); font-weight:900; letter-spacing:-.8px; margin:0; }
@@ -35,10 +36,11 @@
     .card-plays { font-size:.78rem; font-weight:700; color:var(--cyan); margin-bottom:.75rem; }
     .play-pill { margin-top:auto; text-align:center; background:#f43f5e; color:#fff; font-weight:800; font-size:.9rem; padding:.6rem 1rem; border-radius:10px; }
     footer { position:relative; z-index:2; margin-top:auto; padding:1.5rem; font-size:.82rem; color:var(--muted); text-align:center; }
+
     .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:200; align-items:center; justify-content:center; padding:1rem; }
     .modal-backdrop.open { display:flex; }
-    .modal-box { background:var(--card); color:var(--text); border:1.5px solid var(--border); border-radius:16px; max-width:440px; width:100%; padding:1.3rem; box-shadow:0 20px 45px rgba(0,0,0,.45); }
-    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.65rem; }
+    .modal-box { background:var(--card); color:var(--text); border:1.5px solid var(--border); border-radius:16px; max-width:460px; width:100%; padding:1.3rem; box-shadow:0 20px 45px rgba(0,0,0,.45); max-height:88vh; overflow-y:auto; }
+    .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.75rem; }
     .modal-header h2 { margin:0; font-size:1.2rem; color:var(--gold); }
     .close-modal { background:var(--panel); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.28rem .6rem; font-weight:700; cursor:pointer; }
     .name-preview { background:var(--panel); border:2px solid var(--cyan); border-radius:12px; padding:.8rem; text-align:center; font-size:1.22rem; font-weight:900; color:var(--cyan); margin-bottom:.75rem; }
@@ -49,6 +51,18 @@
     .reroll-all-btn { flex:1; padding:.72rem; border-radius:8px; border:1.5px solid var(--gold); background:var(--panel); color:var(--gold); font-weight:800; cursor:pointer; }
     .save-btn { flex:1.2; padding:.72rem; border-radius:8px; border:none; background:var(--accent); color:#fff; font-weight:800; cursor:pointer; }
     .name-err { color:var(--accent); font-size:.82rem; font-weight:700; margin-top:.45rem; min-height:1.1rem; text-align:center; }
+
+    .settings-section { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:.85rem; margin-bottom:.85rem; }
+    .settings-row { display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
+    .settings-label { font-weight:800; font-size:.9rem; }
+    .settings-sub { font-size:.76rem; color:var(--muted); margin-top:.15rem; }
+    .admin-input-row { display:flex; gap:.45rem; margin-top:.65rem; }
+    .admin-code-input { flex:1; padding:.6rem .75rem; border-radius:8px; border:1.5px solid var(--border); background:var(--card); color:var(--text); font-weight:800; font-size:.95rem; letter-spacing:2px; font-family:monospace; }
+    .admin-unlock-btn { background:var(--gold); color:#0f172a; border:none; padding:.6rem .95rem; border-radius:8px; font-weight:900; font-size:.84rem; cursor:pointer; }
+    .hidden-modes-grid { display:flex; flex-direction:column; gap:.5rem; margin-top:.75rem; }
+    .hidden-mode-card { display:flex; justify-content:space-between; align-items:center; background:var(--card); border:1.5px solid var(--gold); border-radius:10px; padding:.65rem .85rem; text-decoration:none; color:var(--text); transition:transform .15s; }
+    .hidden-mode-card:hover { transform:translateX(3px); }
+    .hm-tag { font-size:.68rem; font-weight:900; background:var(--gold); color:#0f172a; padding:.18rem .5rem; border-radius:999px; text-transform:uppercase; }
   </style>
 </head>
 <body>
@@ -56,8 +70,79 @@
   <canvas id="snowCanvas"></canvas>
 
   <div class="top-bar">
-    <button class="pill-btn" id="themeToggle" onclick="toggleTheme()">🌙 Night Mode</button>
-    <button class="pill-btn" id="userBadgeBtn" onclick="openUsernameModal()">👤 Roll Name</button>
+    <div class="top-left-group">
+      <button class="pill-btn" onclick="openSettingsModal()">⚙️ Settings</button>
+    </div>
+    <span class="pill-btn" id="siteUrlBadge">🌐 zacho-p.github.io/Coastillion</span>
+  </div>
+
+  <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) closeModal('settingsModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>⚙️ Settings</h2>
+        <button class="close-modal" onclick="closeModal('settingsModal')">✕</button>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Appearance</div>
+            <div class="settings-sub">Switch between Night Mode &amp; Light Mode</div>
+          </div>
+          <button class="roll-btn" id="themeToggle" onclick="toggleTheme()">☀️ Light Mode</button>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Rider Profile</div>
+            <div class="settings-sub" id="settingsNameLabel">Current: Guest</div>
+          </div>
+          <button class="roll-btn" onclick="closeModal('settingsModal'); openUsernameModal();">Change Name</button>
+        </div>
+      </div>
+
+      <div class="settings-section" style="margin-bottom:0;">
+        <div class="settings-label">🔐 Admin Login</div>
+        <div class="settings-sub">Enter the 10-digit developer passcode to access unreleased &amp; hidden modes.</div>
+        <div class="admin-input-row" id="adminLoginRow">
+          <input type="password" id="adminCodeInput" class="admin-code-input" maxlength="10" inputmode="numeric" placeholder="••••••••••">
+          <button class="admin-unlock-btn" onclick="checkAdminCode()">Unlock</button>
+        </div>
+        <div class="name-err" id="adminErrMsg" style="margin-top:.35rem;min-height:1rem;"></div>
+
+        <div id="adminVaultPanel" style="display:none;margin-top:.4rem;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.4rem;">
+            <span style="font-size:.82rem;font-weight:900;color:var(--gold);">🛠️ UNRELEASED &amp; HIDDEN MODES</span>
+            <button class="roll-btn" style="padding:.25rem .55rem;font-size:.72rem;" onclick="lockAdminVault()">Lock</button>
+          </div>
+          <div class="hidden-modes-grid">
+            <a href="operator.html" class="hidden-mode-card">
+              <div>
+                <div style="font-weight:800;font-size:.92rem;">🎛️ Operator — Dispatch 3D</div>
+                <div style="font-size:.76rem;color:var(--muted);">3D station control panel &amp; block brake simulator</div>
+              </div>
+              <span class="hm-tag">Prototype</span>
+            </a>
+            <a href="scale.html" class="hidden-mode-card">
+              <div>
+                <div style="font-weight:800;font-size:.92rem;">📏 Scale of Coasters</div>
+                <div style="font-size:.76rem;color:var(--muted);">Interactive height &amp; drop comparison viewer</div>
+              </div>
+              <span class="hm-tag">Hidden</span>
+            </a>
+            <a href="queueline.html" class="hidden-mode-card">
+              <div>
+                <div style="font-weight:800;font-size:.92rem;">🚧 Queue Line</div>
+                <div style="font-size:.76rem;color:var(--muted);">Theme park queue trivia &amp; operations test</div>
+              </div>
+              <span class="hm-tag">Dev</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div class="modal-backdrop" id="usernameModal">
@@ -162,12 +247,48 @@
     </a>
   </main>
 
-  <footer>By ZachoThemeParks &bull; Version 3.2</footer>
+  <footer>By ZachoThemeParks &bull; Version 3.4</footer>
 
   <script>
     const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
+    const ADMIN_PASSCODE = "7391846250";
+
     const WORDS_1 = ["Airtime","Ride","Coaster","Hyperia","Nemesis","Smiler","Stealth","Swarm","Oblivion","Wicker","Icon","Valhalla","Maverick","Steel","Iron","VelociCoaster","Hagrid","Taron","Voltron","Silver","BlueFire","Wodan","Helix","Kondaa","Zadra","Untamed","Hakugei","Fury","Millennium","Orion","Leviathan","ElToro","Voyage","Phoenix","Banshee","Montu","Raptor","Alpengeist","Cheetah","Pantheon","Toutatis","Intamin","Vekoma","Mack","Gerstlauer","Arrow","Schwarzkopf","Zamperla","Premier","Maurer","Zierer","Gravity","Wooden","Hybrid","Inverted","Flying","Wing","Dive","Launch","Strata","Giga","Hyper","Mega","Kiddie","Looping","Vertical","Ejector","Floater","Laterals","Helix","Cobra","Corkscrew","ZeroG","Immelmann","TopHat","DropTrack","LiftHill","ChainLift","Rollback","Station","Dispatch","FrontRow","BackRow","NightRide","Credit","Marathon","FastTrack","QueueLine","BlockZone","TrimBrake","LapBar","Restraint","Thorpe","Alton","Europa","Efteling","Disney","Universal","Cedar","Busch","SixFlags","Blackpool","Paultons","Drayton","Chessington","Phantasialand","PortAventura","Liseberg","Tivoli","Energylandia","Walibi","Hershey","Dollywood","Knotts","Holiday","Lagoon","Knoebels","Kennywood"];
     const WORDS_2 = ["Guy","Person","Monster","Lover","Fanatic","Enthusiast","Rider","Hunter","Legend","King","Queen","Maniac","Freak","Addict","Chaser","Master","Pro","Boss","Wizard","Nerd","Geek","Explorer","Tourist","Operator","Host","Mechanic","Engineer","Designer","Builder","Architect","Captain","Chief","Pilot","Driver","Astronaut","Ninja","Knight","Viking","Pirate","Ghost","Phantom","Demon","Dragon","Beast","Titan","Giant","Colossus","Hawk","Falcon","Viper","Cobra","Python","Scorpion","Mamba","Tiger","Panther","Wolf","Fox","Bear","Shark","Kraken","Yeti","Sasquatch","Champion","Hero","Star","Icon","Ace","Duke","Baron","Lord","Major","General","Commander","Professor","Doctor","Judge","Sheriff","Ranger","Scout","Nomad","Voyager","Traveler","Wanderer","Dreamer","Seeker","Collector","Counter","Tracker","Spotter","Critic","Reviewer","Vlogger","Creator","Streamer","Gamer","Player","Winner","Victor","Racer","Sprinter","Flyer","Diver","Climber","Dropper","Launcher","Spinner","Twister","Screamer","ThrillSeeker","Daredevil","Junkie","Buff","Nut","Fiend","Guru","Sage","Oracle","Phenom","Prodigy","Maverick","Rebel","Outlaw","Bandit","Rogue","Warrior","Gladiator","Samurai","Spartan","Trooper","Guardian","Sentinel"];
+
+    function openSettingsModal() {
+      document.getElementById("settingsNameLabel").textContent = "Current: " + (playerUsername || "Guest");
+      document.getElementById("adminErrMsg").textContent = "";
+      const unlocked = sessionStorage.getItem("zacho_admin_unlocked") === "1";
+      document.getElementById("adminLoginRow").style.display = unlocked ? "none" : "flex";
+      document.getElementById("adminVaultPanel").style.display = unlocked ? "block" : "none";
+      document.getElementById("settingsModal").classList.add("open");
+      if (!unlocked) setTimeout(() => document.getElementById("adminCodeInput").focus(), 60);
+    }
+
+    function checkAdminCode() {
+      const val = document.getElementById("adminCodeInput").value.trim();
+      const err = document.getElementById("adminErrMsg");
+      if (val === ADMIN_PASSCODE) {
+        sessionStorage.setItem("zacho_admin_unlocked", "1");
+        err.textContent = "";
+        document.getElementById("adminCodeInput").value = "";
+        document.getElementById("adminLoginRow").style.display = "none";
+        document.getElementById("adminVaultPanel").style.display = "block";
+      } else {
+        err.textContent = "Invalid 10-digit admin code.";
+      }
+    }
+
+    function lockAdminVault() {
+      sessionStorage.removeItem("zacho_admin_unlocked");
+      document.getElementById("adminLoginRow").style.display = "flex";
+      document.getElementById("adminVaultPanel").style.display = "none";
+    }
+
+    document.getElementById("adminCodeInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") checkAdminCode();
+    });
 
     function checkChristmasSeason() {
       const now = new Date();
@@ -223,7 +344,6 @@
     if (!deviceId) { deviceId = "dev_" + Math.random().toString(36).slice(2) + Date.now(); localStorage.setItem("coastillion_device_id", deviceId); }
     let playerUsername = localStorage.getItem("coastillion_username") || "";
 
-    function updateUsernameBadge() { document.getElementById("userBadgeBtn").textContent = playerUsername ? `👤 ${playerUsername}` : "👤 Roll Name"; }
     function openUsernameModal() {
       document.getElementById("nameErrorMsg").textContent = "";
       if (playerUsername) {
@@ -248,20 +368,18 @@
       } catch (e) {}
       playerUsername = candidate;
       localStorage.setItem("coastillion_username", playerUsername);
-      updateUsernameBadge();
+      document.getElementById("settingsNameLabel").textContent = "Current: " + playerUsername;
       closeModal("usernameModal");
     }
 
-    // Total cumulative plays on cards + progressive-through-the-day daily counter (1.27k–5.6k)
     async function loadGlobalRounds() {
       const now = new Date();
       const dayNum = Math.floor(Date.now() / 86400000);
       const minsPassed = now.getHours() * 60 + now.getMinutes();
-      const dayProgress = 0.16 + 0.84 * (minsPassed / 1440); // Climbs steadily from 16% at midnight to 100% by 23:59
+      const dayProgress = 0.16 + 0.84 * (minsPassed / 1440);
 
       const targetToday = 1450 + ((dayNum * 29) % 3950);
       const playersToday = Math.round(targetToday * dayProgress);
-
       const totalBase = 14800 + (dayNum - 20800) * 1420;
 
       try {
@@ -289,7 +407,6 @@
       }
     }
 
-    updateUsernameBadge();
     if (!playerUsername) openUsernameModal();
     loadGlobalRounds();
   </script>
