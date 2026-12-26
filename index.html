@@ -5,16 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>zacho-p.github.io/Coastillion - Coaster &amp; Theme Park Games</title>
   <style>
-    :root { --bg:#f8fafc; --card:#fff; --card-hover:#f1f5f9; --border:#e2e8f0; --text:#0f172a; --muted:#64748b; --accent:#f43f5e; --cyan:#0284c7; --gold:#d97706; --panel:#e2e8f0; --shadow:0 10px 25px rgba(0,0,0,.06); --shadow-hover:0 18px 35px rgba(0,0,0,.12); }
-    body.dark { --bg:#0b1120; --card:#1e293b; --card-hover:#263349; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --panel:#0f172a; --shadow:0 10px 25px rgba(0,0,0,.35); --shadow-hover:0 18px 35px rgba(0,0,0,.55); }
+    :root { --bg:#f8fafc; --card:#fff; --card-hover:#f1f5f9; --border:#e2e8f0; --text:#0f172a; --muted:#64748b; --accent:#f43f5e; --cyan:#0284c7; --gold:#d97706; --green:#16a34a; --panel:#e2e8f0; --shadow:0 10px 25px rgba(0,0,0,.06); --shadow-hover:0 18px 35px rgba(0,0,0,.12); }
+    body.dark { --bg:#0b1120; --card:#1e293b; --card-hover:#263349; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --green:#22c55e; --panel:#0f172a; --shadow:0 10px 25px rgba(0,0,0,.35); --shadow-hover:0 18px 35px rgba(0,0,0,.55); }
     * { box-sizing:border-box; }
     body { font-family:system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); margin:0; padding:0; min-height:100vh; display:flex; flex-direction:column; align-items:center; transition:background-color .25s,color .25s; overflow-x:hidden; }
     #snowCanvas { position:fixed; inset:0; pointer-events:none; z-index:1; display:none; }
     .top-bar { position:fixed; top:0; left:0; right:0; padding:.85rem 1rem; display:flex; justify-content:space-between; align-items:center; z-index:100; pointer-events:none; gap:.5rem; }
-    .top-left-group { display:flex; gap:.45rem; pointer-events:auto; }
-    .pill-btn { pointer-events:auto; background:var(--card); color:var(--text); border:1.5px solid var(--border); padding:.48rem .9rem; border-radius:999px; font-weight:700; font-size:.84rem; cursor:pointer; box-shadow:var(--shadow); display:inline-flex; align-items:center; gap:.4rem; transition:transform .2s; text-decoration:none; }
-    .pill-btn:hover { transform:scale(1.05); }
-    header { position:relative; z-index:2; text-align:center; margin-top:4.6rem; margin-bottom:2.4rem; padding:0 1rem; max-width:95%; }
+    .top-left-group, .top-right-group { display:flex; gap:.45rem; pointer-events:auto; align-items:center; }
+    .pill-btn { pointer-events:auto; background:var(--card); color:var(--text); border:1.5px solid var(--border); padding:.45rem .88rem; border-radius:999px; font-weight:700; font-size:.84rem; cursor:pointer; box-shadow:var(--shadow); display:inline-flex; align-items:center; gap:.42rem; transition:transform .2s; text-decoration:none; }
+    .pill-btn:hover { transform:scale(1.04); }
+    .profile-pill { padding:.32rem .85rem .32rem .36rem; }
+
+    header { position:relative; z-index:2; text-align:center; margin-top:4.8rem; margin-bottom:2.4rem; padding:0 1rem; max-width:95%; }
     .site-logo { font-size:clamp(1.45rem,3.9vw,2.45rem); font-weight:900; letter-spacing:-.8px; margin:0; word-break:break-word; }
     .tagline { margin-top:.4rem; color:var(--muted); font-size:.98rem; font-weight:500; }
     .stats-bar { display:inline-flex; gap:.5rem; flex-wrap:wrap; justify-content:center; margin-top:.75rem; }
@@ -40,16 +42,17 @@
 
     /* Profile Avatar Circle */
     .avatar-circle { width:44px; height:44px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:1.45rem; border:2px solid rgba(255,255,255,0.28); flex-shrink:0; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+    .avatar-circle.sm { width:28px; height:28px; font-size:1rem; box-shadow:none; }
     .avatar-circle.lg { width:68px; height:68px; font-size:2.2rem; margin:0 auto .65rem; display:flex; }
-    .picker-grid { display:flex; flex-wrap:wrap; gap:.4rem; justify-content:center; margin-bottom:.75rem; }
-    .swatch-btn { width:30px; height:30px; border-radius:50%; border:2px solid transparent; cursor:pointer; transition:transform .12s; }
+    .picker-grid { display:flex; flex-wrap:wrap; gap:.36rem; justify-content:center; margin-bottom:.75rem; max-height:132px; overflow-y:auto; padding:2px; }
+    .swatch-btn { width:28px; height:28px; border-radius:50%; border:2px solid transparent; cursor:pointer; transition:transform .12s; }
     .swatch-btn.active { border-color:var(--text); transform:scale(1.16); }
-    .emoji-btn { width:36px; height:36px; border-radius:9px; border:1.5px solid var(--border); background:var(--panel); font-size:1.15rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .emoji-btn { width:34px; height:34px; border-radius:8px; border:1.5px solid var(--border); background:var(--panel); font-size:1.1rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
     .emoji-btn.active { border-color:var(--cyan); background:var(--card); transform:scale(1.1); }
 
     .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:200; align-items:center; justify-content:center; padding:1rem; }
     .modal-backdrop.open { display:flex; }
-    .modal-box { background:var(--card); color:var(--text); border:1.5px solid var(--border); border-radius:16px; max-width:460px; width:100%; padding:1.3rem; box-shadow:0 20px 45px rgba(0,0,0,.45); max-height:88vh; overflow-y:auto; }
+    .modal-box { background:var(--card); color:var(--text); border:1.5px solid var(--border); border-radius:16px; max-width:475px; width:100%; padding:1.3rem; box-shadow:0 20px 45px rgba(0,0,0,.45); max-height:88vh; overflow-y:auto; }
     .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.75rem; }
     .modal-header h2 { margin:0; font-size:1.2rem; color:var(--gold); }
     .close-modal { background:var(--panel); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.28rem .6rem; font-weight:700; cursor:pointer; }
@@ -61,6 +64,17 @@
     .reroll-all-btn { flex:1; padding:.72rem; border-radius:8px; border:1.5px solid var(--gold); background:var(--panel); color:var(--gold); font-weight:800; cursor:pointer; }
     .save-btn { flex:1.2; padding:.72rem; border-radius:8px; border:none; background:var(--accent); color:#fff; font-weight:800; cursor:pointer; }
     .name-err { color:var(--accent); font-size:.82rem; font-weight:700; margin-top:.45rem; min-height:1.1rem; text-align:center; }
+
+    /* Friends Search & Roster Cards */
+    .friend-search-row { display:flex; gap:.45rem; margin-bottom:.6rem; }
+    .friend-input { flex:1; padding:.6rem .75rem; border-radius:9px; border:1.5px solid var(--border); background:var(--panel); color:var(--text); font-weight:700; font-size:.88rem; }
+    .friend-add-btn { background:var(--cyan); color:#fff; border:none; padding:.6rem .95rem; border-radius:9px; font-weight:800; font-size:.84rem; cursor:pointer; }
+    .friend-card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:.75rem; margin-bottom:.6rem; }
+    .fc-top { display:flex; justify-content:space-between; align-items:center; gap:.5rem; margin-bottom:.5rem; }
+    .fc-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:.4rem; text-align:center; }
+    .fc-stat { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:.38rem .25rem; }
+    .fc-stat span { display:block; font-size:.64rem; font-weight:700; color:var(--muted); text-transform:uppercase; }
+    .fc-stat strong { font-size:.84rem; font-weight:900; color:var(--cyan); }
 
     .settings-section { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:.85rem; margin-bottom:.85rem; }
     .settings-row { display:flex; justify-content:space-between; align-items:center; gap:.65rem; }
@@ -82,6 +96,30 @@
   <div class="top-bar">
     <div class="top-left-group">
       <button class="pill-btn" onclick="openSettingsModal()">⚙️ Settings</button>
+    </div>
+    <div class="top-right-group">
+      <button class="pill-btn" onclick="openFriendsModal()">👥 Friends</button>
+      <button class="pill-btn profile-pill" onclick="openProfileModal()" title="Edit Profile & Avatar">
+        <span class="avatar-circle sm" id="topRightAvatar" style="background:#0284c7;">🎢</span>
+        <span id="topRightName">Set Profile</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Friends & Player Search Modal -->
+  <div class="modal-backdrop" id="friendsModal" onclick="if(event.target===this) closeModal('friendsModal')">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2>👥 Friends &amp; Player Lookup</h2>
+        <button class="close-modal" onclick="closeModal('friendsModal')">✕</button>
+      </div>
+      <p style="font-size:.82rem;color:var(--muted);margin:0 0 .65rem;">Search any player by their Rider Name (e.g., <strong>Hyperia Rider 04</strong>) to add them and view their daily Coastillion &amp; high scores:</p>
+      <div class="friend-search-row">
+        <input type="text" id="friendSearchInput" class="friend-input" placeholder="Enter exact Rider Name...">
+        <button class="friend-add-btn" onclick="searchAndAddFriend()">Add</button>
+      </div>
+      <div class="name-err" id="friendStatusMsg" style="margin:0 0 .5rem;min-height:1.1rem;"></div>
+      <div id="friendsListContainer"></div>
     </div>
   </div>
 
@@ -165,7 +203,7 @@
     </div>
   </div>
 
-  <!-- Profile Picture (Color + Clean Emojis) & Rider Name Modal -->
+  <!-- Profile Picture (Color + 36 Free Non-Luxury Emojis) & Rider Name Modal -->
   <div class="modal-backdrop" id="profileModal">
     <div class="modal-box">
       <div class="modal-header">
@@ -178,7 +216,7 @@
       <div style="font-size:.76rem;font-weight:800;color:var(--muted);text-align:center;margin-bottom:.35rem;">PICK AVATAR COLOR</div>
       <div class="picker-grid" id="colorSwatchGrid"></div>
 
-      <div style="font-size:.76rem;font-weight:800;color:var(--muted);text-align:center;margin-bottom:.35rem;">PICK AVATAR EMOJI</div>
+      <div style="font-size:.76rem;font-weight:800;color:var(--muted);text-align:center;margin-bottom:.35rem;">PICK FREE AVATAR EMOJI</div>
       <div class="picker-grid" id="emojiPickerGrid"></div>
 
       <div class="name-preview" id="namePreviewBox">Airtime Monster 42</div>
@@ -286,14 +324,19 @@
     </a>
   </main>
 
-  <footer>By ZachoThemeParks &bull; Version 3.7</footer>
+  <footer>By ZachoThemeParks &bull; Version 3.9</footer>
 
   <script>
     const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
     const ADMIN_PASSCODE = "7391846250";
 
+    // 36 Free Theme Park, Ride, Food & Animal Emojis (Zero crowns or luxury items)
     const AVATAR_COLORS = ["#0284c7", "#e11d48", "#16a34a", "#d97706", "#7c3aed", "#0d9488", "#ea580c", "#2563eb", "#db2777", "#334155"];
-    const AVATAR_EMOJIS = ["🎢", "🎡", "🎠", "🎟️", "🏆", "⚡", "🌟", "🔥", "🚀", "🐉", "🦁", "🦅", "🦈", "🎩", "👑", "😎"];
+    const AVATAR_EMOJIS = [
+      "🎢", "🎡", "🎠", "🎟️", "🎪", "🚂", "🚀", "🛸", "⚡", "🔥", "🌟", "🌈",
+      "☀️", "❄️", "🌊", "🍕", "🍔", "🍟", "🌭", "🍿", "🍩", "🍦", "🍭", "🥨",
+      "🧃", "🐉", "🦖", "🦈", "🦅", "🦁", "🐺", "🦊", "🐻", "🐙", "😎", "🤠"
+    ];
 
     const WORDS_1 = ["Airtime","Ride","Coaster","Hyperia","Nemesis","Smiler","Stealth","Swarm","Oblivion","Wicker","Icon","Valhalla","Maverick","Steel","Iron","VelociCoaster","Hagrid","Taron","Voltron","Silver","BlueFire","Wodan","Helix","Kondaa","Zadra","Untamed","Hakugei","Fury","Millennium","Orion","Leviathan","ElToro","Voyage","Phoenix","Banshee","Montu","Raptor","Alpengeist","Cheetah","Pantheon","Toutatis","Intamin","Vekoma","Mack","Gerstlauer","Arrow","Schwarzkopf","Zamperla","Premier","Maurer","Zierer","Gravity","Wooden","Hybrid","Inverted","Flying","Wing","Dive","Launch","Strata","Giga","Hyper","Mega","Kiddie","Looping","Vertical","Ejector","Floater","Laterals","Helix","Cobra","Corkscrew","ZeroG","Immelmann","TopHat","DropTrack","LiftHill","ChainLift","Rollback","Station","Dispatch","FrontRow","BackRow","NightRide","Credit","Marathon","FastTrack","QueueLine","BlockZone","TrimBrake","LapBar","Restraint","Thorpe","Alton","Europa","Efteling","Disney","Universal","Cedar","Busch","SixFlags","Blackpool","Paultons","Drayton","Chessington","Phantasialand","PortAventura","Liseberg","Tivoli","Energylandia","Walibi","Hershey","Dollywood","Knotts","Holiday","Lagoon","Knoebels","Kennywood"];
     const WORDS_2 = ["Guy","Person","Monster","Lover","Fanatic","Enthusiast","Rider","Hunter","Legend","King","Queen","Maniac","Freak","Addict","Chaser","Master","Pro","Boss","Wizard","Nerd","Geek","Explorer","Tourist","Operator","Host","Mechanic","Engineer","Designer","Builder","Architect","Captain","Chief","Pilot","Driver","Astronaut","Ninja","Knight","Viking","Pirate","Ghost","Phantom","Demon","Dragon","Beast","Titan","Giant","Colossus","Hawk","Falcon","Viper","Cobra","Python","Scorpion","Mamba","Tiger","Panther","Wolf","Fox","Bear","Shark","Kraken","Yeti","Sasquatch","Champion","Hero","Star","Icon","Ace","Duke","Baron","Lord","Major","General","Commander","Professor","Doctor","Judge","Sheriff","Ranger","Scout","Nomad","Voyager","Traveler","Wanderer","Dreamer","Seeker","Collector","Counter","Tracker","Spotter","Critic","Reviewer","Vlogger","Creator","Streamer","Gamer","Player","Winner","Victor","Racer","Sprinter","Flyer","Diver","Climber","Dropper","Launcher","Spinner","Twister","Screamer","ThrillSeeker","Daredevil","Junkie","Buff","Nut","Fiend","Guru","Sage","Oracle","Phenom","Prodigy","Maverick","Rebel","Outlaw","Bandit","Rogue","Warrior","Gladiator","Samurai","Spartan","Trooper","Guardian","Sentinel"];
@@ -301,11 +344,132 @@
     let avatarColor = localStorage.getItem("zacho_avatar_color") || AVATAR_COLORS[0];
     let avatarEmoji = localStorage.getItem("zacho_avatar_emoji") || AVATAR_EMOJIS[0];
 
-    function syncAvatarUI() {
+    let deviceId = localStorage.getItem("coastillion_device_id");
+    if (!deviceId) { deviceId = "dev_" + Math.random().toString(36).slice(2) + Date.now(); localStorage.setItem("coastillion_device_id", deviceId); }
+    let playerUsername = localStorage.getItem("coastillion_username") || "";
+
+    function getFriendsList() {
+      try { return JSON.parse(localStorage.getItem("zacho_friends_list") || "[]"); } catch (e) { return []; }
+    }
+    function saveFriendsList(arr) {
+      try { localStorage.setItem("zacho_friends_list", JSON.stringify(arr)); } catch (e) {}
+    }
+
+    function getTodayDateSlug() {
+      const d = new Date();
+      const dd = String(d.getDate()).padStart(2, "0");
+      const mm = String(d.getMonth() + 1).padStart(2, "0");
+      const yy = String(d.getFullYear()).slice(-2);
+      return dd + "-" + mm + "-" + yy;
+    }
+
+    function openFriendsModal() {
+      document.getElementById("friendStatusMsg").textContent = "";
+      document.getElementById("friendsModal").classList.add("open");
+      renderFriendsRoster();
+    }
+
+    async function searchAndAddFriend() {
+      const raw = document.getElementById("friendSearchInput").value.trim();
+      const msg = document.getElementById("friendStatusMsg");
+      if (!raw) return;
+      const norm = raw.toLowerCase().replace(/[^a-z0-9]/g, "");
+      msg.style.color = "var(--cyan)";
+      msg.textContent = "Searching player database...";
+
+      try {
+        const ownerId = await (await fetch(`${FIREBASE_DB_URL}/usernames/${norm}.json`)).json();
+        if (!ownerId) {
+          msg.style.color = "var(--accent)";
+          msg.textContent = "No rider found with exact name \"" + raw + "\".";
+          return;
+        }
+        if (ownerId === deviceId) {
+          msg.style.color = "var(--accent)";
+          msg.textContent = "That's your own Rider Name!";
+          return;
+        }
+        const list = getFriendsList();
+        if (!list.some(f => f.id === ownerId)) {
+          const prof = await (await fetch(`${FIREBASE_DB_URL}/profiles/${ownerId}.json`)).json();
+          list.unshift({ id: ownerId, name: (prof && prof.name) ? prof.name : raw });
+          saveFriendsList(list);
+        }
+        document.getElementById("friendSearchInput").value = "";
+        msg.style.color = "var(--green)";
+        msg.textContent = "Added " + raw + " to your Friends!";
+        renderFriendsRoster();
+      } catch (e) {
+        msg.style.color = "var(--accent)";
+        msg.textContent = "Connection error — try again in a moment.";
+      }
+    }
+
+    function removeFriend(id) {
+      const next = getFriendsList().filter(f => f.id !== id);
+      saveFriendsList(next);
+      renderFriendsRoster();
+    }
+
+    async function renderFriendsRoster() {
+      const box = document.getElementById("friendsListContainer");
+      const list = getFriendsList();
+      if (!list.length) {
+        box.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--muted);font-size:.84rem;">No friends added yet. Search a Rider Name above to compare scores!</div>';
+        return;
+      }
+      box.innerHTML = '<div style="text-align:center;padding:.8rem;color:var(--muted);font-size:.82rem;">Loading friend stats...</div>';
+      const todaySlug = getTodayDateSlug();
+
+      const cards = await Promise.all(list.map(async f => {
+        let prof = null, todayEntry = null;
+        try {
+          prof = await (await fetch(`${FIREBASE_DB_URL}/profiles/${f.id}.json`)).json();
+          todayEntry = await (await fetch(`${FIREBASE_DB_URL}/coastillion_lb/${todaySlug}/${f.id}.json`)).json();
+        } catch (e) {}
+
+        const name = (prof && prof.name) || f.name;
+        const color = (prof && prof.color) || "#0284c7";
+        const emoji = (prof && prof.emoji) || "🎢";
+        const todayFt = todayEntry && typeof todayEntry.score === "number" ? todayEntry.score + " ft" : "—";
+        const bestFt = prof && typeof prof.bestCoastillion === "number" ? prof.bestCoastillion + " ft" : (todayEntry && todayEntry.score ? todayEntry.score + " ft" : "—");
+        const hlStreak = prof && typeof prof.hlBest === "number" ? prof.hlBest : "—";
+
+        return '<div class="friend-card">' +
+          '<div class="fc-top">' +
+            '<div style="display:flex;align-items:center;gap:.55rem;">' +
+              '<div class="avatar-circle sm" style="background:' + color + ';">' + emoji + '</div>' +
+              '<strong style="font-size:.94rem;">' + name + '</strong>' +
+            '</div>' +
+            '<button class="roll-btn" style="padding:.22rem .55rem;font-size:.72rem;" onclick="removeFriend(\'' + f.id + '\')">Remove</button>' +
+          '</div>' +
+          '<div class="fc-stats">' +
+            '<div class="fc-stat"><span>Today Coastillion</span><strong>' + todayFt + '</strong></div>' +
+            '<div class="fc-stat"><span>Best Coastillion</span><strong>' + bestFt + '</strong></div>' +
+            '<div class="fc-stat"><span>H/L Streak</span><strong>' + hlStreak + '</strong></div>' +
+          '</div>' +
+        '</div>';
+      }));
+
+      box.innerHTML = cards.join("");
+    }
+
+    document.getElementById("friendSearchInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") searchAndAddFriend();
+    });
+
+    function syncProfileUI() {
       const sAv = document.getElementById("settingsAvatarPreview");
       const mAv = document.getElementById("avatarModalPreview");
+      const trAv = document.getElementById("topRightAvatar");
+      const trName = document.getElementById("topRightName");
+      const sName = document.getElementById("settingsNameLabel");
+
       if (sAv) { sAv.style.background = avatarColor; sAv.textContent = avatarEmoji; }
       if (mAv) { mAv.style.background = avatarColor; mAv.textContent = avatarEmoji; }
+      if (trAv) { trAv.style.background = avatarColor; trAv.textContent = avatarEmoji; }
+      if (trName) trName.textContent = playerUsername || "Set Profile";
+      if (sName) sName.textContent = playerUsername || "Guest";
     }
 
     function buildAvatarPickers() {
@@ -318,15 +482,14 @@
       eGrid.innerHTML = AVATAR_EMOJIS.map(em =>
         '<button type="button" class="emoji-btn ' + (em === avatarEmoji ? 'active' : '') + '" onclick="selectAvatarEmoji(\'' + em + '\')">' + em + '</button>'
       ).join("");
-      syncAvatarUI();
+      syncProfileUI();
     }
 
     function selectAvatarColor(hex) { avatarColor = hex; buildAvatarPickers(); }
     function selectAvatarEmoji(em) { avatarEmoji = em; buildAvatarPickers(); }
 
     function openSettingsModal() {
-      syncAvatarUI();
-      document.getElementById("settingsNameLabel").textContent = playerUsername || "Guest";
+      syncProfileUI();
       document.getElementById("adminErrMsg").textContent = "";
       const unlocked = sessionStorage.getItem("zacho_admin_unlocked") === "1";
       document.getElementById("adminLoginRow").style.display = unlocked ? "none" : "flex";
@@ -409,10 +572,6 @@
     applyTheme();
     checkChristmasSeason();
 
-    let deviceId = localStorage.getItem("coastillion_device_id");
-    if (!deviceId) { deviceId = "dev_" + Math.random().toString(36).slice(2) + Date.now(); localStorage.setItem("coastillion_device_id", deviceId); }
-    let playerUsername = localStorage.getItem("coastillion_username") || "";
-
     function openProfileModal() {
       document.getElementById("nameErrorMsg").textContent = "";
       buildAvatarPickers();
@@ -435,13 +594,16 @@
         const owner = await res.json();
         if (owner && owner !== deviceId) { errEl.textContent = "Someone already claimed that exact name! Reroll one part."; return; }
         await fetch(`${FIREBASE_DB_URL}/usernames/${norm}.json`, { method: "PUT", body: JSON.stringify(deviceId) });
+        await fetch(`${FIREBASE_DB_URL}/profiles/${deviceId}.json`, {
+          method: "PATCH",
+          body: JSON.stringify({ id: deviceId, name: candidate, color: avatarColor, emoji: avatarEmoji, updatedAt: Date.now() })
+        });
       } catch (e) {}
       playerUsername = candidate;
       localStorage.setItem("coastillion_username", playerUsername);
       localStorage.setItem("zacho_avatar_color", avatarColor);
       localStorage.setItem("zacho_avatar_emoji", avatarEmoji);
-      syncAvatarUI();
-      document.getElementById("settingsNameLabel").textContent = playerUsername;
+      syncProfileUI();
       closeModal("profileModal");
     }
 
@@ -482,7 +644,7 @@
       document.getElementById("playsHL").textContent = `${hTotal.toLocaleString()} total plays`;
     }
 
-    syncAvatarUI();
+    syncProfileUI();
     if (!playerUsername) openProfileModal();
     loadGlobalRounds();
   </script>
