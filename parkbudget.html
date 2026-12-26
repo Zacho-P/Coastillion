@@ -41,7 +41,6 @@
       transition: background-color 0.2s, color 0.2s;
     }
 
-    /* Fixed Top Money Bar (Always pinned at top of viewport) */
     .budget-fixed-header {
       position: fixed;
       top: 0;
@@ -204,14 +203,14 @@
       100% { transform: scale(1); }
     }
     .item-art {
-      width: 124px;
-      height: 88px;
+      width: 132px;
+      height: 94px;
       display: flex;
       align-items: center;
       justify-content: center;
       margin-bottom: 0.55rem;
     }
-    .item-art svg, .item-art img, .item-art canvas { width: 100%; height: 100%; object-fit: contain; }
+    .item-art svg, .item-art img { width: 100%; height: 100%; object-fit: contain; }
     .item-name {
       font-size: 1.06rem;
       font-weight: 800;
@@ -328,7 +327,6 @@
 </head>
 <body>
 
-  <!-- Always-Visible Top Budget Bar -->
   <div class="budget-fixed-header" id="budgetBar">
     <div class="budget-inner" id="budgetInner">
       <div class="budget-amount" id="budgetDisplay">£500,000,000</div>
@@ -464,7 +462,6 @@
     budgetAnimId = requestAnimationFrame(step);
   }
 
-  // Optional custom image support: add img: "your-photo.jpg" to any item below and its light background is stripped automatically!
   const PARK_ITEMS = [
     {
       id: "bench",
@@ -718,22 +715,20 @@
     }
   ];
 
-  // Automatic Background Removal for any custom image URLs you drop into PARK_ITEMS
-  function stripLightBackground(imgEl) {
-    try {
-      const c = document.createElement("canvas");
-      c.width = imgEl.naturalWidth || 120;
-      c.height = imgEl.naturalHeight || 90;
-      const ctx = c.getContext("2d");
-      ctx.drawImage(imgEl, 0, 0, c.width, c.height);
-      const frame = ctx.getImageData(0, 0, c.width, c.height);
-      const d = frame.data;
-      for (let i = 0; i < d.length; i += 4) {
-        if (d[i] > 235 && d[i + 1] > 235 && d[i + 2] > 235) d[i + 3] = 0;
-      }
-      ctx.putImageData(frame, 0, 0);
-      imgEl.replaceWith(c);
-    } catch (e) {}
+  // Auto-loader: tries item.png -> item.png.png -> item.PNG -> fallback SVG
+  function handleArtFallback(img) {
+    const id = img.dataset.id;
+    const step = parseInt(img.dataset.step || "0", 10);
+    if (step === 0) {
+      img.dataset.step = "1";
+      img.src = id + ".png.png";
+    } else if (step === 1) {
+      img.dataset.step = "2";
+      img.src = id + ".PNG";
+    } else {
+      const item = PARK_ITEMS.find(x => x.id === id);
+      if (item && img.parentNode) img.parentNode.innerHTML = item.svg;
+    }
   }
 
   const quantities = {};
@@ -830,9 +825,7 @@
       const q = quantities[item.id];
       const canBuy = rem >= item.price;
       const statsNote = item.pph > 0 ? " • " + item.pph.toLocaleString() + " PPH" : "";
-      const visual = item.img
-        ? '<img crossorigin="anonymous" src="' + item.img + '" alt="' + item.name + '" onload="stripLightBackground(this)">'
-        : item.svg;
+      const visual = '<img src="' + item.id + '.png" data-id="' + item.id + '" data-step="0" alt="' + item.name + '" onerror="handleArtFallback(this)">';
       const popClass = item.id === lastChangedId ? " pulse-card" : "";
       const ownedClass = q > 0 ? " owned" : "";
 
