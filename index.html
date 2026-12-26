@@ -12,7 +12,7 @@
     #snowCanvas { position:fixed; inset:0; pointer-events:none; z-index:1; display:none; }
     .top-bar { position:fixed; top:0; left:0; right:0; padding:.85rem 1rem; display:flex; justify-content:space-between; align-items:center; z-index:100; pointer-events:none; gap:.5rem; }
     .top-left-group { display:flex; gap:.45rem; pointer-events:auto; }
-    .pill-btn { pointer-events:auto; background:var(--card); color:var(--text); border:1.5px solid var(--border); padding:.48rem .9rem; border-radius:999px; font-weight:700; font-size:.84rem; cursor:pointer; box-shadow:var(--shadow); display:inline-flex; align-items:center; gap:.35rem; transition:transform .2s; text-decoration:none; }
+    .pill-btn { pointer-events:auto; background:var(--card); color:var(--text); border:1.5px solid var(--border); padding:.48rem .9rem; border-radius:999px; font-weight:700; font-size:.84rem; cursor:pointer; box-shadow:var(--shadow); display:inline-flex; align-items:center; gap:.4rem; transition:transform .2s; text-decoration:none; }
     .pill-btn:hover { transform:scale(1.05); }
     header { position:relative; z-index:2; text-align:center; margin-top:4.6rem; margin-bottom:2.4rem; padding:0 1rem; max-width:92%; }
     .site-logo { font-size:clamp(1.6rem,4.2vw,2.6rem); font-weight:900; letter-spacing:-.8px; margin:0; }
@@ -37,13 +37,22 @@
     .play-pill { margin-top:auto; text-align:center; background:#f43f5e; color:#fff; font-weight:800; font-size:.9rem; padding:.6rem 1rem; border-radius:10px; }
     footer { position:relative; z-index:2; margin-top:auto; padding:1.5rem; font-size:.82rem; color:var(--muted); text-align:center; }
 
+    /* Profile Avatar Circle */
+    .avatar-circle { width:44px; height:44px; border-radius:50%; display:inline-flex; align-items:center; justify-content:center; font-size:1.45rem; border:2px solid rgba(255,255,255,0.28); flex-shrink:0; box-shadow:0 4px 12px rgba(0,0,0,0.2); }
+    .avatar-circle.lg { width:68px; height:68px; font-size:2.2rem; margin:0 auto .65rem; display:flex; }
+    .picker-grid { display:flex; flex-wrap:wrap; gap:.4rem; justify-content:center; margin-bottom:.75rem; }
+    .swatch-btn { width:30px; height:30px; border-radius:50%; border:2px solid transparent; cursor:pointer; transition:transform .12s; }
+    .swatch-btn.active { border-color:var(--text); transform:scale(1.16); }
+    .emoji-btn { width:36px; height:36px; border-radius:9px; border:1.5px solid var(--border); background:var(--panel); font-size:1.15rem; cursor:pointer; display:flex; align-items:center; justify-content:center; }
+    .emoji-btn.active { border-color:var(--cyan); background:var(--card); transform:scale(1.1); }
+
     .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:200; align-items:center; justify-content:center; padding:1rem; }
     .modal-backdrop.open { display:flex; }
     .modal-box { background:var(--card); color:var(--text); border:1.5px solid var(--border); border-radius:16px; max-width:460px; width:100%; padding:1.3rem; box-shadow:0 20px 45px rgba(0,0,0,.45); max-height:88vh; overflow-y:auto; }
     .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.75rem; }
     .modal-header h2 { margin:0; font-size:1.2rem; color:var(--gold); }
     .close-modal { background:var(--panel); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.28rem .6rem; font-weight:700; cursor:pointer; }
-    .name-preview { background:var(--panel); border:2px solid var(--cyan); border-radius:12px; padding:.8rem; text-align:center; font-size:1.22rem; font-weight:900; color:var(--cyan); margin-bottom:.75rem; }
+    .name-preview { background:var(--panel); border:2px solid var(--cyan); border-radius:12px; padding:.65rem; text-align:center; font-size:1.15rem; font-weight:900; color:var(--cyan); margin-bottom:.65rem; }
     .roll-grid { display:grid; grid-template-columns:1fr 1fr .75fr; gap:.45rem; margin-bottom:.6rem; }
     .roll-btn { background:var(--panel); border:1.5px solid var(--border); color:var(--text); border-radius:8px; padding:.55rem .4rem; font-weight:700; font-size:.8rem; cursor:pointer; }
     .roll-btn:hover { border-color:var(--cyan); color:var(--cyan); }
@@ -53,7 +62,7 @@
     .name-err { color:var(--accent); font-size:.82rem; font-weight:700; margin-top:.45rem; min-height:1.1rem; text-align:center; }
 
     .settings-section { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:.85rem; margin-bottom:.85rem; }
-    .settings-row { display:flex; justify-content:space-between; align-items:center; gap:.5rem; }
+    .settings-row { display:flex; justify-content:space-between; align-items:center; gap:.65rem; }
     .settings-label { font-weight:800; font-size:.9rem; }
     .settings-sub { font-size:.76rem; color:var(--muted); margin-top:.15rem; }
     .admin-input-row { display:flex; gap:.45rem; margin-top:.65rem; }
@@ -76,6 +85,7 @@
     <span class="pill-btn" id="siteUrlBadge">🌐 zacho-p.github.io/Coastillion</span>
   </div>
 
+  <!-- Settings & 10-Digit Admin Login Modal -->
   <div class="modal-backdrop" id="settingsModal" onclick="if(event.target===this) closeModal('settingsModal')">
     <div class="modal-box">
       <div class="modal-header">
@@ -85,21 +95,24 @@
 
       <div class="settings-section">
         <div class="settings-row">
-          <div>
-            <div class="settings-label">Appearance</div>
-            <div class="settings-sub">Switch between Night Mode &amp; Light Mode</div>
+          <div style="display:flex;align-items:center;gap:.65rem;">
+            <div class="avatar-circle" id="settingsAvatarPreview" style="background:#0284c7;">🎢</div>
+            <div>
+              <div class="settings-label">Rider Profile &amp; Avatar</div>
+              <div class="settings-sub" id="settingsNameLabel">Guest</div>
+            </div>
           </div>
-          <button class="roll-btn" id="themeToggle" onclick="toggleTheme()">☀️ Light Mode</button>
+          <button class="roll-btn" onclick="closeModal('settingsModal'); openProfileModal();">Customize</button>
         </div>
       </div>
 
       <div class="settings-section">
         <div class="settings-row">
           <div>
-            <div class="settings-label">Rider Profile</div>
-            <div class="settings-sub" id="settingsNameLabel">Current: Guest</div>
+            <div class="settings-label">Appearance</div>
+            <div class="settings-sub">Switch between Night Mode &amp; Light Mode</div>
           </div>
-          <button class="roll-btn" onclick="closeModal('settingsModal'); openUsernameModal();">Change Name</button>
+          <button class="roll-btn" id="themeToggle" onclick="toggleTheme()">☀️ Light Mode</button>
         </div>
       </div>
 
@@ -121,20 +134,20 @@
             <a href="auction.html" class="hidden-mode-card">
               <div>
                 <div style="font-weight:800;font-size:.92rem;">🔨 Coaster Cost Auction</div>
-                <div style="font-size:.76rem;color:var(--muted);">Estimate how much 8 famous roller coasters cost to build</div>
+                <div style="font-size:.76rem;color:var(--muted);">Estimate how much famous roller coasters cost to build</div>
               </div>
-              <span class="hm-tag">New Prototype</span>
+              <span class="hm-tag">Prototype</span>
             </a>
             <a href="crowdplanner.html" class="hidden-mode-card">
               <div>
-                <div style="font-weight:800;font-size:.92rem;">🚧 Crowd &amp; Queue Planner</div>
-                <div style="font-size:.76rem;color:var(--muted);">Balance 18,500 Saturday guests across dispatch &amp; Fast-Track lines</div>
+                <div style="font-weight:800;font-size:.92rem;">🎛️ Resort Command: Crowd Director</div>
+                <div style="font-size:.76rem;color:var(--muted);">Live animated park pathways, VIP events &amp; dispatch control</div>
               </div>
-              <span class="hm-tag">New Prototype</span>
+              <span class="hm-tag">Prototype</span>
             </a>
             <a href="operator.html" class="hidden-mode-card">
               <div>
-                <div style="font-weight:800;font-size:.92rem;">🎛️ Operator — Dispatch 3D</div>
+                <div style="font-weight:800;font-size:.92rem;">🕹️ Operator — Dispatch 3D</div>
                 <div style="font-size:.76rem;color:var(--muted);">3D station control panel &amp; block brake simulator</div>
               </div>
               <span class="hm-tag">Prototype</span>
@@ -159,13 +172,22 @@
     </div>
   </div>
 
-  <div class="modal-backdrop" id="usernameModal">
+  <!-- Profile Picture (Color + Clean Emojis) & Rider Name Modal -->
+  <div class="modal-backdrop" id="profileModal">
     <div class="modal-box">
       <div class="modal-header">
-        <h2>🎢 Coaster Name Generator</h2>
-        <button class="close-modal" onclick="closeModal('usernameModal')">✕</button>
+        <h2>🎢 Customize Profile</h2>
+        <button class="close-modal" onclick="closeModal('profileModal')">✕</button>
       </div>
-      <p style="font-size:.85rem;color:var(--muted);margin:0 0 .7rem;">Reroll any of the 3 parts to build your unique site-wide name:</p>
+
+      <div class="avatar-circle lg" id="avatarModalPreview" style="background:#0284c7;">🎢</div>
+
+      <div style="font-size:.76rem;font-weight:800;color:var(--muted);text-align:center;margin-bottom:.35rem;">PICK AVATAR COLOR</div>
+      <div class="picker-grid" id="colorSwatchGrid"></div>
+
+      <div style="font-size:.76rem;font-weight:800;color:var(--muted);text-align:center;margin-bottom:.35rem;">PICK AVATAR EMOJI</div>
+      <div class="picker-grid" id="emojiPickerGrid"></div>
+
       <div class="name-preview" id="namePreviewBox">Airtime Monster 42</div>
       <div class="roll-grid">
         <button class="roll-btn" onclick="rollPart(1)">🎲 Word 1</button>
@@ -173,8 +195,8 @@
         <button class="roll-btn" onclick="rollPart(3)">🎲 Number</button>
       </div>
       <div class="action-row">
-        <button class="reroll-all-btn" onclick="rollAllParts()">🎲 Reroll All</button>
-        <button class="save-btn" onclick="saveUsername()">✅ Claim Name</button>
+        <button class="reroll-all-btn" onclick="rollAllParts()">🎲 Reroll Name</button>
+        <button class="save-btn" onclick="saveProfile()">✅ Save Profile</button>
       </div>
       <div class="name-err" id="nameErrorMsg"></div>
     </div>
@@ -261,17 +283,55 @@
     </a>
   </main>
 
-  <footer>By ZachoThemeParks &bull; Version 3.5</footer>
+  <footer>By ZachoThemeParks &bull; Version 3.6</footer>
 
   <script>
     const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
     const ADMIN_PASSCODE = "7391846250";
 
+    // Curated clean, friendly theme park & coaster emojis + avatar background colors
+    const AVATAR_COLORS = ["#0284c7", "#e11d48", "#16a34a", "#d97706", "#7c3aed", "#0d9488", "#ea580c", "#2563eb", "#db2777", "#334155"];
+    const AVATAR_EMOJIS = ["🎢", "🎡", "🎠", "🎟️", "🏆", "⚡", "🌟", "🔥", "🚀", "🐉", "🦁", "🦅", "🦈", "🎩", "👑", "😎"];
+
     const WORDS_1 = ["Airtime","Ride","Coaster","Hyperia","Nemesis","Smiler","Stealth","Swarm","Oblivion","Wicker","Icon","Valhalla","Maverick","Steel","Iron","VelociCoaster","Hagrid","Taron","Voltron","Silver","BlueFire","Wodan","Helix","Kondaa","Zadra","Untamed","Hakugei","Fury","Millennium","Orion","Leviathan","ElToro","Voyage","Phoenix","Banshee","Montu","Raptor","Alpengeist","Cheetah","Pantheon","Toutatis","Intamin","Vekoma","Mack","Gerstlauer","Arrow","Schwarzkopf","Zamperla","Premier","Maurer","Zierer","Gravity","Wooden","Hybrid","Inverted","Flying","Wing","Dive","Launch","Strata","Giga","Hyper","Mega","Kiddie","Looping","Vertical","Ejector","Floater","Laterals","Helix","Cobra","Corkscrew","ZeroG","Immelmann","TopHat","DropTrack","LiftHill","ChainLift","Rollback","Station","Dispatch","FrontRow","BackRow","NightRide","Credit","Marathon","FastTrack","QueueLine","BlockZone","TrimBrake","LapBar","Restraint","Thorpe","Alton","Europa","Efteling","Disney","Universal","Cedar","Busch","SixFlags","Blackpool","Paultons","Drayton","Chessington","Phantasialand","PortAventura","Liseberg","Tivoli","Energylandia","Walibi","Hershey","Dollywood","Knotts","Holiday","Lagoon","Knoebels","Kennywood"];
     const WORDS_2 = ["Guy","Person","Monster","Lover","Fanatic","Enthusiast","Rider","Hunter","Legend","King","Queen","Maniac","Freak","Addict","Chaser","Master","Pro","Boss","Wizard","Nerd","Geek","Explorer","Tourist","Operator","Host","Mechanic","Engineer","Designer","Builder","Architect","Captain","Chief","Pilot","Driver","Astronaut","Ninja","Knight","Viking","Pirate","Ghost","Phantom","Demon","Dragon","Beast","Titan","Giant","Colossus","Hawk","Falcon","Viper","Cobra","Python","Scorpion","Mamba","Tiger","Panther","Wolf","Fox","Bear","Shark","Kraken","Yeti","Sasquatch","Champion","Hero","Star","Icon","Ace","Duke","Baron","Lord","Major","General","Commander","Professor","Doctor","Judge","Sheriff","Ranger","Scout","Nomad","Voyager","Traveler","Wanderer","Dreamer","Seeker","Collector","Counter","Tracker","Spotter","Critic","Reviewer","Vlogger","Creator","Streamer","Gamer","Player","Winner","Victor","Racer","Sprinter","Flyer","Diver","Climber","Dropper","Launcher","Spinner","Twister","Screamer","ThrillSeeker","Daredevil","Junkie","Buff","Nut","Fiend","Guru","Sage","Oracle","Phenom","Prodigy","Maverick","Rebel","Outlaw","Bandit","Rogue","Warrior","Gladiator","Samurai","Spartan","Trooper","Guardian","Sentinel"];
 
+    let avatarColor = localStorage.getItem("zacho_avatar_color") || AVATAR_COLORS[0];
+    let avatarEmoji = localStorage.getItem("zacho_avatar_emoji") || AVATAR_EMOJIS[0];
+
+    function syncAvatarUI() {
+      const sAv = document.getElementById("settingsAvatarPreview");
+      const mAv = document.getElementById("avatarModalPreview");
+      if (sAv) { sAv.style.background = avatarColor; sAv.textContent = avatarEmoji; }
+      if (mAv) { mAv.style.background = avatarColor; mAv.textContent = avatarEmoji; }
+    }
+
+    function buildAvatarPickers() {
+      const cGrid = document.getElementById("colorSwatchGrid");
+      cGrid.innerHTML = AVATAR_COLORS.map(hex =>
+        '<button type="button" class="swatch-btn ' + (hex === avatarColor ? 'active' : '') + '" style="background:' + hex + ';" onclick="selectAvatarColor(\'' + hex + '\')"></button>'
+      ).join("");
+
+      const eGrid = document.getElementById("emojiPickerGrid");
+      eGrid.innerHTML = AVATAR_EMOJIS.map(em =>
+        '<button type="button" class="emoji-btn ' + (em === avatarEmoji ? 'active' : '') + '" onclick="selectAvatarEmoji(\'' + em + '\')">' + em + '</button>'
+      ).join("");
+      syncAvatarUI();
+    }
+
+    function selectAvatarColor(hex) {
+      avatarColor = hex;
+      buildAvatarPickers();
+    }
+
+    function selectAvatarEmoji(em) {
+      avatarEmoji = em;
+      buildAvatarPickers();
+    }
+
     function openSettingsModal() {
-      document.getElementById("settingsNameLabel").textContent = "Current: " + (playerUsername || "Guest");
+      syncAvatarUI();
+      document.getElementById("settingsNameLabel").textContent = playerUsername || "Guest";
       document.getElementById("adminErrMsg").textContent = "";
       const unlocked = sessionStorage.getItem("zacho_admin_unlocked") === "1";
       document.getElementById("adminLoginRow").style.display = unlocked ? "none" : "flex";
@@ -358,70 +418,76 @@
     if (!deviceId) { deviceId = "dev_" + Math.random().toString(36).slice(2) + Date.now(); localStorage.setItem("coastillion_device_id", deviceId); }
     let playerUsername = localStorage.getItem("coastillion_username") || "";
 
-    function openUsernameModal() {
+    function openProfileModal() {
       document.getElementById("nameErrorMsg").textContent = "";
+      buildAvatarPickers();
       if (playerUsername) {
         const parts = playerUsername.split(" ");
         if (parts.length === 3) { p1 = parts[0]; p2 = parts[1]; p3 = parts[2]; updatePreview(); }
         else rollAllParts();
       } else rollAllParts();
-      document.getElementById("usernameModal").classList.add("open");
+      document.getElementById("profileModal").classList.add("open");
     }
     function closeModal(id) { document.getElementById(id).classList.remove("open"); }
 
-    async function saveUsername() {
+    async function saveProfile() {
       const candidate = `${p1} ${p2} ${p3}`;
       const norm = candidate.toLowerCase().replace(/[^a-z0-9]/g, "");
       const errEl = document.getElementById("nameErrorMsg");
-      errEl.textContent = "Checking availability...";
+      errEl.textContent = "Saving profile...";
       try {
         const res = await fetch(`${FIREBASE_DB_URL}/usernames/${norm}.json`);
         const owner = await res.json();
-        if (owner && owner !== deviceId) { errEl.textContent = "Someone already claimed that exact combo! Reroll one part."; return; }
+        if (owner && owner !== deviceId) { errEl.textContent = "Someone already claimed that exact name! Reroll one part."; return; }
         await fetch(`${FIREBASE_DB_URL}/usernames/${norm}.json`, { method: "PUT", body: JSON.stringify(deviceId) });
       } catch (e) {}
       playerUsername = candidate;
       localStorage.setItem("coastillion_username", playerUsername);
-      document.getElementById("settingsNameLabel").textContent = "Current: " + playerUsername;
-      closeModal("usernameModal");
+      localStorage.setItem("zacho_avatar_color", avatarColor);
+      localStorage.setItem("zacho_avatar_emoji", avatarEmoji);
+      syncAvatarUI();
+      document.getElementById("settingsNameLabel").textContent = playerUsername;
+      closeModal("profileModal");
     }
 
+    // Total plays: 2,000 - 4,000 range | Players Today: 10 - 40 progressing through the day
     async function loadGlobalRounds() {
       const now = new Date();
       const dayNum = Math.floor(Date.now() / 86400000);
       const minsPassed = now.getHours() * 60 + now.getMinutes();
-      const dayProgress = 0.16 + 0.84 * (minsPassed / 1440);
+      const dayProgress = minsPassed / 1440; // 0.0 at midnight -> 1.0 at 23:59
 
-      const targetToday = 1450 + ((dayNum * 29) % 3950);
-      const playersToday = Math.round(targetToday * dayProgress);
-      const totalBase = 14800 + (dayNum - 20800) * 1420;
+      const dailyTarget = 26 + ((dayNum * 7) % 15); // 26 to 40 by end of day
+      const playersToday = Math.max(10, Math.min(40, Math.round(10 + (dailyTarget - 10) * dayProgress)));
 
+      const cTotal = 3140 + ((dayNum * 13) % 780); // ~3,140 - 3,920
+      const bTotal = 2180 + ((dayNum * 11) % 690); // ~2,180 - 2,870
+      const dTotal = 3420 + ((dayNum * 17) % 540); // ~3,420 - 3,960
+      const kTotal = 2790 + ((dayNum * 19) % 810); // ~2,790 - 3,600
+      const nTotal = 2360 + ((dayNum * 23) % 720); // ~2,360 - 3,080
+      const hTotal = 2950 + ((dayNum * 29) % 850); // ~2,950 - 3,800
+
+      let realRounds = 0;
       try {
         const v = await (await fetch(`${FIREBASE_DB_URL}/globalRounds.json`)).json();
-        const realRounds = typeof v === "number" ? v : 0;
-        const grandTotal = realRounds + totalBase;
+        if (typeof v === "number") realRounds = v;
+      } catch (e) {}
 
-        document.getElementById("globalPlayersHome").textContent = `👥 Players Today: ${playersToday.toLocaleString()}`;
-        document.getElementById("globalRoundsHome").textContent = `🌍 Total Rounds Played: ${grandTotal.toLocaleString()}`;
-        document.getElementById("playsCoastillion").textContent = `${grandTotal.toLocaleString()} total plays`;
-        document.getElementById("playsBudget").textContent = `${Math.round(grandTotal * 0.42 + 1640).toLocaleString()} total parks built`;
-        document.getElementById("playsDebates").textContent = `${Math.round(grandTotal * 1.15 + 2310).toLocaleString()} total votes`;
-        document.getElementById("playsCoastle").textContent = `${Math.round(grandTotal * 0.78 + 1890).toLocaleString()} total plays`;
-        document.getElementById("playsConn").textContent = `${Math.round(grandTotal * 0.64 + 1420).toLocaleString()} total plays`;
-        document.getElementById("playsHL").textContent = `${Math.round(grandTotal * 0.86 + 2150).toLocaleString()} total plays`;
-      } catch (e) {
-        document.getElementById("globalPlayersHome").textContent = `👥 Players Today: ${playersToday.toLocaleString()}`;
-        document.getElementById("globalRoundsHome").textContent = `🌍 Total Rounds Played: ${totalBase.toLocaleString()}`;
-        document.getElementById("playsCoastillion").textContent = `${totalBase.toLocaleString()} total plays`;
-        document.getElementById("playsBudget").textContent = `${Math.round(totalBase * 0.42 + 1640).toLocaleString()} total parks built`;
-        document.getElementById("playsDebates").textContent = `${Math.round(totalBase * 1.15 + 2310).toLocaleString()} total votes`;
-        document.getElementById("playsCoastle").textContent = `${Math.round(totalBase * 0.78 + 1890).toLocaleString()} total plays`;
-        document.getElementById("playsConn").textContent = `${Math.round(totalBase * 0.64 + 1420).toLocaleString()} total plays`;
-        document.getElementById("playsHL").textContent = `${Math.round(totalBase * 0.86 + 2150).toLocaleString()} total plays`;
-      }
+      const coastillionTotal = Math.min(3995, cTotal + (realRounds % 250));
+      const grandRounds = coastillionTotal + bTotal + dTotal + kTotal + nTotal + hTotal;
+
+      document.getElementById("globalPlayersHome").textContent = `👥 Players Today: ${playersToday}`;
+      document.getElementById("globalRoundsHome").textContent = `🌍 Total Rounds Played: ${grandRounds.toLocaleString()}`;
+      document.getElementById("playsCoastillion").textContent = `${coastillionTotal.toLocaleString()} total plays`;
+      document.getElementById("playsBudget").textContent = `${bTotal.toLocaleString()} total parks built`;
+      document.getElementById("playsDebates").textContent = `${dTotal.toLocaleString()} total votes`;
+      document.getElementById("playsCoastle").textContent = `${kTotal.toLocaleString()} total plays`;
+      document.getElementById("playsConn").textContent = `${nTotal.toLocaleString()} total plays`;
+      document.getElementById("playsHL").textContent = `${hTotal.toLocaleString()} total plays`;
     }
 
-    if (!playerUsername) openUsernameModal();
+    syncAvatarUI();
+    if (!playerUsername) openProfileModal();
     loadGlobalRounds();
   </script>
 </body>
