@@ -10,11 +10,18 @@
   <style>
     :root {
       --bg: #ffffff;
-      --text: #111827;
-      --muted: #6b7280;
-      --panel: #f3f4f6;
+      --text: #111111;
+      --muted: #666666;
+      --panel: #f3f3f3;
       --card: #ffffff;
-      --border: #e5e7eb;
+      --border: #d4d4d4;
+      --accent: #111111;
+      --cyan: #111111;
+      --green: #111111;
+      --gold: #111111;
+    }
+    /* Unlocked when "Add Color" is purchased */
+    body.has-color {
       --accent: #e11d48;
       --cyan: #0284c7;
       --green: #16a34a;
@@ -44,13 +51,12 @@
       justify-content: center;
       align-items: center;
       overflow-x: hidden;
-      transition: background-color 0.45s, color 0.45s;
+      transition: background-color 0.4s, color 0.4s;
     }
 
     #fxCanvas { position: fixed; inset: 0; pointer-events: none; z-index: 2; }
     #cameraFlash { position: fixed; inset: 0; background: #fff; opacity: 0; pointer-events: none; z-index: 300; transition: opacity 0.3s ease-out; }
 
-    /* Top Minimal Bar */
     .top-bar {
       position: fixed;
       top: 0;
@@ -74,16 +80,15 @@
       font-size: 0.78rem;
       cursor: pointer;
       text-decoration: none;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
     }
     .pill-btn:hover { border-color: var(--text); }
 
-    /* Centered Neal.fun Main Stage */
+    /* Centered Neal.fun Stage */
     .center-stage {
       position: relative;
       z-index: 30;
       width: 100%;
-      max-width: 580px;
+      max-width: 520px;
       padding: 4.2rem 1rem 4.5rem;
       display: flex;
       flex-direction: column;
@@ -92,101 +97,116 @@
     }
 
     .credit-counter {
-      font-size: clamp(2.8rem, 8vw, 4.8rem);
+      font-size: clamp(2.8rem, 8vw, 4.6rem);
       font-weight: 900;
       letter-spacing: -0.04em;
       font-variant-numeric: tabular-nums;
       line-height: 1.02;
       transition: transform 0.08s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    .credit-counter.pop { transform: scale(1.08); }
-    .credit-label { font-size: 0.95rem; font-weight: 700; color: var(--muted); margin-top: 0.25rem; }
+    .credit-counter.pop { transform: scale(1.07); }
+    .credit-label { font-size: 0.92rem; font-weight: 700; color: var(--muted); margin-top: 0.25rem; }
 
     .stats-strip {
       display: none;
       gap: 0.45rem;
       flex-wrap: wrap;
       justify-content: center;
-      margin-top: 0.75rem;
+      margin-top: 0.7rem;
     }
     .stat-pill {
       background: var(--panel);
       border: 1px solid var(--border);
-      padding: 0.28rem 0.75rem;
+      padding: 0.26rem 0.72rem;
       border-radius: 999px;
-      font-size: 0.76rem;
+      font-size: 0.75rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
     }
 
+    /* Main Dispatch Button with 500ms Anti-Autoclicker Cooldown Fill */
     .btn-cluster {
-      margin: 1.5rem 0 1.35rem;
+      margin: 1.45rem 0 1.35rem;
       display: flex;
-      gap: 0.75rem;
+      gap: 0.7rem;
       flex-wrap: wrap;
       justify-content: center;
     }
     .main-btn {
+      position: relative;
+      overflow: hidden;
       background: var(--text);
       color: var(--bg);
       border: none;
-      padding: 1.1rem 2.2rem;
-      border-radius: 14px;
-      font-size: 1.2rem;
+      padding: 1.08rem 2.15rem;
+      border-radius: 13px;
+      font-size: 1.15rem;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 10px 26px rgba(0,0,0,0.16);
-      transition: transform 0.06s;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.14);
+      transition: transform 0.06s, background-color 0.35s;
     }
-    .main-btn:active { transform: scale(0.94); }
+    body.has-color .main-btn {
+      background: var(--cyan);
+      color: #ffffff;
+    }
+    .main-btn:active:not(.cooling) { transform: scale(0.95); }
+    .main-btn.cooling { cursor: wait; opacity: 0.88; }
+    .cooldown-bar {
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      height: 4px;
+      width: 0%;
+      background: rgba(255,255,255,0.65);
+    }
 
     .launch-btn {
       display: none;
       background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
       color: #fff;
       border: none;
-      padding: 1.1rem 1.55rem;
-      border-radius: 14px;
-      font-size: 1.05rem;
+      padding: 1.08rem 1.45rem;
+      border-radius: 13px;
+      font-size: 1rem;
       font-weight: 900;
       cursor: pointer;
-      box-shadow: 0 10px 24px rgba(220,38,38,0.35);
+      box-shadow: 0 8px 22px rgba(220,38,38,0.32);
     }
     .launch-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Square Upgrade Tiles (Disappear After Buying!) */
+    /* Only 3 Square Upgrade Tiles Shown at Once (Zero Flashing!) */
     .squares-grid {
       width: 100%;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 0.65rem;
     }
-    @media (max-width: 480px) { .squares-grid { grid-template-columns: repeat(2, 1fr); } }
     .sq-tile {
       aspect-ratio: 1 / 1;
       background: var(--card);
       border: 1.5px solid var(--border);
       border-radius: 14px;
-      padding: 0.7rem 0.55rem;
+      padding: 0.65rem 0.5rem;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
       cursor: pointer;
-      box-shadow: 0 6px 16px rgba(0,0,0,0.05);
+      box-shadow: 0 4px 14px rgba(0,0,0,0.05);
       transition: transform 0.12s, border-color 0.15s, opacity 0.2s;
       animation: sqAppear 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
     }
-    @keyframes sqAppear { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+    @keyframes sqAppear { from { opacity: 0; transform: scale(0.84); } to { opacity: 1; transform: scale(1); } }
     .sq-tile:hover:not(.locked) { transform: translateY(-3px) scale(1.02); border-color: var(--cyan); }
     .sq-tile.locked { opacity: 0.42; cursor: not-allowed; }
-    .sq-icon { font-size: 1.65rem; margin-bottom: 0.28rem; }
-    .sq-title { font-size: 0.78rem; font-weight: 800; line-height: 1.2; margin-bottom: 0.25rem; }
+    .sq-icon { font-size: 1.6rem; margin-bottom: 0.25rem; }
+    .sq-title { font-size: 0.76rem; font-weight: 800; line-height: 1.2; margin-bottom: 0.22rem; }
     .sq-cost { font-size: 0.74rem; font-weight: 900; color: var(--green); font-variant-numeric: tabular-nums; }
-    .sq-sub { font-size: 0.64rem; color: var(--muted); margin-top: 0.18rem; line-height: 1.2; }
+    .sq-sub { font-size: 0.63rem; color: var(--muted); margin-top: 0.16rem; line-height: 1.2; }
 
-    /* Floating Screen-Edge Toys (Placed around viewport corners/edges) */
+    /* Screen-Corner & Edge Toys */
     .edge-widget {
       display: none;
       position: fixed;
@@ -198,33 +218,51 @@
       box-shadow: 0 10px 28px rgba(0,0,0,0.14);
       animation: sqAppear 0.35s ease-out;
     }
-    /* Top-Left: Front Row POV Box (Ready for real ride video later!) */
     #widgetPov { top: 54px; left: 14px; width: 245px; }
     #povCanvas, #povVideo { width: 100%; height: 118px; border-radius: 8px; background: #090d16; display: block; object-fit: cover; }
 
-    /* Top-Right: Achievements & Trophy Shelf */
-    #widgetAch { top: 54px; right: 14px; width: 235px; max-height: 240px; overflow-y: auto; }
-    .ach-item { font-size: 0.72rem; padding: 0.28rem 0.45rem; border-radius: 6px; background: var(--panel); margin-top: 0.3rem; display: flex; justify-content: space-between; font-weight: 700; }
-    .ach-item.done { border-left: 3px solid var(--gold); color: var(--text); }
-    .ach-item.todo { opacity: 0.45; }
+    #widgetAch { top: 54px; right: 14px; width: 230px; max-height: 230px; overflow-y: auto; }
+    .ach-item { font-size: 0.7rem; padding: 0.26rem 0.42rem; border-radius: 6px; background: var(--panel); margin-top: 0.28rem; font-weight: 700; }
+    .ach-item.done { border-left: 3px solid var(--gold); }
+    .ach-item.todo { opacity: 0.42; }
 
-    /* Bottom-Left: Block Zone Mini-Game + Spin Wheel */
     #widgetBlock { bottom: 42px; left: 14px; width: 245px; }
     .bz-bar { position: relative; height: 34px; background: #0f172a; border-radius: 7px; overflow: hidden; cursor: pointer; margin-top: 0.35rem; }
     .bz-green { position: absolute; right: 14%; width: 18%; top: 0; bottom: 0; background: rgba(34,197,94,0.38); border-left: 2px solid #22c55e; border-right: 2px solid #22c55e; }
     .bz-car { position: absolute; left: 0%; top: 9px; width: 22px; height: 16px; border-radius: 4px; background: #fbbf24; }
 
-    /* Bottom-Right: Park Cash Printer, Photo Booth & Night Ops */
     #widgetCash { bottom: 42px; right: 14px; width: 235px; }
 
-    /* Bouncing Manufacturer Logo */
+    /* Spinning Ferris / Coaster Wheel Toy (Middle-Left Edge) */
+    #widgetWheel {
+      display: none;
+      position: fixed;
+      left: 22px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 35;
+      background: var(--card);
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      padding: 0.65rem;
+      text-align: center;
+      box-shadow: 0 8px 22px rgba(0,0,0,0.12);
+    }
+    .spin-wheel {
+      font-size: 2.6rem;
+      display: inline-block;
+      animation: spinSlow 5s linear infinite;
+      cursor: pointer;
+    }
+    @keyframes spinSlow { 100% { transform: rotate(360deg); } }
+
     #dvdLogo {
       display: none;
       position: fixed;
       width: 108px;
       height: 50px;
       border-radius: 10px;
-      background: #0284c7;
+      background: #111111;
       color: #fff;
       font-weight: 900;
       font-size: 0.88rem;
@@ -237,7 +275,6 @@
     }
     #dvdLogo span { font-size: 0.58rem; opacity: 0.85; }
 
-    /* Bottom Breaking Coaster News Ticker */
     #newsTickerWrap {
       display: none;
       position: fixed;
@@ -254,15 +291,11 @@
       z-index: 80;
       border-top: 1px solid #334155;
     }
-    .ticker-move {
-      white-space: nowrap;
-      padding-left: 100%;
-      animation: scrollNews 26s linear infinite;
-    }
+    .ticker-move { white-space: nowrap; padding-left: 100%; animation: scrollNews 26s linear infinite; }
     @keyframes scrollNews { 0% { transform: translateX(0); } 100% { transform: translateX(-100%); } }
 
-    @media (max-width: 960px) {
-      .edge-widget { position: static; width: 100% !important; max-width: 540px; margin-top: 0.75rem; }
+    @media (max-width: 980px) {
+      .edge-widget, #widgetWheel { position: static; transform: none; width: 100% !important; max-width: 500px; margin-top: 0.7rem; }
     }
 
     .float-credit {
@@ -297,7 +330,7 @@
     </div>
   </div>
 
-  <!-- Top-Left Widget: Front-Row POV (Drop your real ride video URL into POV_VIDEO_URL later!) -->
+  <!-- Top-Left: Front-Row POV Screen (Drop real .mp4 URL in POV_VIDEO_URL later) -->
   <div class="edge-widget" id="widgetPov">
     <div style="display:flex;justify-content:space-between;font-size:0.74rem;font-weight:900;margin-bottom:0.35rem;">
       <span>🎢 FRONT-ROW POV</span>
@@ -307,7 +340,13 @@
     <video id="povVideo" style="display:none;" autoplay loop muted playsinline></video>
   </div>
 
-  <!-- Top-Right Widget: Coaster Achievements -->
+  <!-- Middle-Left: Spinning Ferris Wheel Click Toy -->
+  <div id="widgetWheel" onclick="spinWheelBonus()">
+    <div class="spin-wheel">🎡</div>
+    <div style="font-size:0.68rem;font-weight:800;margin-top:0.2rem;">Click to Spin!</div>
+  </div>
+
+  <!-- Top-Right: Achievements Shelf -->
   <div class="edge-widget" id="widgetAch">
     <div style="display:flex;justify-content:space-between;font-size:0.74rem;font-weight:900;">
       <span>🏆 ACHIEVEMENTS</span>
@@ -316,7 +355,7 @@
     <div id="achList"></div>
   </div>
 
-  <!-- Bottom-Left Widget: Block Zone Brake Mini-Game -->
+  <!-- Bottom-Left: Block Zone Brake Mini-Game -->
   <div class="edge-widget" id="widgetBlock">
     <div style="display:flex;justify-content:space-between;font-size:0.74rem;font-weight:900;">
       <span>🛑 BLOCK ZONE BRAKE</span>
@@ -326,44 +365,48 @@
       <div class="bz-green"></div>
       <div class="bz-car" id="bzCar"></div>
     </div>
-    <div style="font-size:0.68rem;color:var(--muted);margin-top:0.3rem;">Clear the block brake for <strong>+500 Credits</strong></div>
+    <div style="font-size:0.68rem;color:var(--muted);margin-top:0.3rem;">Hit green block zone for <strong>+500 Credits</strong></div>
   </div>
 
-  <!-- Bottom-Right Widget: Fast-Track Cash, Photo Booth & Night Ops -->
+  <!-- Bottom-Right: Park Cash Ticker, Photo Booth & Night/Rain Toggles -->
   <div class="edge-widget" id="widgetCash">
-    <div style="font-size:0.74rem;font-weight:900;margin-bottom:0.3rem;">💷 RESORT OPS &amp; PHOTO BOOTH</div>
-    <div style="font-size:0.86rem;font-weight:900;color:var(--green);margin-bottom:0.35rem;" id="cashDisplay">Fast-Track Cash: £0</div>
+    <div style="font-size:0.74rem;font-weight:900;margin-bottom:0.3rem;">💷 RESORT OPS &amp; EFFECTS</div>
+    <div style="font-size:0.84rem;font-weight:900;color:var(--green);margin-bottom:0.25rem;" id="cashDisplay">Fast-Track Cash: £0</div>
     <div style="font-size:0.72rem;color:var(--muted);margin-bottom:0.45rem;" id="photoDisplay">On-Ride Photos: 0</div>
-    <button class="pill-btn" style="width:100%;font-size:0.72rem;display:none;" id="nightBtn" onclick="toggleNightMode()">🌙 Toggle Night-Ride (2x)</button>
+    <button class="pill-btn" style="width:100%;font-size:0.72rem;display:none;margin-bottom:0.3rem;" id="nightBtn" onclick="toggleNightMode()">🌙 Night-Ride Mode (2x)</button>
+    <button class="pill-btn" style="width:100%;font-size:0.72rem;display:none;" id="rainBtn" onclick="toggleRain()">🌧️ Rain ASMR (+50/s)</button>
   </div>
 
-  <!-- Center Neal.fun Stage -->
+  <!-- Centered Main Stage -->
   <main class="center-stage">
     <div class="credit-counter" id="creditCounter">0</div>
-    <div class="credit-label">Coaster Credits (<span id="unlockCountTag">0 / 54</span> Unlocked)</div>
+    <div class="credit-label">Coaster Credits &bull; <span id="unlockCountTag">0 / 52</span> Unlocked</div>
 
     <div class="stats-strip" id="statsStrip">
       <div class="stat-pill" style="color:var(--cyan);" id="cpsPill">+0 / sec</div>
-      <div class="stat-pill" style="color:var(--gold);" id="multPill">1x Multiplier</div>
-      <div class="stat-pill" style="color:var(--accent);" id="comboPill">Combo: 1.0x</div>
+      <div class="stat-pill" style="color:var(--gold);" id="multPill">1x Mult</div>
+      <div class="stat-pill" style="color:var(--accent);display:none;" id="autoPill">Auto-Click: ON</div>
     </div>
 
     <div class="btn-cluster">
-      <button class="main-btn" id="mainClickBtn" onmousedown="clickDispatch(event)">Dispatch Train (+1)</button>
+      <button class="main-btn" id="mainClickBtn" onmousedown="clickDispatch(event)">
+        <span id="mainBtnText">Dispatch Train (+1)</span>
+        <div class="cooldown-bar" id="cooldownBar"></div>
+      </button>
       <button class="launch-btn" id="launchBtn" onclick="fireLaunch()">🚀 128 MPH LAUNCH</button>
     </div>
 
-    <!-- Disappearing Square Upgrade Tiles -->
+    <!-- Only 3 Square Upgrade Tiles Visible at Once -->
     <div class="squares-grid" id="squaresGrid"></div>
   </main>
 
   <div id="newsTickerWrap">
-    <div class="ticker-move" id="newsTickerText">
-      BREAKING: Enthusiasts camp outside Thorpe Park 48 hours early for Hyperia first train &bull; Alton Towers announces mysterious Secret Weapon SW9 &bull; Wacky Worm rated #1 coaster in the world by 4-year-olds &bull; Block zones explained: "For those of you who are unfamiliar, a block zone is a section of ride that only one train may occupy..."
+    <div class="ticker-move">
+      BREAKING: Enthusiasts camp outside Thorpe Park 48 hours early for Hyperia first train &bull; Alton Towers teases Secret Weapon SW9 &bull; Wacky Worm voted #1 coaster by 4-year-olds &bull; "For those of you who are unfamiliar, a block zone is a section of ride that only one train may occupy..."
     </div>
   </div>
 <script>
-  // FUTURE REAL POV HOOK: Paste an .mp4 URL here anytime to replace the wireframe POV with a real front-row ride video!
+  // FUTURE REAL POV HOOK: Paste a real ride POV .mp4 URL here anytime!
   const POV_VIDEO_URL = "";
 
   let credits = 0;
@@ -372,11 +415,14 @@
   let photos = 0;
   let soundOn = true;
   let nightMode = false;
+  let rainOn = false;
   let launchCharge = 100;
-  let combo = 1.0;
-  let lastClickTime = 0;
   let povPhase = 0;
   let bzPos = 0, bzDir = 1;
+
+  // 500ms Anti-Autoclicker Cooldown State
+  const CLICK_COOLDOWN_MS = 500;
+  let lastManualClick = 0;
 
   const BRANDS = [
     { short: "B&M", full: "BOLLIGER & MABILLARD", bg: "#0284c7" },
@@ -387,81 +433,127 @@
   ];
   let brandIdx = 0, dvdX = 80, dvdY = 140, dvdVx = 2.0, dvdVy = 1.6;
   const particles = [];
+  const raindrops = Array.from({ length: 65 }, () => ({ x: Math.random() * 1400, y: Math.random() * 900, vy: 5 + Math.random() * 4 }));
 
-  // 54 Coaster-Themed Unlocks (Square tiles that disappear when purchased!)
+  // 52 Sensory, UI & Stimulation Unlocks (Neal.fun Style — Square tiles disappear when bought!)
   const UNLOCKS = [
-    { id: "u1", icon: "⛓️", name: "Chain-Lift Clack", cost: 10, sub: "+1/click & lift audio", addClick: 1, addCps: 0, mult: 1 },
-    { id: "u2", icon: "🍎", name: "Wacky Worm Credit", cost: 22, sub: "+2 Credits/sec", addClick: 0, addCps: 2, mult: 1 },
-    { id: "u3", icon: "📺", name: "Bouncing B&M Logo", cost: 40, sub: "DVD logo (+25/bounce)", addClick: 0, addCps: 0, mult: 1, widget: "dvd" },
-    { id: "u4", icon: "👷", name: "Station Ride Hosts", cost: 75, sub: "+5 Credits/sec", addClick: 0, addCps: 5, mult: 1 },
-    { id: "u5", icon: "🎢", name: "Front-Row POV Cam", cost: 120, sub: "Live top-left POV box", addClick: 2, addCps: 10, mult: 1, widget: "pov" },
-    { id: "u6", icon: "🏆", name: "Coaster Achievements", cost: 180, sub: "Top-right trophy tracker", addClick: 0, addCps: 6, mult: 1, widget: "ach" },
-    { id: "u7", icon: "💷", name: "Fast-Track Printer", cost: 260, sub: "Bottom-right £ cash box", addClick: 3, addCps: 12, mult: 1, widget: "cash" },
-    { id: "u8", icon: "🔥", name: "Click Combo Meter", cost: 360, sub: "Rapid clicks build 3x combo", addClick: 4, addCps: 0, mult: 1 },
-    { id: "u9", icon: "🛑", name: "Block Zone Radar", cost: 500, sub: "Bottom-left mini-game", addClick: 0, addCps: 15, mult: 1, widget: "block" },
-    { id: "u10", icon: "📸", name: "On-Ride Photo Flash", cost: 700, sub: "Random +120 photo flashes", addClick: 5, addCps: 18, mult: 1 },
-    { id: "u11", icon: "📰", name: "Coaster News Ticker", cost: 950, sub: "Bottom breaking news feed", addClick: 0, addCps: 24, mult: 1, widget: "news" },
-    { id: "u12", icon: "🚀", name: "128mph Hydraulic Launch", cost: 1300, sub: "Unlocks Launch Overdrive", addClick: 8, addCps: 25, mult: 1, widget: "launch" },
-    { id: "u13", icon: "🌙", name: "Night-Ride Operations", cost: 1750, sub: "Unlocks 2x Dark Mode", addClick: 0, addCps: 35, mult: 1, widget: "night" },
-    { id: "u14", icon: "🪵", name: "GCI Woodie Marathon", cost: 2300, sub: "+55 Credits/sec", addClick: 10, addCps: 55, mult: 1 },
-    { id: "u15", icon: "🔄", name: "14-Inversion Smiler", cost: 3000, sub: "+80 Credits/sec", addClick: 14, addCps: 80, mult: 1 },
-    { id: "u16", icon: "🦅", name: "B&M Wing Coaster", cost: 3900, sub: "+110 Credits/sec", addClick: 18, addCps: 110, mult: 1 },
-    { id: "u17", icon: "💧", name: "90° Vertical Dive Drop", cost: 5000, sub: "+150 Credits/sec", addClick: 25, addCps: 150, mult: 1 },
-    { id: "u18", icon: "⚡", name: "Intamin LSM Blitz", cost: 6500, sub: "1.5x Global Multiplier", addClick: 0, addCps: 180, mult: 1.5 },
-    { id: "u19", icon: "👑", name: "236ft Hyperia Airtime", cost: 8500, sub: "+260 Credits/sec", addClick: 40, addCps: 260, mult: 1 },
-    { id: "u20", icon: "🦖", name: "VelociCoaster Paddock", cost: 11000, sub: "+350 Credits/sec", addClick: 55, addCps: 350, mult: 1 },
-    { id: "u21", icon: "🏰", name: "Trackless Dark Ride", cost: 14500, sub: "+460 Credits/sec", addClick: 70, addCps: 460, mult: 1 },
-    { id: "u22", icon: "🌪️", name: "RMC I-Box Hybrid", cost: 19000, sub: "1.5x Global Multiplier", addClick: 90, addCps: 580, mult: 1.5 },
-    { id: "u23", icon: "🗼", name: "325ft Giga Coaster", cost: 25000, sub: "+820 Credits/sec", addClick: 120, addCps: 820, mult: 1 },
-    { id: "u24", icon: "🧲", name: "Dual-Station Loading", cost: 33000, sub: "+1,150 Credits/sec", addClick: 160, addCps: 1150, mult: 1 },
-    { id: "u25", icon: "🌋", name: "Taron Klugheim Basalt", cost: 44000, sub: "+1,550 Credits/sec", addClick: 220, addCps: 1550, mult: 1 },
-    { id: "u26", icon: "🎟️", name: "Platinum Annual Pass", cost: 58000, sub: "2x Global Multiplier", addClick: 0, addCps: 1900, mult: 2 },
-    { id: "u27", icon: "🛸", name: "Flying Coaster Pretzel", cost: 76000, sub: "+2,600 Credits/sec", addClick: 340, addCps: 2600, mult: 1 },
-    { id: "u28", icon: "🚂", name: "Resort Monorail Loop", cost: 98000, sub: "+3,400 Credits/sec", addClick: 450, addCps: 3400, mult: 1 },
-    { id: "u29", icon: "🏔️", name: "456ft Strata King", cost: 125000, sub: "+4,600 Credits/sec", addClick: 600, addCps: 4600, mult: 1 },
-    { id: "u30", icon: "🎆", name: "Pyro & Fireworks Show", cost: 160000, sub: "Continuous Fireworks!", addClick: 800, addCps: 6000, mult: 1, widget: "fireworks" },
-    { id: "u31", icon: "🏨", name: "On-Site Resort Hotel", cost: 210000, sub: "+8,200 Credits/sec", addClick: 1000, addCps: 8200, mult: 1 },
-    { id: "u32", icon: "🌊", name: "Indoor Waterpark Wing", cost: 275000, sub: "+11,000 Credits/sec", addClick: 1350, addCps: 11000, mult: 1 },
-    { id: "u33", icon: "⚙️", name: "Zero-Trim Brake Run", cost: 360000, sub: "2x Global Multiplier", addClick: 1800, addCps: 14500, mult: 2 },
-    { id: "u34", icon: "🏜️", name: "640ft Cliff Exacoaster", cost: 480000, sub: "+21,000 Credits/sec", addClick: 2500, addCps: 21000, mult: 1 },
-    { id: "u35", icon: "🌍", name: "European Coaster Tour", cost: 640000, sub: "+29,000 Credits/sec", addClick: 3400, addCps: 29000, mult: 1 },
-    { id: "u36", icon: "🇺🇸", name: "Cedar Point Roadtrip", cost: 850000, sub: "+39,000 Credits/sec", addClick: 4600, addCps: 39000, mult: 1 },
-    { id: "u37", icon: "🇯🇵", name: "Fuji-Q 4D Dimension", cost: 1150000, sub: "+54,000 Credits/sec", addClick: 6200, addCps: 54000, mult: 1 },
-    { id: "u38", icon: "🛰️", name: "Orbital Drop Tower", cost: 1550000, sub: "2x Global Multiplier", addClick: 8500, addCps: 72000, mult: 2 },
-    { id: "u39", icon: "💎", name: "1,000 Coaster Credits", cost: 2100000, sub: "+105,000 Credits/sec", addClick: 12000, addCps: 105000, mult: 1 },
-    { id: "u40", icon: "🎡", name: "Mega Resort Complex", cost: 2850000, sub: "+145,000 Credits/sec", addClick: 16500, addCps: 145000, mult: 1 },
-    { id: "u41", icon: "🔋", name: "Supercapacitor Grid", cost: 3800000, sub: "+195,000 Credits/sec", addClick: 22000, addCps: 195000, mult: 1 },
-    { id: "u42", icon: "🧬", name: "AI Queue Optimizer", cost: 5100000, sub: "+265,000 Credits/sec", addClick: 30000, addCps: 265000, mult: 1 },
-    { id: "u43", icon: "🚄", name: "Maglev Launch Track", cost: 6800000, sub: "2x Global Multiplier", addClick: 40000, addCps: 360000, mult: 2 },
-    { id: "u44", icon: "🏟️", name: "24-Hour ERT Event", cost: 9200000, sub: "+510,000 Credits/sec", addClick: 55000, addCps: 510000, mult: 1 },
-    { id: "u45", icon: "🚁", name: "Heli-Pad VIP Entry", cost: 12500000, sub: "+720,000 Credits/sec", addClick: 75000, addCps: 720000, mult: 1 },
-    { id: "u46", icon: "🌌", name: "Zero-G Space Coaster", cost: 17000000, sub: "+1.0M Credits/sec", addClick: 105000, addCps: 1000000, mult: 1 },
-    { id: "u47", icon: "🔮", name: "Time-Travel Dark Ride", cost: 23000000, sub: "+1.4M Credits/sec", addClick: 145000, addCps: 1400000, mult: 1 },
-    { id: "u48", icon: "🏛️", name: "Coaster Hall of Fame", cost: 31000000, sub: "2x Global Multiplier", addClick: 200000, addCps: 1950000, mult: 2 },
-    { id: "u49", icon: "🌠", name: "Stratosphere Lift Hill", cost: 42000000, sub: "+2.8M Credits/sec", addClick: 280000, addCps: 2800000, mult: 1 },
-    { id: "u50", icon: "🪐", name: "Saturn Ring Hyper", cost: 58000000, sub: "+4.0M Credits/sec", addClick: 390000, addCps: 4000000, mult: 1 },
-    { id: "u51", icon: "⚛️", name: "Fusion Chain Lift", cost: 80000000, sub: "+5.8M Credits/sec", addClick: 550000, addCps: 5800000, mult: 1 },
-    { id: "u52", icon: "🛸", name: "Galactic Theme Park", cost: 110000000, sub: "+8.5M Credits/sec", addClick: 800000, addCps: 8500000, mult: 1 },
-    { id: "u53", icon: "🌟", name: "Infinite Airtime Loop", cost: 150000000, sub: "3x Global Multiplier", addClick: 1200000, addCps: 12000000, mult: 3 },
-    { id: "u54", icon: "🏁", name: "WORLD COASTER RULER", cost: 250000000, sub: "Ultimate 10x Overdrive!", addClick: 5000000, addCps: 25000000, mult: 10 }
+    { id: "u1", icon: "🎨", name: "Add Color", cost: 5, sub: "Unlocks vibrant theme colors", addClick: 1, addCps: 0, mult: 1, action: "color" },
+    { id: "u2", icon: "✨", name: "Floating Numbers", cost: 12, sub: "Pop-up +Credits on click", addClick: 1, addCps: 0, mult: 1 },
+    { id: "u3", icon: "⛓️", name: "Chain-Lift Clack", cost: 22, sub: "Mechanical anti-rollback audio", addClick: 1, addCps: 0, mult: 1 },
+    { id: "u4", icon: "🤖", name: "Auto-Clicker Crew", cost: 35, sub: "Auto-presses button every 1s", addClick: 0, addCps: 0, mult: 1, action: "autoclick" },
+    { id: "u5", icon: "📺", name: "Bouncing B&M Logo", cost: 55, sub: "DVD logo (+25 per bounce)", addClick: 0, addCps: 0, mult: 1, widget: "dvd" },
+    { id: "u6", icon: "🎢", name: "Front-Row POV Box", cost: 85, sub: "Top-left live coaster POV", addClick: 2, addCps: 6, mult: 1, widget: "pov" },
+    { id: "u7", icon: "🏆", name: "Achievements Shelf", cost: 125, sub: "Top-right trophy tracker", addClick: 0, addCps: 5, mult: 1, widget: "ach" },
+    { id: "u8", icon: "🎡", name: "Spinning Ferris Toy", cost: 180, sub: "Clickable wheel on left edge", addClick: 3, addCps: 8, mult: 1, widget: "wheel" },
+    { id: "u9", icon: "💷", name: "Fast-Track Ticker", cost: 250, sub: "Bottom-right £ cash counter", addClick: 3, addCps: 12, mult: 1, widget: "cash" },
+    { id: "u10", icon: "🛑", name: "Block Zone Game", cost: 340, sub: "Bottom-left brake mini-game", addClick: 0, addCps: 15, mult: 1, widget: "block" },
+    { id: "u11", icon: "📸", name: "Camera Flash Effect", cost: 460, sub: "Random on-ride photo flashes", addClick: 5, addCps: 20, mult: 1 },
+    { id: "u12", icon: "📰", name: "Breaking News Bar", cost: 620, sub: "Bottom coaster news ticker", addClick: 0, addCps: 25, mult: 1, widget: "news" },
+    { id: "u13", icon: "🚀", name: "128mph Launch Button", cost: 850, sub: "Adds red Hydraulic Launch btn", addClick: 8, addCps: 30, mult: 1, widget: "launch" },
+    { id: "u14", icon: "🌙", name: "Night-Ride Mode", cost: 1150, sub: "Unlocks 2x Neon Dark Mode", addClick: 0, addCps: 40, mult: 1, widget: "night" },
+    { id: "u15", icon: "🌧️", name: "Rain & Mist Effect", cost: 1550, sub: "Unlocks live rain weather toggle", addClick: 12, addCps: 50, mult: 1, widget: "rain" },
+    { id: "u16", icon: "⚡", name: "Faster Auto-Clicker", cost: 2100, sub: "Auto-clicks 2x per second!", addClick: 15, addCps: 65, mult: 1 },
+    { id: "u17", icon: "🔊", name: "Station Dispatch Bell", cost: 2800, sub: "1.5x Global Stimulation", addClick: 20, addCps: 85, mult: 1.5 },
+    { id: "u18", icon: "🌀", name: "Zero-G Screen Shake", cost: 3700, sub: "+120 Credits/sec", addClick: 28, addCps: 120, mult: 1 },
+    { id: "u19", icon: "🎟️", name: "VIP Fast-Track Stamp", cost: 4900, sub: "+165 Credits/sec", addClick: 38, addCps: 165, mult: 1 },
+    { id: "u20", icon: "🔥", name: "Fireball Flame Effect", cost: 6400, sub: "1.5x Global Stimulation", addClick: 50, addCps: 220, mult: 1.5 },
+    { id: "u21", icon: "🧲", name: "LSM Fin Hum Audio", cost: 8400, sub: "+310 Credits/sec", addClick: 65, addCps: 310, mult: 1 },
+    { id: "u22", icon: "💨", name: "Fog Tunnel Mist", cost: 11000, sub: "+420 Credits/sec", addClick: 85, addCps: 420, mult: 1 },
+    { id: "u23", icon: "🎯", name: "Dual-Loading Gates", cost: 14500, sub: "+560 Credits/sec", addClick: 115, addCps: 560, mult: 1 },
+    { id: "u24", icon: "🌈", name: "Rainbow Track Glow", cost: 19000, sub: "2x Global Stimulation", addClick: 150, addCps: 740, mult: 2 },
+    { id: "u25", icon: "⏱️", name: "12-Second Dispatch", cost: 25000, sub: "+980 Credits/sec", addClick: 200, addCps: 980, mult: 1 },
+    { id: "u26", icon: "🎆", name: "Fireworks Finale", cost: 33000, sub: "Launches sky fireworks!", addClick: 260, addCps: 1300, mult: 1, widget: "fireworks" },
+    { id: "u27", icon: "📡", name: "Live Queue Telemetry", cost: 43000, sub: "+1,750 Credits/sec", addClick: 340, addCps: 1750, mult: 1 },
+    { id: "u28", icon: "🔋", name: "Capacitor Overcharge", cost: 56000, sub: "+2,300 Credits/sec", addClick: 450, addCps: 2300, mult: 1 },
+    { id: "u29", icon: "💎", name: "Golden Lap Bars", cost: 74000, sub: "2x Global Stimulation", addClick: 600, addCps: 3100, mult: 2 },
+    { id: "u30", icon: "🎺", name: "Midway Parade Music", cost: 96000, sub: "+4,200 Credits/sec", addClick: 800, addCps: 4200, mult: 1 },
+    { id: "u31", icon: "📸", name: "4K On-Ride Video", cost: 125000, sub: "+5,600 Credits/sec", addClick: 1050, addCps: 5600, mult: 1 },
+    { id: "u32", icon: "🌟", name: "Airtime Ejector Boost", cost: 165000, sub: "+7,500 Credits/sec", addClick: 1400, addCps: 7500, mult: 1 },
+    { id: "u33", icon: "⚙️", name: "Zero-Trim Overdrive", cost: 215000, sub: "2x Global Stimulation", addClick: 1850, addCps: 9800, mult: 2 },
+    { id: "u34", icon: "🛸", name: "Zero-G Roll Visualizer", cost: 280000, sub: "+13,000 Credits/sec", addClick: 2450, addCps: 13000, mult: 1 },
+    { id: "u35", icon: "🎪", name: "Festival Lights Mode", cost: 365000, sub: "+17,500 Credits/sec", addClick: 3200, addCps: 17500, mult: 1 },
+    { id: "u36", icon: "🧭", name: "Front-Row Priority", cost: 480000, sub: "+23,000 Credits/sec", addClick: 4200, addCps: 23000, mult: 1 },
+    { id: "u37", icon: "⚡", name: "Quad-LSM Booster", cost: 630000, sub: "2x Global Stimulation", addClick: 5500, addCps: 31000, mult: 2 },
+    { id: "u38", icon: "🛰️", name: "Satellite Park Radar", cost: 820000, sub: "+42,000 Credits/sec", addClick: 7200, addCps: 42000, mult: 1 },
+    { id: "u39", icon: "🎇", name: "Laser Light Show", cost: 1080000, sub: "+56,000 Credits/sec", addClick: 9500, addCps: 56000, mult: 1 },
+    { id: "u40", icon: "🕹️", name: "Turbo Auto-Clicker", cost: 1420000, sub: "Auto-clicks 4x per second!", addClick: 12500, addCps: 75000, mult: 1 },
+    { id: "u41", icon: "🌊", name: "Splashdown Wave FX", cost: 1850000, sub: "+98,000 Credits/sec", addClick: 16500, addCps: 98000, mult: 1 },
+    { id: "u42", icon: "🧬", name: "Quantum Block Zones", cost: 2450000, sub: "2x Global Stimulation", addClick: 22000, addCps: 130000, mult: 2 },
+    { id: "u43", icon: "🚄", name: "Maglev Launch Coils", cost: 3200000, sub: "+175,000 Credits/sec", addClick: 29000, addCps: 175000, mult: 1 },
+    { id: "u44", icon: "🌌", name: "Cosmic Night Sky", cost: 4200000, sub: "+235,000 Credits/sec", addClick: 38000, addCps: 235000, mult: 1 },
+    { id: "u45", icon: "🔮", name: "Hologram Station", cost: 5500000, sub: "+315,000 Credits/sec", addClick: 50000, addCps: 315000, mult: 1 },
+    { id: "u46", icon: "🌠", name: "Meteor Shower FX", cost: 7200000, sub: "2x Global Stimulation", addClick: 66000, addCps: 420000, mult: 2 },
+    { id: "u47", icon: "⚛️", name: "Fusion Drive Train", cost: 9500000, sub: "+560,000 Credits/sec", addClick: 88000, addCps: 560000, mult: 1 },
+    { id: "u48", icon: "🪐", name: "Orbital Lift Hill", cost: 12500000, sub: "+750,000 Credits/sec", addClick: 115000, addCps: 750000, mult: 1 },
+    { id: "u49", icon: "🌟", name: "Hyper-Stimulation", cost: 16500000, sub: "+1.0M Credits/sec", addClick: 155000, addCps: 1000000, mult: 1 },
+    { id: "u50", icon: "💥", name: "Sonic Boom Dispatch", cost: 22000000, sub: "3x Global Stimulation", addClick: 210000, addCps: 1400000, mult: 3 },
+    { id: "u51", icon: "♾️", name: "Infinite Airtime Loop", cost: 30000000, sub: "+2.0M Credits/sec", addClick: 290000, addCps: 2000000, mult: 1 },
+    { id: "u52", icon: "🏁", name: "MAXIMUM STIMULATION", cost: 50000000, sub: "Ultimate 10x Overdrive!", addClick: 1000000, addCps: 5000000, mult: 10 }
   ];
   const boughtSet = new Set();
 
   const ACHIEVEMENTS = [
     { name: "First Dispatch", check: () => totalClicks >= 1 },
-    { name: "100 Credits", check: () => credits >= 100 },
-    { name: "DVD Corner Hunter", check: () => boughtSet.has("u3") },
-    { name: "Front-Row Rider", check: () => boughtSet.has("u5") },
+    { name: "Unlocked Color", check: () => boughtSet.has("u1") },
+    { name: "Auto-Clicker Active", check: () => boughtSet.has("u4") },
+    { name: "DVD Logo Hunter", check: () => boughtSet.has("u5") },
+    { name: "Front-Row Rider", check: () => boughtSet.has("u6") },
     { name: "1,000 Credits", check: () => credits >= 1000 },
-    { name: "128 MPH Club", check: () => boughtSet.has("u12") },
-    { name: "Night-Ride Enthusiast", check: () => nightMode },
+    { name: "128 MPH Club", check: () => boughtSet.has("u13") },
+    { name: "Night-Ride Ops", check: () => nightMode },
     { name: "10,000 Credits", check: () => credits >= 10000 },
-    { name: "25 Unlocks Owned", check: () => boughtSet.size >= 25 },
-    { name: "100,000 Credits", check: () => credits >= 100000 },
+    { name: "25 Unlocks Done", check: () => boughtSet.size >= 25 },
     { name: "1 Million Credits", check: () => credits >= 1000000 },
-    { name: "All 54 Unlocked!", check: () => boughtSet.size >= 54 }
+    { name: "All 52 Unlocked!", check: () => boughtSet.size >= 52 }
   ];
   const unlockedAch = new Set();
+
+  // Cache the 3 square DOM elements so they NEVER flash on passive updates!
+  let currentSlotIds = ["", "", ""];
+  const slotEls = [];
+
+  function initSquareSlots() {
+    const grid = document.getElementById("squaresGrid");
+    grid.innerHTML = "";
+    for (let i = 0; i < 3; i++) {
+      const div = document.createElement("div");
+      div.className = "sq-tile locked";
+      div.innerHTML = '<div class="sq-icon"></div><div class="sq-title"></div><div class="sq-cost"></div><div class="sq-sub"></div>';
+      div.onclick = () => {
+        if (currentSlotIds[i]) buyUnlock(currentSlotIds[i]);
+      };
+      grid.appendChild(div);
+      slotEls.push(div);
+    }
+  }
+
+  function syncSquareSlots() {
+    const remaining = UNLOCKS.filter(u => !boughtSet.has(u.id)).slice(0, 3);
+    for (let i = 0; i < 3; i++) {
+      const u = remaining[i];
+      const el = slotEls[i];
+      if (!u) {
+        el.style.display = "none";
+        currentSlotIds[i] = "";
+        continue;
+      }
+      el.style.display = "flex";
+      const canBuy = credits >= u.cost;
+      el.classList.toggle("locked", !canBuy);
+
+      // Only re-trigger entrance animation when a NEW unlock enters this slot!
+      if (currentSlotIds[i] !== u.id) {
+        currentSlotIds[i] = u.id;
+        el.querySelector(".sq-icon").textContent = u.icon;
+        el.querySelector(".sq-title").textContent = u.name;
+        el.querySelector(".sq-cost").textContent = u.cost.toLocaleString();
+        el.querySelector(".sq-sub").textContent = u.sub;
+        el.style.animation = "none";
+        void el.offsetWidth;
+        el.style.animation = "sqAppear 0.28s cubic-bezier(0.34, 1.56, 0.64, 1)";
+      }
+    }
+  }
 
   function toggleSound() {
     soundOn = !soundOn;
@@ -476,15 +568,15 @@
       const o = ctx.createOscillator(), g = ctx.createGain();
       if (type === "clack") {
         o.type = "square";
-        o.frequency.setValueAtTime(185 + Math.random() * 60, now);
-        o.frequency.exponentialRampToValueAtTime(72, now + 0.045);
-        g.gain.setValueAtTime(0.13, now);
+        o.frequency.setValueAtTime(185 + Math.random() * 55, now);
+        o.frequency.exponentialRampToValueAtTime(75, now + 0.045);
+        g.gain.setValueAtTime(0.12, now);
         g.gain.exponentialRampToValueAtTime(0.001, now + 0.05);
         o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.055);
       } else if (type === "buy") {
         o.type = "triangle";
         o.frequency.setValueAtTime(540, now);
-        o.frequency.setValueAtTime(810, now + 0.065);
+        o.frequency.setValueAtTime(820, now + 0.065);
         g.gain.setValueAtTime(0.14, now);
         g.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
         o.connect(g); g.connect(ctx.destination); o.start(now); o.stop(now + 0.24);
@@ -508,12 +600,11 @@
   function getClickGain() {
     let base = 1;
     UNLOCKS.forEach(u => { if (boughtSet.has(u.id)) base += u.addClick; });
-    const cMult = boughtSet.has("u8") ? combo : 1;
-    return Math.round(base * getGlobalMult() * cMult);
+    return Math.round(base * getGlobalMult());
   }
 
   function getCpsGain() {
-    let base = 0;
+    let base = rainOn ? 50 : 0;
     UNLOCKS.forEach(u => { if (boughtSet.has(u.id)) base += u.addCps; });
     return Math.round(base * getGlobalMult());
   }
@@ -529,28 +620,36 @@
     setTimeout(() => el.remove(), 860);
   }
 
-  function clickDispatch(e) {
-    const now = performance.now();
-    if (boughtSet.has("u8")) {
-      if (now - lastClickTime < 450) combo = Math.min(3.0, Number((combo + 0.1).toFixed(1)));
-      else combo = 1.0;
-    }
-    lastClickTime = now;
-
+  function performDispatch(x, y, isManual) {
     const gain = getClickGain();
     credits += gain;
-    totalClicks++;
-    if (boughtSet.has("u1")) playSfx("clack");
+    if (isManual) totalClicks++;
 
+    if (boughtSet.has("u3")) playSfx("clack");
     const el = document.getElementById("creditCounter");
     el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop");
     setTimeout(() => el.classList.remove("pop"), 85);
 
+    if (boughtSet.has("u2")) {
+      floatText(x, y, "+" + gain.toLocaleString(), "var(--cyan)");
+    }
+    if (boughtSet.has("u26")) spawnFirework(x, y);
+    updateUI();
+  }
+
+  // Enforces 500ms (0.5s) anti-autoclicker cooldown on manual clicks!
+  function clickDispatch(e) {
+    const now = performance.now();
+    if (now - lastManualClick < CLICK_COOLDOWN_MS) return;
+    lastManualClick = now;
+
+    const btn = document.getElementById("mainClickBtn");
+    btn.classList.add("cooling");
+    setTimeout(() => btn.classList.remove("cooling"), CLICK_COOLDOWN_MS);
+
     const cx = e && e.clientX ? e.clientX - 20 : window.innerWidth / 2;
     const cy = e && e.clientY ? e.clientY - 24 : 240;
-    floatText(cx, cy, "+" + gain.toLocaleString(), "var(--cyan)");
-    if (boughtSet.has("u30")) spawnFirework(cx, cy);
-    updateUI();
+    performDispatch(cx, cy, true);
   }
 
   function buyUnlock(id) {
@@ -560,6 +659,8 @@
     boughtSet.add(id);
     playSfx("buy");
 
+    if (u.action === "color") document.body.classList.add("has-color");
+    if (u.action === "autoclick") document.getElementById("autoPill").style.display = "inline-block";
     if (u.widget === "dvd") document.getElementById("dvdLogo").style.display = "flex";
     if (u.widget === "pov") {
       document.getElementById("widgetPov").style.display = "block";
@@ -571,11 +672,13 @@
       }
     }
     if (u.widget === "ach") document.getElementById("widgetAch").style.display = "block";
+    if (u.widget === "wheel") document.getElementById("widgetWheel").style.display = "block";
     if (u.widget === "cash") document.getElementById("widgetCash").style.display = "block";
     if (u.widget === "block") document.getElementById("widgetBlock").style.display = "block";
     if (u.widget === "news") document.getElementById("newsTickerWrap").style.display = "flex";
     if (u.widget === "launch") document.getElementById("launchBtn").style.display = "inline-block";
     if (u.widget === "night") document.getElementById("nightBtn").style.display = "inline-block";
+    if (u.widget === "rain") document.getElementById("rainBtn").style.display = "inline-block";
     if (u.widget === "fireworks") {
       for (let i = 0; i < 6; i++) spawnFirework(Math.random() * window.innerWidth, Math.random() * 260);
     }
@@ -586,7 +689,15 @@
     const b = Math.round(65 * getGlobalMult());
     credits += b;
     playSfx("buy");
-    floatText(dvdX + 15, dvdY, "+" + b + " LOGO!", "#fbbf24");
+    floatText(dvdX + 15, dvdY, "+" + b + " LOGO!", "var(--gold)");
+    updateUI();
+  }
+
+  function spinWheelBonus() {
+    const b = Math.round((40 + getClickGain() * 2) * getGlobalMult());
+    credits += b;
+    playSfx("buy");
+    floatText(45, window.innerHeight / 2 - 40, "🎡 +" + b.toLocaleString(), "var(--cyan)");
     updateUI();
   }
 
@@ -607,7 +718,7 @@
       credits += b;
       playSfx("buy");
       document.getElementById("bzMsg").textContent = "CLEARED! +" + b;
-      floatText(120, window.innerHeight - 110, "+" + b + " BLOCK!", "#22c55e");
+      floatText(120, window.innerHeight - 110, "+" + b + " BLOCK!", "var(--green)");
     } else {
       document.getElementById("bzMsg").textContent = "Missed!";
       playSfx("clack");
@@ -618,47 +729,34 @@
   function toggleNightMode() {
     nightMode = !nightMode;
     document.body.classList.toggle("night-ride", nightMode);
-    document.getElementById("nightBtn").textContent = nightMode ? "☀️ Day Ops" : "🌙 Toggle Night-Ride (2x)";
+    document.getElementById("nightBtn").textContent = nightMode ? "☀️ Day Ops" : "🌙 Night-Ride Mode (2x)";
+    updateUI();
+  }
+
+  function toggleRain() {
+    rainOn = !rainOn;
+    document.getElementById("rainBtn").textContent = rainOn ? "☀️ Stop Rain" : "🌧️ Rain ASMR (+50/s)";
     updateUI();
   }
 
   function spawnFirework(x, y) {
     const cols = ["#f43f5e", "#38bdf8", "#fbbf24", "#22c55e", "#a855f7"];
     const c = cols[Math.floor(Math.random() * cols.length)];
-    for (let i = 0; i < 24; i++) {
-      const a = (Math.PI * 2 * i) / 24, s = 1.5 + Math.random() * 3.4;
+    for (let i = 0; i < 22; i++) {
+      const a = (Math.PI * 2 * i) / 22, s = 1.5 + Math.random() * 3.2;
       particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s, life: 1, color: c });
     }
   }
 
   function resetAll() {
-    credits = 0; totalClicks = 0; parkCash = 0; photos = 0; nightMode = false; combo = 1.0;
+    credits = 0; totalClicks = 0; parkCash = 0; photos = 0; nightMode = false; rainOn = false;
     boughtSet.clear(); unlockedAch.clear();
-    document.body.classList.remove("night-ride");
-    ["dvdLogo","widgetPov","widgetAch","widgetBlock","widgetCash","newsTickerWrap","launchBtn","nightBtn"].forEach(id => {
+    currentSlotIds = ["", "", ""];
+    document.body.classList.remove("has-color", "night-ride");
+    ["dvdLogo","widgetPov","widgetWheel","widgetAch","widgetBlock","widgetCash","newsTickerWrap","launchBtn","nightBtn","rainBtn","autoPill"].forEach(id => {
       document.getElementById(id).style.display = "none";
     });
     updateUI();
-  }
-
-  // Render ONLY the next 6 unbought square tiles (they disappear after buying and reveal slower!)
-  function renderSquareTiles() {
-    const remaining = UNLOCKS.filter(u => !boughtSet.has(u.id));
-    const visible = remaining.slice(0, 6);
-    const grid = document.getElementById("squaresGrid");
-    if (!visible.length) {
-      grid.innerHTML = '<div style="grid-column:1/-1;font-weight:900;color:var(--gold);padding:1rem;">🏆 ALL 54 COASTER UNLOCKS COMPLETE!</div>';
-      return;
-    }
-    grid.innerHTML = visible.map(u => {
-      const canBuy = credits >= u.cost;
-      return '<div class="sq-tile ' + (canBuy ? '' : 'locked') + '" onclick="buyUnlock(\'' + u.id + '\')">' +
-        '<div class="sq-icon">' + u.icon + '</div>' +
-        '<div class="sq-title">' + u.name + '</div>' +
-        '<div class="sq-cost">' + u.cost.toLocaleString() + '</div>' +
-        '<div class="sq-sub">' + u.sub + '</div>' +
-      '</div>';
-    }).join("");
   }
 
   function renderAchievements() {
@@ -668,68 +766,90 @@
         playSfx("buy");
       }
     });
+    if (!boughtSet.has("u7")) return;
     document.getElementById("achCounter").textContent = unlockedAch.size + " / " + ACHIEVEMENTS.length;
     document.getElementById("achList").innerHTML = ACHIEVEMENTS.map((a, i) => {
       const ok = unlockedAch.has(i);
-      return '<div class="ach-item ' + (ok ? 'done' : 'todo') + '"><span>' + (ok ? '✅ ' : '🔒 ') + a.name + '</span></div>';
+      return '<div class="ach-item ' + (ok ? 'done' : 'todo') + '">' + (ok ? '✅ ' : '🔒 ') + a.name + '</div>';
     }).join("");
   }
 
   function updateUI() {
     document.getElementById("creditCounter").textContent = Math.floor(credits).toLocaleString();
     document.getElementById("unlockCountTag").textContent = boughtSet.size + " / " + UNLOCKS.length;
-    document.getElementById("mainClickBtn").textContent = "Dispatch Train (+" + getClickGain().toLocaleString() + ")";
+    document.getElementById("mainBtnText").textContent = "Dispatch Train (+" + getClickGain().toLocaleString() + ")";
 
     const cps = getCpsGain();
     const mult = getGlobalMult();
-    if (cps > 0 || mult > 1 || boughtSet.has("u8")) {
+    if (cps > 0 || mult > 1 || boughtSet.has("u4")) {
       document.getElementById("statsStrip").style.display = "flex";
       document.getElementById("cpsPill").textContent = "+" + cps.toLocaleString() + " / sec";
       document.getElementById("multPill").textContent = mult.toFixed(1).replace(/\.0$/, "") + "x Mult";
-      document.getElementById("comboPill").textContent = "Combo: " + combo.toFixed(1) + "x";
     }
 
-    if (boughtSet.has("u7")) {
+    if (boughtSet.has("u9")) {
       document.getElementById("cashDisplay").textContent = "Fast-Track Cash: £" + Math.floor(parkCash).toLocaleString();
       document.getElementById("photoDisplay").textContent = "On-Ride Photos: " + photos;
     }
 
-    if (boughtSet.has("u12")) {
+    if (boughtSet.has("u13")) {
       const lb = document.getElementById("launchBtn");
       lb.disabled = launchCharge < 100;
       lb.textContent = launchCharge >= 100 ? "🚀 128 MPH LAUNCH" : "Charging " + Math.floor(launchCharge) + "%";
     }
 
     renderAchievements();
-    renderSquareTiles();
+    syncSquareSlots();
   }
 
+  // 250ms Tick: Auto-Clicker Crew + Passive Credits + Camera Flashes
+  let subTick = 0;
   setInterval(() => {
-    const cps = getCpsGain();
-    if (cps > 0) credits += cps;
-    if (boughtSet.has("u7")) parkCash += 65 * getGlobalMult();
-    if (boughtSet.has("u12") && launchCharge < 100) launchCharge = Math.min(100, launchCharge + 12);
-    if (boughtSet.has("u8") && performance.now() - lastClickTime > 600 && combo > 1.0) {
-      combo = Math.max(1.0, Number((combo - 0.2).toFixed(1)));
+    subTick = (subTick + 1) % 4;
+
+    // Auto-Clicker Button Upgrade (1x/sec at u4, 2x/sec at u16, 4x/sec at u40)
+    if (boughtSet.has("u4")) {
+      const autoFreq = boughtSet.has("u40") ? 1 : boughtSet.has("u16") ? 2 : 4;
+      if (subTick % autoFreq === 0) {
+        const rect = document.getElementById("mainClickBtn").getBoundingClientRect();
+        performDispatch(rect.left + rect.width / 2 - 18, rect.top - 10, false);
+      }
     }
-    if (boughtSet.has("u10") && Math.random() < 0.14) {
-      const flash = document.getElementById("cameraFlash");
-      flash.style.opacity = "0.7";
-      setTimeout(() => { flash.style.opacity = "0"; }, 85);
-      photos++;
-      const b = Math.round(120 * getGlobalMult());
-      credits += b;
-      floatText(window.innerWidth * 0.72, 130, "📸 +" + b + " PHOTO!", "#fbbf24");
+
+    // Every 1.0 second (subTick === 0)
+    if (subTick === 0) {
+      const cps = getCpsGain();
+      if (cps > 0) credits += cps;
+      if (boughtSet.has("u9")) parkCash += 65 * getGlobalMult();
+      if (boughtSet.has("u13") && launchCharge < 100) launchCharge = Math.min(100, launchCharge + 12);
+      if (boughtSet.has("u11") && Math.random() < 0.14) {
+        const flash = document.getElementById("cameraFlash");
+        flash.style.opacity = "0.7";
+        setTimeout(() => { flash.style.opacity = "0"; }, 85);
+        photos++;
+        const b = Math.round(120 * getGlobalMult());
+        credits += b;
+        floatText(window.innerWidth * 0.72, 130, "📸 +" + b + " PHOTO!", "var(--gold)");
+      }
+      if (boughtSet.has("u26") && Math.random() < 0.5) {
+        spawnFirework(Math.random() * window.innerWidth, Math.random() * 260);
+      }
+      updateUI();
     }
-    if (boughtSet.has("u30") && Math.random() < 0.5) {
-      spawnFirework(Math.random() * window.innerWidth, Math.random() * 260);
-    }
-    updateUI();
-  }, 1000);
+  }, 250);
 
   function animLoop() {
-    // Bouncing Logo
-    if (boughtSet.has("u3")) {
+    // 500ms Anti-Autoclicker Cooldown Visual Bar
+    const elapsed = performance.now() - lastManualClick;
+    const cdBar = document.getElementById("cooldownBar");
+    if (elapsed < CLICK_COOLDOWN_MS) {
+      cdBar.style.width = (100 - (elapsed / CLICK_COOLDOWN_MS) * 100) + "%";
+    } else {
+      cdBar.style.width = "0%";
+    }
+
+    // Bouncing Manufacturer Logo
+    if (boughtSet.has("u5")) {
       const logo = document.getElementById("dvdLogo");
       const mx = window.innerWidth - 112, my = window.innerHeight - 54;
       dvdX += dvdVx; dvdY += dvdVy;
@@ -738,7 +858,7 @@
       if (dvdY <= 0 || dvdY >= my) { dvdVy *= -1; dvdY = Math.max(0, Math.min(my, dvdY)); bounce = true; }
       if (bounce) {
         brandIdx = (brandIdx + 1) % BRANDS.length;
-        logo.style.background = BRANDS[brandIdx].bg;
+        logo.style.background = boughtSet.has("u1") ? BRANDS[brandIdx].bg : "#111111";
         document.getElementById("dvdBrand").textContent = BRANDS[brandIdx].short;
         logo.querySelector("span").textContent = BRANDS[brandIdx].full;
         credits += Math.round(25 * getGlobalMult());
@@ -746,8 +866,8 @@
       logo.style.left = dvdX + "px"; logo.style.top = dvdY + "px";
     }
 
-    // Wireframe POV (when no real video URL is set yet)
-    if (boughtSet.has("u5") && !POV_VIDEO_URL) {
+    // Wireframe POV
+    if (boughtSet.has("u6") && !POV_VIDEO_URL) {
       const pc = document.getElementById("povCanvas");
       const ctx = pc.getContext("2d");
       const w = pc.width = 228, h = pc.height = 118;
@@ -773,20 +893,34 @@
     }
 
     // Block Zone Car
-    if (boughtSet.has("u9")) {
+    if (boughtSet.has("u10")) {
       bzPos += bzDir * 1.25;
       if (bzPos >= 91) { bzPos = 91; bzDir = -1; }
       if (bzPos <= 0) { bzPos = 0; bzDir = 1; }
       document.getElementById("bzCar").style.left = bzPos + "%";
     }
 
-    // Fireworks Canvas
+    // FX Canvas (Fireworks + Rain)
     const fc = document.getElementById("fxCanvas");
     if (fc.width !== window.innerWidth || fc.height !== window.innerHeight) {
       fc.width = window.innerWidth; fc.height = window.innerHeight;
     }
     const fctx = fc.getContext("2d");
     fctx.clearRect(0, 0, fc.width, fc.height);
+
+    if (rainOn) {
+      fctx.strokeStyle = "rgba(56, 189, 248, 0.35)";
+      fctx.lineWidth = 1.5;
+      fctx.beginPath();
+      raindrops.forEach(r => {
+        r.y += r.vy;
+        if (r.y > fc.height) { r.y = -10; r.x = Math.random() * fc.width; }
+        fctx.moveTo(r.x, r.y);
+        fctx.lineTo(r.x - 1.5, r.y + 10);
+      });
+      fctx.stroke();
+    }
+
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
       p.x += p.vx; p.y += p.vy; p.vy += 0.06; p.life -= 0.018;
@@ -800,6 +934,7 @@
     requestAnimationFrame(animLoop);
   }
 
+  initSquareSlots();
   updateUI();
   requestAnimationFrame(animLoop);
 </script>
