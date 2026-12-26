@@ -20,7 +20,6 @@
       --green: #111111;
       --gold: #111111;
     }
-    /* Unlocked when "Add Color" is purchased */
     body.has-color {
       --accent: #e11d48;
       --cyan: #0284c7;
@@ -83,7 +82,6 @@
     }
     .pill-btn:hover { border-color: var(--text); }
 
-    /* Centered Neal.fun Stage */
     .center-stage {
       position: relative;
       z-index: 30;
@@ -124,7 +122,6 @@
       font-variant-numeric: tabular-nums;
     }
 
-    /* Main Dispatch Button with 500ms Anti-Autoclicker Cooldown Fill */
     .btn-cluster {
       margin: 1.45rem 0 1.35rem;
       display: flex;
@@ -175,7 +172,6 @@
     }
     .launch-btn:disabled { opacity: 0.45; cursor: not-allowed; }
 
-    /* Only 3 Square Upgrade Tiles Shown at Once (Zero Flashing!) */
     .squares-grid {
       width: 100%;
       display: grid;
@@ -206,7 +202,6 @@
     .sq-cost { font-size: 0.74rem; font-weight: 900; color: var(--green); font-variant-numeric: tabular-nums; }
     .sq-sub { font-size: 0.63rem; color: var(--muted); margin-top: 0.16rem; line-height: 1.2; }
 
-    /* Screen-Corner & Edge Toys */
     .edge-widget {
       display: none;
       position: fixed;
@@ -233,7 +228,6 @@
 
     #widgetCash { bottom: 42px; right: 14px; width: 235px; }
 
-    /* Spinning Ferris / Coaster Wheel Toy (Middle-Left Edge) */
     #widgetWheel {
       display: none;
       position: fixed;
@@ -247,12 +241,12 @@
       padding: 0.65rem;
       text-align: center;
       box-shadow: 0 8px 22px rgba(0,0,0,0.12);
+      cursor: pointer;
     }
     .spin-wheel {
       font-size: 2.6rem;
       display: inline-block;
       animation: spinSlow 5s linear infinite;
-      cursor: pointer;
     }
     @keyframes spinSlow { 100% { transform: rotate(360deg); } }
 
@@ -317,7 +311,7 @@
   <canvas id="fxCanvas"></canvas>
   <div id="cameraFlash"></div>
 
-  <div id="dvdLogo" onclick="bonusDvdClick()">
+  <div id="dvdLogo" onmousedown="bonusDvdClick()">
     <strong id="dvdBrand">B&amp;M</strong>
     <span>BOLLIGER &amp; MABILLARD</span>
   </div>
@@ -330,7 +324,6 @@
     </div>
   </div>
 
-  <!-- Top-Left: Front-Row POV Screen (Drop real .mp4 URL in POV_VIDEO_URL later) -->
   <div class="edge-widget" id="widgetPov">
     <div style="display:flex;justify-content:space-between;font-size:0.74rem;font-weight:900;margin-bottom:0.35rem;">
       <span>🎢 FRONT-ROW POV</span>
@@ -340,13 +333,11 @@
     <video id="povVideo" style="display:none;" autoplay loop muted playsinline></video>
   </div>
 
-  <!-- Middle-Left: Spinning Ferris Wheel Click Toy -->
-  <div id="widgetWheel" onclick="spinWheelBonus()">
+  <div id="widgetWheel" onmousedown="spinWheelBonus()">
     <div class="spin-wheel">🎡</div>
     <div style="font-size:0.68rem;font-weight:800;margin-top:0.2rem;">Click to Spin!</div>
   </div>
 
-  <!-- Top-Right: Achievements Shelf -->
   <div class="edge-widget" id="widgetAch">
     <div style="display:flex;justify-content:space-between;font-size:0.74rem;font-weight:900;">
       <span>🏆 ACHIEVEMENTS</span>
@@ -355,7 +346,6 @@
     <div id="achList"></div>
   </div>
 
-  <!-- Bottom-Left: Block Zone Brake Mini-Game -->
   <div class="edge-widget" id="widgetBlock">
     <div style="display:flex;justify-content:space-between;font-size:0.74rem;font-weight:900;">
       <span>🛑 BLOCK ZONE BRAKE</span>
@@ -365,10 +355,9 @@
       <div class="bz-green"></div>
       <div class="bz-car" id="bzCar"></div>
     </div>
-    <div style="font-size:0.68rem;color:var(--muted);margin-top:0.3rem;">Hit green block zone for <strong>+500 Credits</strong></div>
+    <div style="font-size:0.68rem;color:var(--muted);margin-top:0.3rem;">Clear the block brake for <strong>+500 Credits</strong></div>
   </div>
 
-  <!-- Bottom-Right: Park Cash Ticker, Photo Booth & Night/Rain Toggles -->
   <div class="edge-widget" id="widgetCash">
     <div style="font-size:0.74rem;font-weight:900;margin-bottom:0.3rem;">💷 RESORT OPS &amp; EFFECTS</div>
     <div style="font-size:0.84rem;font-weight:900;color:var(--green);margin-bottom:0.25rem;" id="cashDisplay">Fast-Track Cash: £0</div>
@@ -377,7 +366,6 @@
     <button class="pill-btn" style="width:100%;font-size:0.72rem;display:none;" id="rainBtn" onclick="toggleRain()">🌧️ Rain ASMR (+50/s)</button>
   </div>
 
-  <!-- Centered Main Stage -->
   <main class="center-stage">
     <div class="credit-counter" id="creditCounter">0</div>
     <div class="credit-label">Coaster Credits &bull; <span id="unlockCountTag">0 / 52</span> Unlocked</div>
@@ -396,7 +384,6 @@
       <button class="launch-btn" id="launchBtn" onclick="fireLaunch()">🚀 128 MPH LAUNCH</button>
     </div>
 
-    <!-- Only 3 Square Upgrade Tiles Visible at Once -->
     <div class="squares-grid" id="squaresGrid"></div>
   </main>
 
@@ -420,9 +407,10 @@
   let povPhase = 0;
   let bzPos = 0, bzDir = 1;
 
-  // 500ms Anti-Autoclicker Cooldown State
-  const CLICK_COOLDOWN_MS = 500;
+  // 0.25s (250ms) Anti-Autoclicker Cooldown on ALL Spammable Controls
+  const CLICK_COOLDOWN_MS = 250;
   let lastManualClick = 0;
+  let lastToyClick = 0;
 
   const BRANDS = [
     { short: "B&M", full: "BOLLIGER & MABILLARD", bg: "#0284c7" },
@@ -435,7 +423,6 @@
   const particles = [];
   const raindrops = Array.from({ length: 65 }, () => ({ x: Math.random() * 1400, y: Math.random() * 900, vy: 5 + Math.random() * 4 }));
 
-  // 52 Sensory, UI & Stimulation Unlocks (Neal.fun Style — Square tiles disappear when bought!)
   const UNLOCKS = [
     { id: "u1", icon: "🎨", name: "Add Color", cost: 5, sub: "Unlocks vibrant theme colors", addClick: 1, addCps: 0, mult: 1, action: "color" },
     { id: "u2", icon: "✨", name: "Floating Numbers", cost: 12, sub: "Pop-up +Credits on click", addClick: 1, addCps: 0, mult: 1 },
@@ -508,7 +495,6 @@
   ];
   const unlockedAch = new Set();
 
-  // Cache the 3 square DOM elements so they NEVER flash on passive updates!
   let currentSlotIds = ["", "", ""];
   const slotEls = [];
 
@@ -541,7 +527,6 @@
       const canBuy = credits >= u.cost;
       el.classList.toggle("locked", !canBuy);
 
-      // Only re-trigger entrance animation when a NEW unlock enters this slot!
       if (currentSlotIds[i] !== u.id) {
         currentSlotIds[i] = u.id;
         el.querySelector(".sq-icon").textContent = u.icon;
@@ -637,7 +622,7 @@
     updateUI();
   }
 
-  // Enforces 500ms (0.5s) anti-autoclicker cooldown on manual clicks!
+  // Enforces 0.25s (250ms) anti-autoclicker cooldown on manual clicks
   function clickDispatch(e) {
     const now = performance.now();
     if (now - lastManualClick < CLICK_COOLDOWN_MS) return;
@@ -650,6 +635,14 @@
     const cx = e && e.clientX ? e.clientX - 20 : window.innerWidth / 2;
     const cy = e && e.clientY ? e.clientY - 24 : 240;
     performDispatch(cx, cy, true);
+  }
+
+  // Enforces 0.25s (250ms) anti-autoclicker cooldown on all interactive toys
+  function canClickToy() {
+    const now = performance.now();
+    if (now - lastToyClick < CLICK_COOLDOWN_MS) return false;
+    lastToyClick = now;
+    return true;
   }
 
   function buyUnlock(id) {
@@ -686,6 +679,7 @@
   }
 
   function bonusDvdClick() {
+    if (!canClickToy()) return;
     const b = Math.round(65 * getGlobalMult());
     credits += b;
     playSfx("buy");
@@ -694,6 +688,7 @@
   }
 
   function spinWheelBonus() {
+    if (!canClickToy()) return;
     const b = Math.round((40 + getClickGain() * 2) * getGlobalMult());
     credits += b;
     playSfx("buy");
@@ -713,6 +708,7 @@
   }
 
   function hitBlockZone() {
+    if (!canClickToy()) return;
     if (bzPos >= 66 && bzPos <= 90) {
       const b = Math.round(500 * getGlobalMult());
       credits += b;
@@ -802,12 +798,10 @@
     syncSquareSlots();
   }
 
-  // 250ms Tick: Auto-Clicker Crew + Passive Credits + Camera Flashes
   let subTick = 0;
   setInterval(() => {
     subTick = (subTick + 1) % 4;
 
-    // Auto-Clicker Button Upgrade (1x/sec at u4, 2x/sec at u16, 4x/sec at u40)
     if (boughtSet.has("u4")) {
       const autoFreq = boughtSet.has("u40") ? 1 : boughtSet.has("u16") ? 2 : 4;
       if (subTick % autoFreq === 0) {
@@ -816,7 +810,6 @@
       }
     }
 
-    // Every 1.0 second (subTick === 0)
     if (subTick === 0) {
       const cps = getCpsGain();
       if (cps > 0) credits += cps;
@@ -839,7 +832,6 @@
   }, 250);
 
   function animLoop() {
-    // 500ms Anti-Autoclicker Cooldown Visual Bar
     const elapsed = performance.now() - lastManualClick;
     const cdBar = document.getElementById("cooldownBar");
     if (elapsed < CLICK_COOLDOWN_MS) {
@@ -848,7 +840,6 @@
       cdBar.style.width = "0%";
     }
 
-    // Bouncing Manufacturer Logo
     if (boughtSet.has("u5")) {
       const logo = document.getElementById("dvdLogo");
       const mx = window.innerWidth - 112, my = window.innerHeight - 54;
@@ -866,7 +857,6 @@
       logo.style.left = dvdX + "px"; logo.style.top = dvdY + "px";
     }
 
-    // Wireframe POV
     if (boughtSet.has("u6") && !POV_VIDEO_URL) {
       const pc = document.getElementById("povCanvas");
       const ctx = pc.getContext("2d");
@@ -892,7 +882,6 @@
       ctx.stroke();
     }
 
-    // Block Zone Car
     if (boughtSet.has("u10")) {
       bzPos += bzDir * 1.25;
       if (bzPos >= 91) { bzPos = 91; bzDir = -1; }
@@ -900,7 +889,6 @@
       document.getElementById("bzCar").style.left = bzPos + "%";
     }
 
-    // FX Canvas (Fireworks + Rain)
     const fc = document.getElementById("fxCanvas");
     if (fc.width !== window.innerWidth || fc.height !== window.innerHeight) {
       fc.width = window.innerWidth; fc.height = window.innerHeight;
