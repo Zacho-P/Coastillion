@@ -3,65 +3,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Resort Command: Crowd &amp; Queue Director - ZachoThemeParks</title>
+  <title>Queue Line Director - ZachoThemeParks</title>
   <link rel="preconnect" href="https://googleapis.com">
   <link rel="preconnect" href="https://gstatic.com" crossorigin>
   <link href="https://googleapis.com" rel="stylesheet">
   <style>
-    :root { --bg:#f3f4f6; --card:#ffffff; --panel:#f1f5f9; --border:#cbd5e1; --text:#0f172a; --muted:#64748b; --green:#16a34a; --amber:#d97706; --red:#dc2626; --cyan:#0284c7; --purple:#7c3aed; }
-    body.dark { --bg:#0b0f17; --card:#141923; --panel:#1c2331; --border:#2b3548; --text:#f8fafc; --muted:#94a3b8; --green:#22c55e; --amber:#fbbf24; --red:#ef4444; --cyan:#38bdf8; --purple:#a855f7; }
+    :root { --bg:#f3f4f6; --card:#ffffff; --panel:#f1f5f9; --border:#cbd5e1; --text:#0f172a; --muted:#64748b; --green:#16a34a; --amber:#d97706; --red:#dc2626; --cyan:#0284c7; }
+    body.dark { --bg:#0b0f17; --card:#141923; --panel:#1c2331; --border:#2b3548; --text:#f8fafc; --muted:#94a3b8; --green:#22c55e; --amber:#fbbf24; --red:#ef4444; --cyan:#38bdf8; }
     * { box-sizing:border-box; }
     body { margin:0; font-family:'Inter',-apple-system,sans-serif; background:var(--bg); color:var(--text); min-height:100vh; display:flex; flex-direction:column; align-items:center; padding:0.85rem 0.9rem 3rem; transition:background-color .2s,color .2s; }
-    .top-bar { width:100%; max-width:1040px; display:flex; justify-content:space-between; align-items:center; margin-bottom:0.85rem; gap:0.5rem; flex-wrap:wrap; }
+    .top-bar { width:100%; max-width:1020px; display:flex; justify-content:space-between; align-items:center; margin-bottom:0.8rem; gap:0.5rem; flex-wrap:wrap; }
     .pill-btn { background:var(--card); color:var(--text); border:1px solid var(--border); padding:0.42rem 0.88rem; border-radius:999px; font-weight:700; font-size:0.8rem; cursor:pointer; text-decoration:none; }
     .pill-btn:hover { border-color:var(--text); }
 
-    .shell { width:100%; max-width:1040px; background:var(--card); border:1px solid var(--border); border-radius:20px; padding:1.35rem; box-shadow:0 14px 34px rgba(0,0,0,.1); }
+    .shell { width:100%; max-width:1020px; background:var(--card); border:1px solid var(--border); border-radius:20px; padding:1.35rem; box-shadow:0 14px 34px rgba(0,0,0,.1); }
     .top-dash { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:0.75rem; margin-bottom:0.9rem; }
     h1 { margin:0; font-size:1.55rem; font-weight:900; letter-spacing:-0.03em; }
     .sim-controls { display:flex; gap:0.45rem; align-items:center; flex-wrap:wrap; }
-    .sim-btn { border:none; border-radius:9px; padding:0.52rem 0.95rem; font-weight:800; font-size:0.84rem; cursor:pointer; background:var(--green); color:#fff; transition:transform .1s; }
+    .sim-btn { border:none; border-radius:9px; padding:0.52rem 1rem; font-weight:800; font-size:0.84rem; cursor:pointer; background:var(--green); color:#fff; transition:transform .1s; }
     .sim-btn:active { transform:scale(0.95); }
     .sim-btn.secondary { background:var(--panel); color:var(--text); border:1px solid var(--border); }
     .sim-btn.active-speed { background:var(--cyan); color:#fff; border-color:var(--cyan); }
 
-    .kpi-grid { display:grid; grid-template-columns:repeat(5,1fr); gap:0.6rem; margin-bottom:0.9rem; }
-    @media (max-width:760px) { .kpi-grid { grid-template-columns:repeat(2,1fr); } }
-    .kpi-box { position:relative; background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:0.65rem 0.55rem; text-align:center; overflow:hidden; }
-    .kpi-box span { display:block; font-size:0.66rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; }
-    .kpi-box strong { font-size:1.25rem; font-weight:900; font-variant-numeric:tabular-nums; }
+    .kpi-grid { display:grid; grid-template-columns:repeat(4,1fr); gap:0.65rem; margin-bottom:0.9rem; }
+    @media (max-width:680px) { .kpi-grid { grid-template-columns:repeat(2,1fr); } }
+    .kpi-box { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:0.65rem 0.55rem; text-align:center; }
+    .kpi-box span { display:block; font-size:0.68rem; font-weight:800; color:var(--muted); text-transform:uppercase; letter-spacing:0.04em; }
+    .kpi-box strong { font-size:1.3rem; font-weight:900; font-variant-numeric:tabular-nums; }
 
-    /* Live Animated Park Map Canvas */
-    .park-viewport { position:relative; width:100%; height:230px; background:#0f172a; border:1.5px solid var(--border); border-radius:14px; overflow:hidden; margin-bottom:0.9rem; }
+    /* Live Animated Park Map */
+    .park-viewport { position:relative; width:100%; height:260px; background:#0b1322; border:1.5px solid var(--border); border-radius:14px; overflow:hidden; margin-bottom:0.95rem; }
     #parkCanvas { width:100%; height:100%; display:block; }
-    .thought-ticker { position:absolute; bottom:8px; left:10px; right:10px; background:rgba(15,23,42,0.86); backdrop-filter:blur(4px); border:1px solid rgba(255,255,255,0.14); color:#f8fafc; border-radius:8px; padding:0.38rem 0.75rem; font-size:0.78rem; font-weight:700; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; }
+    .ticker-bar { position:absolute; bottom:8px; left:10px; right:10px; background:rgba(15,23,42,0.88); border:1px solid rgba(255,255,255,0.14); color:#f8fafc; border-radius:8px; padding:0.4rem 0.75rem; font-size:0.78rem; font-weight:700; display:flex; justify-content:space-between; align-items:center; gap:0.5rem; }
 
-    /* Interactive Pop-Up Event Banner */
-    .event-banner { display:none; background:linear-gradient(135deg, rgba(124,58,237,0.14), rgba(2,132,199,0.14)); border:1.5px solid var(--purple); border-radius:12px; padding:0.85rem 1rem; margin-bottom:0.95rem; animation:popIn .25s ease-out; }
-    @keyframes popIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
-    .ev-top { display:flex; justify-content:space-between; align-items:center; gap:0.5rem; flex-wrap:wrap; }
-    .ev-actions { display:flex; gap:0.45rem; margin-top:0.55rem; flex-wrap:wrap; }
-    .ev-btn { border:none; border-radius:7px; padding:0.42rem 0.8rem; font-weight:800; font-size:0.78rem; cursor:pointer; background:var(--purple); color:#fff; }
-    .ev-btn.alt { background:var(--panel); color:var(--text); border:1px solid var(--border); }
-
-    /* Ride Operations Grid */
+    /* Ride Cards with Smooth Sliders */
     .rides-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:0.8rem; }
     @media (max-width:860px) { .rides-grid { grid-template-columns:repeat(2,1fr); } }
     @media (max-width:560px) { .rides-grid { grid-template-columns:1fr; } }
-    .ride-card { background:var(--panel); border:1.5px solid var(--border); border-radius:13px; padding:0.85rem; transition:border-color .2s; }
+    .ride-card { background:var(--panel); border:1.5px solid var(--border); border-radius:13px; padding:0.9rem; transition:border-color .2s; }
     .ride-card.broken { border-color:var(--red); background:rgba(220,38,38,0.08); }
     .rc-top { display:flex; justify-content:space-between; align-items:center; gap:0.4rem; margin-bottom:0.35rem; }
-    .wait-pill { font-weight:900; font-size:0.82rem; padding:0.2rem 0.58rem; border-radius:999px; background:var(--card); border:1px solid var(--border); font-variant-numeric:tabular-nums; }
+    .wait-pill { font-weight:900; font-size:0.82rem; padding:0.2rem 0.6rem; border-radius:999px; background:var(--card); border:1px solid var(--border); font-variant-numeric:tabular-nums; }
 
-    .ctrl-row { display:grid; grid-template-columns:1fr 1fr; gap:0.4rem; margin-top:0.45rem; }
-    .mini-box { background:var(--card); border:1px solid var(--border); border-radius:7px; padding:0.38rem 0.48rem; }
-    .mini-box label { display:block; font-size:0.65rem; font-weight:800; color:var(--muted); margin-bottom:0.2rem; text-transform:uppercase; }
-    .btn-group { display:flex; gap:0.2rem; }
-    .seg-btn { flex:1; border:1px solid var(--border); background:var(--panel); color:var(--text); border-radius:4px; padding:0.22rem 0.15rem; font-size:0.7rem; font-weight:800; cursor:pointer; }
-    .seg-btn.on { background:var(--text); color:var(--card); border-color:var(--text); }
+    .slider-group { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:0.48rem 0.6rem; margin-top:0.45rem; }
+    .sg-label { display:flex; justify-content:space-between; font-size:0.74rem; font-weight:800; margin-bottom:0.25rem; }
+    input[type="range"] { width:100%; accent-color:var(--cyan); height:6px; cursor:pointer; margin:0; display:block; }
 
-    .fix-btn { width:100%; margin-top:0.5rem; padding:0.48rem; border:none; border-radius:7px; background:var(--red); color:#fff; font-weight:900; font-size:0.78rem; cursor:pointer; animation:pulseWarn 0.9s infinite; }
-    @keyframes pulseWarn { 0%,100% { opacity:1; } 50% { opacity:0.72; } }
+    /* Breakdown Repayment Modal */
+    .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.75); z-index:200; align-items:center; justify-content:center; padding:1rem; }
+    .modal-backdrop.open { display:flex; }
+    .modal-box { background:var(--card); color:var(--text); border:2px solid var(--red); border-radius:16px; max-width:440px; width:100%; padding:1.35rem; box-shadow:0 20px 45px rgba(0,0,0,0.45); }
+    .repay-btn { width:100%; text-align:left; background:var(--panel); border:1.5px solid var(--border); color:var(--text); border-radius:10px; padding:0.72rem 0.85rem; margin-top:0.55rem; cursor:pointer; transition:border-color .15s, transform .1s; }
+    .repay-btn:hover { border-color:var(--cyan); transform:translateY(-1px); }
+    .repay-btn strong { display:block; font-size:0.9rem; }
+    .repay-btn span { font-size:0.78rem; color:var(--muted); }
   </style>
 </head>
 <body>
@@ -74,107 +69,105 @@
     </div>
   </div>
 
+  <!-- Breakdown Repayment Pop-Up -->
+  <div class="modal-backdrop" id="breakdownModal">
+    <div class="modal-box">
+      <div style="font-size:0.78rem;font-weight:900;color:var(--red);text-transform:uppercase;letter-spacing:0.05em;">⚠️ Ride Breakdown Alert</div>
+      <h2 style="margin:0.2rem 0 0.4rem;font-size:1.3rem;" id="bdTitle">Hyperia Broke Down!</h2>
+      <p style="margin:0 0 0.65rem;font-size:0.86rem;color:var(--muted);" id="bdDesc">Engineers are fixing the ride now. How do you want to repay the guests waiting in line?</p>
+
+      <button class="repay-btn" onclick="resolveBreakdown(600, 6, 'Gave everyone Free Fast-Track Passes! Guests are thrilled.')">
+        <strong>🎟️ Free Fast-Track Passes (-£600)</strong>
+        <span>Best choice: +6% Guest Happiness &amp; clears the queue cleanly</span>
+      </button>
+      <button class="repay-btn" onclick="resolveBreakdown(300, 1, 'Handed out Free Drink & Donut Vouchers!')">
+        <strong>🍩 Free Drink &amp; Donut Vouchers (-£300)</strong>
+        <span>Fair choice: +1% Guest Happiness for half the cost</span>
+      </button>
+      <button class="repay-btn" onclick="resolveBreakdown(0, -10, 'Apologized on the loudspeaker only — guests are annoyed!')">
+        <strong>📢 Loudspeaker Apology Only (£0)</strong>
+        <span>Free, but guests leave angry (-10% Guest Happiness)</span>
+      </button>
+    </div>
+  </div>
+
   <div class="shell">
     <div class="top-dash">
       <div>
-        <h1>🎢 Resort Command: Live Crowd Director</h1>
-        <div style="font-size:0.82rem;color:var(--muted);">Watch guests flood your pathways, manage train dispatches, sell Fast-Track passes &amp; survive sudden breakdowns!</div>
+        <h1>🎢 Queue Line Director (10:00 AM – 4:00 PM)</h1>
+        <div style="font-size:0.83rem;color:var(--muted);">1 in-game minute = 1 second. Keep queues short and make money before 4:00 PM!</div>
       </div>
       <div class="sim-controls">
-        <button class="sim-btn" id="startPauseBtn" onclick="toggleSim()">▶ Open Park Gates</button>
+        <button class="sim-btn" id="startPauseBtn" onclick="toggleSim()">▶ Start Day (10:00 AM)</button>
         <button class="sim-btn secondary" id="speedBtn" onclick="toggleSpeed()">1x Speed</button>
-        <button class="sim-btn secondary" style="border-color:var(--cyan);color:var(--cyan);" id="boostBtn" onclick="triggerHypeBoost()">📣 Dispatch Boost (-£800)</button>
         <button class="sim-btn secondary" onclick="resetSim()">Reset</button>
       </div>
     </div>
 
     <div class="kpi-grid">
-      <div class="kpi-box"><span>Park Clock</span><strong id="kpiTime">09:00 AM</strong></div>
-      <div class="kpi-box"><span>Active Guests</span><strong id="kpiGuests">4,200</strong></div>
-      <div class="kpi-box"><span>Net Park Profit</span><strong style="color:var(--green);" id="kpiProfit">£5,000</strong></div>
-      <div class="kpi-box"><span>Avg Queue</span><strong id="kpiWait">18 min</strong></div>
-      <div class="kpi-box"><span>Satisfaction</span><strong id="kpiSat">95%</strong></div>
+      <div class="kpi-box"><span>Park Clock (1m = 1s)</span><strong id="kpiTime">10:00 AM</strong></div>
+      <div class="kpi-box"><span>Money Made</span><strong style="color:var(--green);" id="kpiProfit">£2,500</strong></div>
+      <div class="kpi-box"><span>Average Wait</span><strong id="kpiWait">18 min</strong></div>
+      <div class="kpi-box"><span>Guest Happiness</span><strong id="kpiSat">95%</strong></div>
     </div>
 
-    <!-- Live Animated 2D Park Map -->
     <div class="park-viewport">
       <canvas id="parkCanvas"></canvas>
-      <div class="thought-ticker">
-        <span id="guestThought">💬 "Gates are opening! Everyone's sprinting straight toward Hyperia!"</span>
-        <span style="color:#38bdf8;white-space:nowrap;" id="netRateBadge">Net: +£0/hr</span>
+      <div class="ticker-bar">
+        <span id="statusTicker">💬 Hit Start Day to open the entrance gates at 10:00 AM!</span>
+        <span style="color:#38bdf8;white-space:nowrap;" id="guestCountTag">Guests: 1,200</span>
       </div>
-    </div>
-
-    <!-- Dynamic VIP / Weather / Crowd Event Card -->
-    <div class="event-banner" id="eventBanner">
-      <div class="ev-top">
-        <strong style="font-size:0.95rem;" id="evTitle">⚡ Live Park Event</strong>
-        <span style="font-size:0.75rem;font-weight:800;color:var(--purple);" id="evTimer">Decision Needed</span>
-      </div>
-      <div style="font-size:0.83rem;color:var(--muted);margin-top:0.25rem;" id="evDesc"></div>
-      <div class="ev-actions" id="evActions"></div>
     </div>
 
     <div class="rides-grid" id="ridesGrid"></div>
-    <div id="endSummary" style="display:none;margin-top:1.1rem;background:var(--panel);border:1.5px solid var(--green);border-radius:14px;padding:1.2rem;text-align:center;"></div>
+    <div id="endSummary" style="display:none;margin-top:1.1rem;background:var(--panel);border:1.5px solid var(--green);border-radius:14px;padding:1.25rem;text-align:center;"></div>
   </div>
 <script>
+  // 10:00 AM to 4:00 PM = 360 in-game minutes (1 minute = 1 real second at 1x speed)
   const INITIAL_RIDES = [
-    { id: "hyperia", name: "Hyperia", color: "#eab308", x: 0.18, y: 0.25, seats: 20, trains: 2, maxTrains: 2, ops: "std", ftPct: 20, queueGuests: 380, brokenMins: 0, baseDemand: 34, carPos: 0 },
-    { id: "nemesis", name: "Nemesis Reborn", color: "#ef4444", x: 0.50, y: 0.22, seats: 32, trains: 2, maxTrains: 2, ops: "std", ftPct: 15, queueGuests: 340, brokenMins: 0, baseDemand: 31, carPos: 0.3 },
-    { id: "smiler", name: "The Smiler", color: "#f97316", x: 0.82, y: 0.25, seats: 16, trains: 3, maxTrains: 4, ops: "std", ftPct: 25, queueGuests: 460, brokenMins: 0, baseDemand: 34, carPos: 0.6 },
-    { id: "wickerman", name: "Wicker Man", color: "#d97706", x: 0.18, y: 0.68, seats: 24, trains: 2, maxTrains: 3, ops: "std", ftPct: 15, queueGuests: 310, brokenMins: 0, baseDemand: 28, carPos: 0.2 },
-    { id: "stealth", name: "Stealth", color: "#38bdf8", x: 0.50, y: 0.72, seats: 20, trains: 2, maxTrains: 2, ops: "std", ftPct: 20, queueGuests: 350, brokenMins: 0, baseDemand: 30, carPos: 0.8 },
-    { id: "swarm", name: "The Swarm", color: "#a855f7", x: 0.82, y: 0.68, seats: 28, trains: 1, maxTrains: 2, ops: "std", ftPct: 10, queueGuests: 270, brokenMins: 0, baseDemand: 25, carPos: 0.5 }
-  ];
-
-  const EVENTS = [
-    {
-      title: "🎥 Coaster YouTuber Filming Crew Arrived!",
-      desc: "A huge theme park channel is filming a vlog! Keep average queues low or pay for VIP filming escorts.",
-      choices: [
-        { label: "Grant VIP Filming Access (-£1,200, +8% Satisfaction)", fn: () => { netProfit -= 1200; satisfaction = Math.min(100, satisfaction + 8); setThought("💬 \"The vloggers loved the front-row dispatch! Park hype is soaring!\""); } },
-        { label: "Let Them Queue Normally (Free, +2,000 Gate Surge)", fn: () => { guestsInPark += 2000; setThought("💬 \"Thousands of subscribers just turned up at the entrance plaza!\""); } }
-      ]
-    },
-    {
-      title: "🌧️ Sudden British Downpour!",
-      desc: "Heavy rain just hit the resort! Guests are rushing for indoor queues and hot food stalls.",
-      choices: [
-        { label: "Open Emergency Poncho & Hot Choc Stalls (+£3,800)", fn: () => { netProfit += 3800; setThought("💬 \"£9 ponchos are selling out in seconds across the main plaza!\""); } },
-        { label: "Cover Queue Pens & Free Hand-Dryers (-£900, +6% Sat)", fn: () => { netProfit -= 900; satisfaction = Math.min(100, satisfaction + 6); setThought("💬 \"Covered queue lines kept everyone dry—guests are super happy!\""); } }
-      ]
-    },
-    {
-      title: "🚌 12 School Coach Buses Just Parked!",
-      desc: "1,800 teenagers just sprinted through the turnstiles heading straight for Stealth and The Smiler.",
-      choices: [
-        { label: "Run Flash Fast-Track Promo (+£4,200, +15% Queue Surge)", fn: () => { netProfit += 4200; rides.forEach(r => r.queueGuests += 140); setThought("💬 \"Fast-Track booths are printing money, though standby lines just jumped!\""); } },
-        { label: "Deploy Extra Queue Hosts (-£750, Smooth Flow)", fn: () => { netProfit -= 750; satisfaction = Math.min(100, satisfaction + 4); setThought("💬 \"Queue hosts batched every row cleanly—zero wasted seats!\""); } }
-      ]
-    }
+    { id: "hyperia", name: "Hyperia", color: "#eab308", x: 0.20, y: 0.24, speedLvl: 55, ftPct: 20, queue: 45, brokenTimer: 0, carAngle: 0 },
+    { id: "nemesis", name: "Nemesis Reborn", color: "#ef4444", x: 0.50, y: 0.20, speedLvl: 50, ftPct: 15, queue: 40, brokenTimer: 0, carAngle: 1.1 },
+    { id: "smiler", name: "The Smiler", color: "#f97316", x: 0.80, y: 0.24, speedLvl: 60, ftPct: 25, queue: 55, brokenTimer: 0, carAngle: 2.2 },
+    { id: "wickerman", name: "Wicker Man", color: "#d97706", x: 0.20, y: 0.68, speedLvl: 50, ftPct: 15, queue: 35, brokenTimer: 0, carAngle: 0.5 },
+    { id: "stealth", name: "Stealth", color: "#38bdf8", x: 0.50, y: 0.72, speedLvl: 55, ftPct: 20, queue: 42, brokenTimer: 0, carAngle: 1.8 },
+    { id: "swarm", name: "The Swarm", color: "#a855f7", x: 0.80, y: 0.68, speedLvl: 45, ftPct: 10, queue: 30, brokenTimer: 0, carAngle: 2.9 }
   ];
 
   let rides = JSON.parse(JSON.stringify(INITIAL_RIDES));
-  let simMins = 0, running = false, speedMult = 1, simInterval = null, animFrameId = null;
-  let netProfit = 5000, guestsInPark = 4200, satisfaction = 95, totalFtSold = 0;
-  let boostMins = 0, nextEventAt = 110, soundOn = true;
+  let simMins = 0; // 0 = 10:00 AM, 360 = 4:00 PM
+  let running = false;
+  let speedMult = 1;
+  let clockTimer = null;
+  let money = 2500;
+  let happiness = 95;
+  let totalGuests = 1200;
+  let soundOn = true;
+  let breakdownTimes = [];
+  let activeBrokenIdx = -1;
 
-  // Animated walking guest particles on the canvas
-  const walkers = Array.from({ length: 140 }, (_, i) => ({
+  // Walking guest dots: stage "toPlaza" (Entrance -> Plaza) -> "toRide" (Plaza -> Ride) -> "inQueue" (Waiting at Ride)
+  const guests = Array.from({ length: 130 }, (_, i) => ({
+    stage: i % 3 === 0 ? "toPlaza" : i % 3 === 1 ? "toRide" : "inQueue",
+    t: Math.random(),
     rideIdx: i % 6,
-    progress: Math.random(),
-    speed: 0.002 + Math.random() * 0.003,
-    offset: (Math.random() - 0.5) * 14,
-    mood: "happy"
+    speed: 0.004 + Math.random() * 0.003,
+    wobble: (Math.random() - 0.5) * 12
   }));
+
+  function scheduleBreakdowns() {
+    // 1 or 2 random breakdowns between 10:35 AM (min 35) and 3:25 PM (min 325)
+    const count = Math.random() < 0.35 ? 1 : 2;
+    const first = 40 + Math.floor(Math.random() * 110);
+    breakdownTimes = [first];
+    if (count === 2) breakdownTimes.push(first + 115 + Math.floor(Math.random() * 65));
+  }
 
   function toggleSound() {
     soundOn = !soundOn;
     document.getElementById("soundBtn").textContent = soundOn ? "Sound: ON" : "Sound: OFF";
   }
 
-  function playSfx(freq, dur, type) {
+  function playTone(freq, dur, type) {
     if (!soundOn) return;
     try {
       const ctx = new (window.AudioContext || window.webkitAudioContext)();
@@ -188,10 +181,6 @@
     } catch (e) {}
   }
 
-  function setThought(txt) {
-    document.getElementById("guestThought").textContent = txt;
-  }
-
   function applyTheme() {
     const d = (localStorage.getItem("airtime_theme") || "dark") === "dark";
     document.body.classList.toggle("dark", d);
@@ -200,171 +189,215 @@
   function toggleTheme() { localStorage.setItem("airtime_theme", document.body.classList.contains("dark") ? "light" : "dark"); applyTheme(); }
   applyTheme();
 
-  function getRideThroughputPerMin(r) {
-    if (r.brokenMins > 0) return 0;
-    const baseCycleSec = r.trains === 1 ? 82 : r.trains === 2 ? 54 : r.trains === 3 ? 42 : 36;
-    const opsFactor = (r.ops === "turbo" ? 0.80 : 1.0) * (boostMins > 0 ? 0.78 : 1.0);
-    return Math.round((60 / (baseCycleSec * opsFactor)) * r.seats * 0.94);
-  }
-
-  function getRideHourlyCost(r) {
-    return (r.trains * 380) + (r.ops === "turbo" ? 520 : 260);
-  }
-
-  function getWaitMinutes(r) {
-    const pph = Math.max(240, getRideThroughputPerMin(r) * 60);
-    const standbyCapHr = Math.max(180, pph * (1 - r.ftPct / 100));
-    return Math.min(180, Math.max(5, Math.round((r.queueGuests / standbyCapHr) * 60)));
+  function getWaitMins(r) {
+    if (r.brokenTimer > 0) return 99;
+    const clearPower = (r.speedLvl / 100) * (1 - r.ftPct / 135);
+    return Math.max(5, Math.min(120, Math.round((r.queue / Math.max(0.25, clearPower)) * 0.42)));
   }
 
   function formatClock(m) {
-    const totalM = 9 * 60 + m;
-    const hh = Math.floor(totalM / 60), mm = totalM % 60;
+    const total = 10 * 60 + m; // Starts at 10:00 AM
+    const hh = Math.floor(total / 60);
+    const mm = total % 60;
     const suffix = hh >= 12 ? "PM" : "AM";
     const h12 = hh > 12 ? hh - 12 : hh;
     return String(h12).padStart(2, "0") + ":" + String(mm).padStart(2, "0") + " " + suffix;
   }
 
-  function triggerHypeBoost() {
-    if (netProfit < 800 || boostMins > 0) return;
-    netProfit -= 800;
-    boostMins = 45;
-    playSfx(740, 0.22, "triangle");
-    setThought("📣 \"ALL STATIONS TURBO DISPATCH! Ride hosts are clearing air-gates in 12 seconds!\"");
-    renderUI();
-  }
-
   function toggleSim() {
-    if (simMins >= 600) { resetSim(); return; }
+    if (simMins >= 360) { resetSim(); return; }
     running = !running;
-    document.getElementById("startPauseBtn").textContent = running ? "⏸ Pause Day" : "▶ Resume Day";
+    document.getElementById("startPauseBtn").textContent = running ? "⏸ Pause" : "▶ Resume";
     if (running) {
-      playSfx(620, 0.15, "triangle");
-      clearInterval(simInterval);
-      simInterval = setInterval(tickSim, speedMult === 1 ? 210 : 75);
+      if (simMins === 0 && breakdownTimes.length === 0) scheduleBreakdowns();
+      playTone(620, 0.14, "triangle");
+      clearInterval(clockTimer);
+      clockTimer = setInterval(tickOneMinute, speedMult === 1 ? 1000 : 500);
     } else {
-      clearInterval(simInterval);
+      clearInterval(clockTimer);
     }
   }
 
   function toggleSpeed() {
-    speedMult = speedMult === 1 ? 3 : 1;
+    speedMult = speedMult === 1 ? 2 : 1;
     const btn = document.getElementById("speedBtn");
     btn.textContent = speedMult + "x Speed";
-    btn.classList.toggle("active-speed", speedMult === 3);
+    btn.classList.toggle("active-speed", speedMult === 2);
     if (running) {
-      clearInterval(simInterval);
-      simInterval = setInterval(tickSim, speedMult === 1 ? 210 : 75);
+      clearInterval(clockTimer);
+      clockTimer = setInterval(tickOneMinute, speedMult === 1 ? 1000 : 500);
     }
   }
 
   function resetSim() {
-    clearInterval(simInterval);
+    clearInterval(clockTimer);
     running = false;
-    simMins = 0; netProfit = 5000; guestsInPark = 4200; satisfaction = 95; totalFtSold = 0; boostMins = 0; nextEventAt = 110;
+    simMins = 0; money = 2500; happiness = 95; totalGuests = 1200; breakdownTimes = []; activeBrokenIdx = -1;
     rides = JSON.parse(JSON.stringify(INITIAL_RIDES));
-    document.getElementById("startPauseBtn").textContent = "▶ Open Park Gates";
+    document.getElementById("startPauseBtn").textContent = "▶ Start Day (10:00 AM)";
     document.getElementById("endSummary").style.display = "none";
-    document.getElementById("eventBanner").style.display = "none";
-    setThought("💬 \"Gates are ready! Hit Open Park Gates to start your Saturday shift.\"");
-    renderUI();
+    document.getElementById("breakdownModal").classList.remove("open");
+    document.getElementById("statusTicker").textContent = "💬 Hit Start Day to open the entrance gates at 10:00 AM!";
+    updateTopHUD();
+    buildRideCards();
   }
 
-  function fixBreakdown(idx) {
-    if (rides[idx].brokenMins <= 0) return;
-    rides[idx].brokenMins = 0;
-    netProfit -= 1200;
-    playSfx(840, 0.18, "triangle");
-    setThought("🔧 \"Engineers cleared the block fault on " + rides[idx].name + "! Trains dispatching!\"");
-    renderUI();
+  function triggerBreakdownPopup(idx) {
+    clearInterval(clockTimer);
+    running = false;
+    activeBrokenIdx = idx;
+    rides[idx].brokenTimer = 18;
+    playTone(260, 0.28, "sawtooth");
+    document.getElementById("bdTitle").textContent = "⚠️ " + rides[idx].name + " Broke Down!";
+    document.getElementById("bdDesc").textContent = rides[idx].queue + " guests were waiting in line! How do you want to repay them?";
+    document.getElementById("breakdownModal").classList.add("open");
+    updateRideBadges();
   }
 
-  function triggerRandomEvent() {
-    const ev = EVENTS[Math.floor(Math.random() * EVENTS.length)];
-    const banner = document.getElementById("eventBanner");
-    document.getElementById("evTitle").textContent = ev.title;
-    document.getElementById("evDesc").textContent = ev.desc;
-    const act = document.getElementById("evActions");
-    act.innerHTML = "";
-    ev.choices.forEach((c, idx) => {
-      const b = document.createElement("button");
-      b.className = idx === 0 ? "ev-btn" : "ev-btn alt";
-      b.textContent = c.label;
-      b.onclick = () => {
-        c.fn();
-        playSfx(680, 0.16, "triangle");
-        banner.style.display = "none";
-        renderUI();
-      };
-      act.appendChild(b);
-    });
-    banner.style.display = "block";
-    playSfx(520, 0.2, "sine");
+  function resolveBreakdown(cost, hapDelta, msg) {
+    money -= cost;
+    happiness = Math.max(10, Math.min(100, happiness + hapDelta));
+    if (activeBrokenIdx >= 0) {
+      rides[activeBrokenIdx].brokenTimer = 0;
+      rides[activeBrokenIdx].queue = Math.max(15, Math.round(rides[activeBrokenIdx].queue * 0.55));
+    }
+    activeBrokenIdx = -1;
+    document.getElementById("breakdownModal").classList.remove("open");
+    document.getElementById("statusTicker").textContent = "💬 " + msg;
+    playTone(cost > 0 ? 740 : 380, 0.18, "triangle");
+    updateTopHUD();
+    updateRideBadges();
+
+    // Resume clock automatically
+    running = true;
+    document.getElementById("startPauseBtn").textContent = "⏸ Pause";
+    clearInterval(clockTimer);
+    clockTimer = setInterval(tickOneMinute, speedMult === 1 ? 1000 : 500);
   }
 
-  function tickSim() {
-    if (simMins >= 600) {
-      clearInterval(simInterval);
+  function tickOneMinute() {
+    if (simMins >= 360) {
+      clearInterval(clockTimer);
       running = false;
       showEndReport();
       return;
     }
-    simMins += 5;
-    if (boostMins > 0) boostMins = Math.max(0, boostMins - 5);
 
-    if (simMins >= nextEventAt) {
-      nextEventAt += 165;
-      triggerRandomEvent();
+    simMins += 1;
+
+    // Check scheduled breakdown
+    if (breakdownTimes.includes(simMins)) {
+      const pick = Math.floor(Math.random() * rides.length);
+      triggerBreakdownPopup(pick);
+      return;
     }
 
-    const peakFactor = Math.sin((simMins / 600) * Math.PI);
-    guestsInPark = Math.round(4200 + peakFactor * 15200);
+    // Crowd curve: builds up toward 1:00 PM (min 180)
+    const wave = Math.sin((simMins / 360) * Math.PI);
+    totalGuests = Math.round(1200 + wave * 4800);
 
-    const gateFoodRev5m = Math.round((guestsInPark * 0.15) * (satisfaction / 100));
-    let ftRev5m = 0, opCost5m = 0;
+    let revMin = Math.round((totalGuests * 0.032) * (happiness / 100));
+    let costMin = 0;
 
     rides.forEach(r => {
-      const risk = 0.0035 + (r.trains * 0.0022) + (r.ops === "turbo" ? 0.0025 : 0);
-      if (r.brokenMins <= 0 && simMins > 35 && simMins < 555 && Math.random() < risk) {
-        r.brokenMins = 30;
-        playSfx(240, 0.25, "sawtooth");
-        setThought("🚨 \"ALERT: " + r.name + " just faulted on the brake run! Dispatch engineers!\"");
-      }
+      const arriving = 2.4 + wave * 3.8 * (happiness / 100);
+      const boarded = (r.speedLvl / 100) * 6.4;
+      const standbyBoarded = boarded * (1 - r.ftPct / 115);
+      const ftSold = boarded * (r.ftPct / 100);
 
-      if (r.brokenMins > 0) {
-        r.brokenMins = Math.max(0, r.brokenMins - 5);
-        r.queueGuests = Math.max(0, r.queueGuests - 22);
-      } else {
-        const cap5m = getRideThroughputPerMin(r) * 5;
-        const standbyCap5m = cap5m * (1 - r.ftPct / 100);
-        const ftServed5m = Math.min(cap5m * (r.ftPct / 100), Math.round(r.baseDemand * (0.6 + peakFactor) * 0.28));
-        ftRev5m += Math.round(ftServed5m * 9.0);
-        totalFtSold += Math.round(ftServed5m);
-
-        const arriving5m = Math.round(r.baseDemand * (0.45 + peakFactor * 0.95) * (satisfaction / 100));
-        r.queueGuests = Math.max(35, Math.min(2300, r.queueGuests + arriving5m - standbyCap5m));
-      }
-      opCost5m += Math.round(getRideHourlyCost(r) / 12);
+      revMin += Math.round(ftSold * 6);
+      costMin += Math.round(6 + (r.speedLvl / 100) * 14);
+      r.queue = Math.max(10, Math.min(220, Math.round(r.queue + arriving - standbyBoarded)));
     });
 
-    const delta5m = gateFoodRev5m + ftRev5m - opCost5m;
-    netProfit += delta5m;
-    document.getElementById("netRateBadge").textContent = "Net: " + (delta5m >= 0 ? "+" : "-") + "£" + Math.abs(delta5m * 12).toLocaleString() + "/hr";
+    money += (revMin - costMin);
 
-    let totalWait = 0, brokenCount = 0;
-    rides.forEach(r => {
-      totalWait += getWaitMinutes(r);
-      if (r.brokenMins > 0) brokenCount++;
-    });
-    const avgWait = totalWait / rides.length;
-    const targetSat = Math.max(15, Math.min(100, Math.round(114 - avgWait * 0.52 - brokenCount * 8)));
-    satisfaction = Math.round(satisfaction * 0.72 + targetSat * 0.28);
+    let sumWait = 0;
+    rides.forEach(r => sumWait += getWaitMins(r));
+    const avgWait = sumWait / rides.length;
+    const targetHap = Math.max(15, Math.min(100, Math.round(115 - avgWait * 0.58)));
+    happiness = Math.round(happiness * 0.8 + targetHap * 0.2);
 
-    renderUI();
+    if (simMins % 25 === 0) {
+      document.getElementById("statusTicker").textContent = avgWait <= 40
+        ? "💬 Guests love the short queues! Food and Fast-Track sales are booming."
+        : "💬 Queues are getting long! Slide Train Speed up or lower Fast-Track % to clear lines.";
+    }
+
+    updateTopHUD();
+    updateRideBadges();
   }
 
-  // Smooth 60fps HTML5 Canvas Park Animation
-  function drawParkCanvas() {
+  function updateTopHUD() {
+    document.getElementById("kpiTime").textContent = formatClock(simMins);
+    const pEl = document.getElementById("kpiProfit");
+    pEl.textContent = (money < 0 ? "-£" : "£") + Math.abs(money).toLocaleString();
+    pEl.style.color = money >= 0 ? "var(--green)" : "var(--red)";
+
+    let sumWait = 0;
+    rides.forEach(r => sumWait += getWaitMins(r));
+    const avgWait = Math.round(sumWait / rides.length);
+    const wEl = document.getElementById("kpiWait");
+    wEl.textContent = avgWait + " min";
+    wEl.style.color = avgWait <= 40 ? "var(--green)" : avgWait <= 65 ? "var(--amber)" : "var(--red)";
+
+    const hEl = document.getElementById("kpiSat");
+    hEl.textContent = happiness + "%";
+    hEl.style.color = happiness >= 75 ? "var(--green)" : happiness >= 50 ? "var(--amber)" : "var(--red)";
+    document.getElementById("guestCountTag").textContent = "Guests in Park: " + totalGuests.toLocaleString();
+  }
+
+  // Build slider DOM once so dragging sliders is buttery-smooth and never loses focus!
+  function buildRideCards() {
+    const grid = document.getElementById("ridesGrid");
+    grid.innerHTML = rides.map((r, idx) =>
+      '<div class="ride-card" id="rcard_' + idx + '">' +
+        '<div class="rc-top">' +
+          '<strong style="font-size:0.95rem;">' + r.name + '</strong>' +
+          '<span class="wait-pill" id="wpill_' + idx + '">18 min</span>' +
+        '</div>' +
+        '<div class="slider-group">' +
+          '<div class="sg-label"><span>Train Dispatch Speed</span><span id="spdTxt_' + idx + '">' + r.speedLvl + '%</span></div>' +
+          '<input type="range" min="20" max="100" step="1" value="' + r.speedLvl + '" oninput="onSpeedSlide(' + idx + ', this.value)">' +
+        '</div>' +
+        '<div class="slider-group">' +
+          '<div class="sg-label"><span>Fast-Track Lane (Extra £)</span><span id="ftTxt_' + idx + '">' + r.ftPct + '%</span></div>' +
+          '<input type="range" min="0" max="50" step="1" value="' + r.ftPct + '" oninput="onFtSlide(' + idx + ', this.value)">' +
+        '</div>' +
+      '</div>'
+    ).join("");
+    updateRideBadges();
+  }
+
+  function onSpeedSlide(idx, val) {
+    rides[idx].speedLvl = Number(val);
+    document.getElementById("spdTxt_" + idx).textContent = val + "%";
+    updateTopHUD();
+    updateRideBadges();
+  }
+
+  function onFtSlide(idx, val) {
+    rides[idx].ftPct = Number(val);
+    document.getElementById("ftTxt_" + idx).textContent = val + "%";
+    updateTopHUD();
+    updateRideBadges();
+  }
+
+  function updateRideBadges() {
+    rides.forEach((r, idx) => {
+      const wait = getWaitMins(r);
+      const card = document.getElementById("rcard_" + idx);
+      const pill = document.getElementById("wpill_" + idx);
+      if (!card || !pill) return;
+      const isDown = r.brokenTimer > 0;
+      card.classList.toggle("broken", isDown);
+      pill.textContent = isDown ? "BROKEN" : wait + " min";
+      pill.style.color = isDown ? "var(--red)" : wait <= 40 ? "var(--green)" : wait <= 65 ? "var(--amber)" : "var(--red)";
+    });
+  }
+
+  // Smooth 60fps Canvas: Guests walk from Entrance -> Plaza -> Ride Queue -> Board Trains
+  function drawParkLoop() {
     const canvas = document.getElementById("parkCanvas");
     const rect = canvas.getBoundingClientRect();
     if (canvas.width !== Math.floor(rect.width) || canvas.height !== Math.floor(rect.height)) {
@@ -375,154 +408,114 @@
     const w = canvas.width, h = canvas.height;
     ctx.clearRect(0, 0, w, h);
 
-    // Park grass & central plaza pathways
-    ctx.fillStyle = "#0b1322";
-    ctx.fillRect(0, 0, w, h);
+    const entX = w * 0.5, entY = h * 0.88;
+    const plazaX = w * 0.5, plazaY = h * 0.47;
 
-    const hubX = w * 0.5, hubY = h * 0.46;
+    // Main Entrance Avenue & Ride Pathways
     ctx.strokeStyle = "#1e293b";
-    ctx.lineWidth = 14;
     ctx.lineCap = "round";
+    ctx.lineWidth = 18;
+    ctx.beginPath();
+    ctx.moveTo(entX, entY);
+    ctx.lineTo(plazaX, plazaY);
+    ctx.stroke();
 
+    ctx.lineWidth = 12;
     rides.forEach(r => {
       ctx.beginPath();
-      ctx.moveTo(hubX, hubY);
+      ctx.moveTo(plazaX, plazaY);
       ctx.lineTo(w * r.x, h * r.y);
       ctx.stroke();
     });
 
+    // Entrance Gate Box
+    ctx.fillStyle = "#16a34a";
+    ctx.fillRect(entX - 44, entY - 9, 88, 18);
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "800 9px Inter, sans-serif";
+    ctx.textAlign = "center";
+    ctx.fillText("ENTRANCE", entX, entY + 3);
+
     // Central Plaza Hub
     ctx.fillStyle = "#334155";
     ctx.beginPath();
-    ctx.arc(hubX, hubY, 22, 0, Math.PI * 2);
+    ctx.arc(plazaX, plazaY, 20, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#f8fafc";
-    ctx.font = "800 9px Inter, sans-serif";
-    ctx.textAlign = "center";
-    ctx.fillText("PLAZA", hubX, hubY + 3);
+    ctx.fillText("PLAZA", plazaX, plazaY + 3);
 
-    // Animate walking guest dots along pathways
-    walkers.forEach(wk => {
-      const r = rides[wk.rideIdx];
-      if (running) wk.progress = (wk.progress + wk.speed * speedMult) % 1;
-      const gx = hubX + (w * r.x - hubX) * wk.progress + Math.sin(wk.progress * 10 + wk.offset) * 3;
-      const gy = hubY + (h * r.y - hubY) * wk.progress + wk.offset * 0.35;
-      const wait = getWaitMinutes(r);
-      ctx.fillStyle = r.brokenMins > 0 ? "#ef4444" : wait > 60 ? "#f59e0b" : "#38bdf8";
+    // Move & Draw Guest Dots (Entrance -> Plaza -> Ride Queue)
+    guests.forEach(g => {
+      const r = rides[g.rideIdx];
+      const rx = w * r.x, ry = h * r.y;
+      if (running) g.t += g.speed * speedMult;
+
+      let gx = plazaX, gy = plazaY;
+      if (g.stage === "toPlaza") {
+        if (g.t >= 1) { g.stage = "toRide"; g.t = 0; g.rideIdx = Math.floor(Math.random() * 6); }
+        gx = entX + (plazaX - entX) * g.t + g.wobble * 0.4;
+        gy = entY + (plazaY - entY) * g.t;
+      } else if (g.stage === "toRide") {
+        if (g.t >= 1) { g.stage = "inQueue"; g.t = 0; }
+        gx = plazaX + (rx - plazaX) * g.t + g.wobble * 0.35;
+        gy = plazaY + (ry - plazaY) * g.t + g.wobble * 0.25;
+      } else {
+        // Queuing around station pen until boarding
+        if (g.t >= 1.2) { g.stage = "toPlaza"; g.t = 0; }
+        const angle = g.t * 5 + g.wobble;
+        gx = rx + Math.cos(angle) * 24;
+        gy = ry + Math.sin(angle) * 13;
+      }
+
+      const wait = getWaitMins(r);
+      ctx.fillStyle = r.brokenTimer > 0 ? "#ef4444" : wait > 55 ? "#f59e0b" : "#38bdf8";
       ctx.beginPath();
-      ctx.arc(gx, gy, 2.3, 0, Math.PI * 2);
+      ctx.arc(gx, gy, 2.5, 0, Math.PI * 2);
       ctx.fill();
     });
 
-    // Draw each Coaster Station & Orbiting Train Dot
+    // Draw Coaster Stations & Orbiting Coaster Trains
     rides.forEach(r => {
       const rx = w * r.x, ry = h * r.y;
-      const wait = getWaitMinutes(r);
-      const isBroken = r.brokenMins > 0;
+      const wait = getWaitMins(r);
+      const isDown = r.brokenTimer > 0;
 
-      // Track loop ring
-      ctx.strokeStyle = isBroken ? "#ef4444" : r.color;
+      ctx.strokeStyle = isDown ? "#ef4444" : r.color;
       ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.ellipse(rx, ry, 34, 18, 0, 0, Math.PI * 2);
+      ctx.ellipse(rx, ry, 36, 18, 0, 0, Math.PI * 2);
       ctx.stroke();
 
-      // Moving coaster train dot on the track
-      if (!isBroken && running) {
-        r.carPos = (r.carPos + 0.025 * speedMult * (r.ops === "turbo" ? 1.35 : 1)) % (Math.PI * 2);
+      if (!isDown && running) {
+        r.carAngle = (r.carAngle + 0.022 * speedMult * (0.6 + r.speedLvl / 100)) % (Math.PI * 2);
       }
-      const tx = rx + Math.cos(r.carPos) * 34;
-      const ty = ry + Math.sin(r.carPos) * 18;
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.arc(tx, ty, 3.8, 0, Math.PI * 2);
+      ctx.arc(rx + Math.cos(r.carAngle) * 36, ry + Math.sin(r.carAngle) * 18, 4, 0, Math.PI * 2);
       ctx.fill();
 
-      // Station pill label
-      ctx.fillStyle = "rgba(15,23,42,0.9)";
-      ctx.fillRect(rx - 38, ry - 9, 76, 18);
-      ctx.fillStyle = isBroken ? "#fca5a5" : "#f8fafc";
+      ctx.fillStyle = "rgba(15,23,42,0.92)";
+      ctx.fillRect(rx - 40, ry - 9, 80, 18);
+      ctx.fillStyle = isDown ? "#fca5a5" : "#f8fafc";
       ctx.font = "800 9.5px Inter, sans-serif";
-      ctx.fillText(r.name + " • " + (isBroken ? "DOWN" : wait + "m"), rx, ry + 3);
+      ctx.fillText(r.name + " • " + (isDown ? "DOWN" : wait + "m"), rx, ry + 3);
     });
 
-    animFrameId = requestAnimationFrame(drawParkCanvas);
-  }
-
-  function renderUI() {
-    document.getElementById("kpiTime").textContent = formatClock(simMins);
-    document.getElementById("kpiGuests").textContent = guestsInPark.toLocaleString();
-    const profEl = document.getElementById("kpiProfit");
-    profEl.textContent = (netProfit < 0 ? "-£" : "£") + Math.abs(netProfit).toLocaleString();
-    profEl.style.color = netProfit >= 0 ? "var(--green)" : "var(--red)";
-
-    let sumWait = 0;
-    rides.forEach(r => sumWait += getWaitMinutes(r));
-    const avgWait = Math.round(sumWait / rides.length);
-    const wEl = document.getElementById("kpiWait");
-    wEl.textContent = avgWait + " min";
-    wEl.style.color = avgWait <= 45 ? "var(--green)" : avgWait <= 75 ? "var(--amber)" : "var(--red)";
-
-    const sEl = document.getElementById("kpiSat");
-    sEl.textContent = satisfaction + "%";
-    sEl.style.color = satisfaction >= 75 ? "var(--green)" : satisfaction >= 50 ? "var(--amber)" : "var(--red)";
-
-    const bBtn = document.getElementById("boostBtn");
-    bBtn.textContent = boostMins > 0 ? "🔥 Boost Active (" + boostMins + "m)" : "📣 Dispatch Boost (-£800)";
-    bBtn.disabled = boostMins > 0 || netProfit < 800;
-
-    const grid = document.getElementById("ridesGrid");
-    grid.innerHTML = rides.map((r, idx) => {
-      const wait = getWaitMinutes(r);
-      const pph = getRideThroughputPerMin(r) * 60;
-      const isBroken = r.brokenMins > 0;
-      const badgeColor = isBroken ? "var(--red)" : wait <= 45 ? "var(--green)" : wait <= 75 ? "var(--amber)" : "var(--red)";
-
-      let trainBtns = "";
-      for (let t = 1; t <= r.maxTrains; t++) {
-        trainBtns += '<button class="seg-btn ' + (r.trains === t ? 'on' : '') + '" onclick="rides[' + idx + '].trains=' + t + ';renderUI();">' + t + 'T</button>';
-      }
-
-      const fixHtml = isBroken
-        ? '<button class="fix-btn" onclick="fixBreakdown(' + idx + ')">🔧 Dispatch Engineers (-£1,200)</button>'
-        : '';
-
-      return '<div class="ride-card ' + (isBroken ? 'broken' : '') + '">' +
-        '<div class="rc-top">' +
-          '<strong style="font-size:0.92rem;">' + r.name + '</strong>' +
-          '<span class="wait-pill" style="color:' + badgeColor + ';">' + (isBroken ? 'DOWN (' + r.brokenMins + 'm)' : wait + ' min') + '</span>' +
-        '</div>' +
-        '<div style="font-size:0.72rem;color:var(--muted);display:flex;justify-content:space-between;">' +
-          '<span><strong>' + pph.toLocaleString() + '</strong> PPH</span>' +
-          '<span>Queue: <strong>' + r.queueGuests + '</strong> guests</span>' +
-        '</div>' +
-        '<div class="ctrl-row">' +
-          '<div class="mini-box"><label>Trains</label><div class="btn-group">' + trainBtns + '</div></div>' +
-          '<div class="mini-box"><label>Crew Speed</label><div class="btn-group">' +
-            '<button class="seg-btn ' + (r.ops === 'std' ? 'on' : '') + '" onclick="rides[' + idx + '].ops=\'std\';renderUI();">Std</button>' +
-            '<button class="seg-btn ' + (r.ops === 'turbo' ? 'on' : '') + '" onclick="rides[' + idx + '].ops=\'turbo\';renderUI();">Turbo</button>' +
-          '</div></div>' +
-        '</div>' +
-        '<div class="mini-box" style="margin-top:0.4rem;">' +
-          '<label>Fast-Track Merge: ' + r.ftPct + '% (+£9/pass)</label>' +
-          '<input type="range" style="width:100%;accent-color:var(--cyan);margin:0;" min="0" max="50" step="5" value="' + r.ftPct + '" oninput="rides[' + idx + '].ftPct=Number(this.value);renderUI();">' +
-        '</div>' +
-        fixHtml +
-      '</div>';
-    }).join("");
+    requestAnimationFrame(drawParkLoop);
   }
 
   function showEndReport() {
     document.getElementById("startPauseBtn").textContent = "↻ Play Again";
     const end = document.getElementById("endSummary");
     end.style.display = "block";
-    const grade = netProfit >= 95000 && satisfaction >= 82 ? "S-Tier Resort Director" : netProfit >= 50000 && satisfaction >= 68 ? "A-Tier Operations Manager" : "Needs Better Dispatching";
-    end.innerHTML = '<h2 style="margin:0 0 0.3rem;">7:00 PM Park Close — ' + grade + '</h2>' +
-      '<p style="margin:0;font-size:0.9rem;">Final Profit: <strong style="color:var(--green);">£' + netProfit.toLocaleString() + '</strong> &bull; Satisfaction: <strong>' + satisfaction + '%</strong> &bull; Fast-Track Passes Sold: <strong>' + totalFtSold.toLocaleString() + '</strong></p>';
+    const grade = money >= 14000 && happiness >= 80 ? "🏆 Top Park Manager!" : money >= 8000 ? "👍 Solid Shift!" : "😅 Busy Day — Try Higher Train Speeds!";
+    end.innerHTML = '<h2 style="margin:0 0 0.3rem;">4:00 PM Park Close — ' + grade + '</h2>' +
+      '<p style="margin:0;font-size:0.95rem;">Total Money Made: <strong style="color:var(--green);">£' + money.toLocaleString() + '</strong> &bull; Guest Happiness: <strong>' + happiness + '%</strong></p>';
   }
 
-  renderUI();
-  requestAnimationFrame(drawParkCanvas);
+  buildRideCards();
+  updateTopHUD();
+  requestAnimationFrame(drawParkLoop);
 </script>
 </body>
 </html>
