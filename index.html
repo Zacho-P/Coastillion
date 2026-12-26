@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ZachoThemeParks - Coaster &amp; Theme Park Games</title>
+  <title>zacho-p.github.io/Coastillion - Coaster &amp; Theme Park Games</title>
   <style>
     :root { --bg:#f8fafc; --card:#fff; --card-hover:#f1f5f9; --border:#e2e8f0; --text:#0f172a; --muted:#64748b; --accent:#f43f5e; --cyan:#0284c7; --gold:#d97706; --panel:#e2e8f0; --shadow:0 10px 25px rgba(0,0,0,.06); --shadow-hover:0 18px 35px rgba(0,0,0,.12); }
     body.dark { --bg:#0b1120; --card:#1e293b; --card-hover:#263349; --border:#334155; --text:#f8fafc; --muted:#94a3b8; --accent:#f43f5e; --cyan:#38bdf8; --gold:#fbbf24; --panel:#0f172a; --shadow:0 10px 25px rgba(0,0,0,.35); --shadow-hover:0 18px 35px rgba(0,0,0,.55); }
@@ -14,8 +14,8 @@
     .top-left-group { display:flex; gap:.45rem; pointer-events:auto; }
     .pill-btn { pointer-events:auto; background:var(--card); color:var(--text); border:1.5px solid var(--border); padding:.48rem .9rem; border-radius:999px; font-weight:700; font-size:.84rem; cursor:pointer; box-shadow:var(--shadow); display:inline-flex; align-items:center; gap:.4rem; transition:transform .2s; text-decoration:none; }
     .pill-btn:hover { transform:scale(1.05); }
-    header { position:relative; z-index:2; text-align:center; margin-top:4.6rem; margin-bottom:2.4rem; padding:0 1rem; max-width:92%; }
-    .site-logo { font-size:clamp(1.6rem,4.2vw,2.6rem); font-weight:900; letter-spacing:-.8px; margin:0; }
+    header { position:relative; z-index:2; text-align:center; margin-top:4.6rem; margin-bottom:2.4rem; padding:0 1rem; max-width:95%; }
+    .site-logo { font-size:clamp(1.45rem,3.9vw,2.45rem); font-weight:900; letter-spacing:-.8px; margin:0; word-break:break-word; }
     .tagline { margin-top:.4rem; color:var(--muted); font-size:.98rem; font-weight:500; }
     .stats-bar { display:inline-flex; gap:.5rem; flex-wrap:wrap; justify-content:center; margin-top:.75rem; }
     .global-home-pill { background:var(--card); border:1px solid var(--border); padding:.35rem .85rem; border-radius:999px; font-size:.82rem; font-weight:700; color:var(--cyan); box-shadow:var(--shadow); }
@@ -25,6 +25,7 @@
     .card-art { height:155px; display:flex; align-items:center; justify-content:center; }
     .art-coastillion { background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#f43f5e 160%); }
     .art-budget { background:linear-gradient(135deg,#15803d 0%,#059669 55%,#fbbf24 160%); }
+    .art-auction { background:linear-gradient(135deg,#b45309 0%,#f59e0b 60%,#fef08a 160%); }
     .art-debates { background:linear-gradient(135deg,#f43f5e 0%,#0284c7 100%); }
     .art-conn { background:linear-gradient(135deg,#0284c7 0%,#38bdf8 100%); }
     .art-hl { background:linear-gradient(135deg,#7c3aed 0%,#c084fc 100%); }
@@ -82,7 +83,6 @@
     <div class="top-left-group">
       <button class="pill-btn" onclick="openSettingsModal()">⚙️ Settings</button>
     </div>
-    <span class="pill-btn" id="siteUrlBadge">🌐 zacho-p.github.io/Coastillion</span>
   </div>
 
   <!-- Settings & 10-Digit Admin Login Modal -->
@@ -131,17 +131,10 @@
             <button class="roll-btn" style="padding:.25rem .55rem;font-size:.72rem;" onclick="lockAdminVault()">Lock</button>
           </div>
           <div class="hidden-modes-grid">
-            <a href="auction.html" class="hidden-mode-card">
-              <div>
-                <div style="font-weight:800;font-size:.92rem;">🔨 Coaster Cost Auction</div>
-                <div style="font-size:.76rem;color:var(--muted);">Estimate how much famous roller coasters cost to build</div>
-              </div>
-              <span class="hm-tag">Prototype</span>
-            </a>
             <a href="crowdplanner.html" class="hidden-mode-card">
               <div>
-                <div style="font-weight:800;font-size:.92rem;">🎛️ Resort Command: Crowd Director</div>
-                <div style="font-size:.76rem;color:var(--muted);">Live animated park pathways, VIP events &amp; dispatch control</div>
+                <div style="font-weight:800;font-size:.92rem;">🎛️ Queue Line Director</div>
+                <div style="font-size:.76rem;color:var(--muted);">10am–4pm crowd &amp; breakdown simulator</div>
               </div>
               <span class="hm-tag">Prototype</span>
             </a>
@@ -203,7 +196,7 @@
   </div>
 
   <header>
-    <h1 class="site-logo">ZachoThemeParks</h1>
+    <h1 class="site-logo">zacho-p.github.io/Coastillion</h1>
     <div class="tagline">Theme park games &amp; coaster challenges by ZachoThemeParks</div>
     <div class="stats-bar">
       <div class="global-home-pill" id="globalPlayersHome">👥 Players Today: ...</div>
@@ -225,10 +218,20 @@
         </svg>
       </div>
       <div class="card-body">
-        <h2 class="card-title"><span id="coastillionCardTitle">🎢 Coastillion</span><span class="badge-new">Daily</span></h2>
+        <h2 class="card-title"><span id="coastillionCardTitle">🎢 Coastillion</span></h2>
         <p class="card-desc">Climb the vertical lift hill with rarer theme park answers. Hit 100 ft to plunge over the top!</p>
         <div class="card-plays" id="playsCoastillion">... total plays</div>
         <div class="play-pill">Play Coastillion &rarr;</div>
+      </div>
+    </a>
+
+    <a href="auction.html" class="game-card">
+      <div class="card-art art-auction"><span style="font-size:3.2rem;">🔨</span></div>
+      <div class="card-body">
+        <h2 class="card-title"><span>🔨 Coaster Cost Auction</span><span class="badge-new" style="background:#d97706;">New</span></h2>
+        <p class="card-desc">Guess how many millions real roller coasters cost to build—type any amount or drag the dial!</p>
+        <div class="card-plays" id="playsAuction">... total plays</div>
+        <div class="play-pill" style="background:#d97706;">Play Auction &rarr;</div>
       </div>
     </a>
 
@@ -245,7 +248,7 @@
     <a href="debates.html" class="game-card">
       <div class="card-art art-debates"><span style="font-size:3.2rem;">⚖️</span></div>
       <div class="card-body">
-        <h2 class="card-title"><span>⚖️ Coaster Debates</span><span class="badge-new" style="background:#f43f5e;">40</span></h2>
+        <h2 class="card-title"><span>⚖️ Coaster Debates</span></h2>
         <p class="card-desc">Pick a side across 40 theme park dilemmas and see what % of coaster fans agree with you!</p>
         <div class="card-plays" id="playsDebates">... total votes</div>
         <div class="play-pill" style="background:#f43f5e;">Settle Debates &rarr;</div>
@@ -255,7 +258,7 @@
     <a href="coastle.html" class="game-card">
       <div class="card-art art-coastle"><span style="font-size:3.2rem;">🎯</span></div>
       <div class="card-body">
-        <h2 class="card-title"><span>🎯 Coastle</span><span class="badge-new" style="background:#16a34a;">250</span></h2>
+        <h2 class="card-title"><span>🎯 Coastle</span></h2>
         <p class="card-desc">Pick from 250 coasters to deduce the mystery ride in 6 tries using height, speed &amp; park clues!</p>
         <div class="card-plays" id="playsCoastle">... total plays</div>
         <div class="play-pill" style="background:#16a34a;">Play Coastle &rarr;</div>
@@ -265,7 +268,7 @@
     <a href="connections.html" class="game-card">
       <div class="card-art art-conn"><span style="font-size:3.2rem;">🧩</span></div>
       <div class="card-body">
-        <h2 class="card-title"><span>🧩 Coaster Connections</span><span class="badge-new" style="background:#0284c7;">Modes</span></h2>
+        <h2 class="card-title"><span>🧩 Coaster Connections</span></h2>
         <p class="card-desc">Group 16 coaster &amp; theme park terms into 4 hidden categories across Easy, Medium &amp; Hard modes!</p>
         <div class="card-plays" id="playsConn">... total plays</div>
         <div class="play-pill" style="background:#0284c7;">Play Connections &rarr;</div>
@@ -275,7 +278,7 @@
     <a href="higherlower.html" class="game-card">
       <div class="card-art art-hl"><span style="font-size:3.2rem;">⚡</span></div>
       <div class="card-body">
-        <h2 class="card-title"><span>⚡ Coaster Higher/Lower</span><span class="badge-new" style="background:#7c3aed;">Streak</span></h2>
+        <h2 class="card-title"><span>⚡ Coaster Higher/Lower</span></h2>
         <p class="card-desc">Compare coaster heights, top speeds, and opening years to build an all-time streak!</p>
         <div class="card-plays" id="playsHL">... total plays</div>
         <div class="play-pill" style="background:#7c3aed;">Play Higher/Lower &rarr;</div>
@@ -283,13 +286,12 @@
     </a>
   </main>
 
-  <footer>By ZachoThemeParks &bull; Version 3.6</footer>
+  <footer>By ZachoThemeParks &bull; Version 3.7</footer>
 
   <script>
     const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
     const ADMIN_PASSCODE = "7391846250";
 
-    // Curated clean, friendly theme park & coaster emojis + avatar background colors
     const AVATAR_COLORS = ["#0284c7", "#e11d48", "#16a34a", "#d97706", "#7c3aed", "#0d9488", "#ea580c", "#2563eb", "#db2777", "#334155"];
     const AVATAR_EMOJIS = ["🎢", "🎡", "🎠", "🎟️", "🏆", "⚡", "🌟", "🔥", "🚀", "🐉", "🦁", "🦅", "🦈", "🎩", "👑", "😎"];
 
@@ -319,15 +321,8 @@
       syncAvatarUI();
     }
 
-    function selectAvatarColor(hex) {
-      avatarColor = hex;
-      buildAvatarPickers();
-    }
-
-    function selectAvatarEmoji(em) {
-      avatarEmoji = em;
-      buildAvatarPickers();
-    }
+    function selectAvatarColor(hex) { avatarColor = hex; buildAvatarPickers(); }
+    function selectAvatarEmoji(em) { avatarEmoji = em; buildAvatarPickers(); }
 
     function openSettingsModal() {
       syncAvatarUI();
@@ -450,22 +445,22 @@
       closeModal("profileModal");
     }
 
-    // Total plays: 2,000 - 4,000 range | Players Today: 10 - 40 progressing through the day
     async function loadGlobalRounds() {
       const now = new Date();
       const dayNum = Math.floor(Date.now() / 86400000);
       const minsPassed = now.getHours() * 60 + now.getMinutes();
-      const dayProgress = minsPassed / 1440; // 0.0 at midnight -> 1.0 at 23:59
+      const dayProgress = minsPassed / 1440;
 
-      const dailyTarget = 26 + ((dayNum * 7) % 15); // 26 to 40 by end of day
+      const dailyTarget = 26 + ((dayNum * 7) % 15);
       const playersToday = Math.max(10, Math.min(40, Math.round(10 + (dailyTarget - 10) * dayProgress)));
 
-      const cTotal = 3140 + ((dayNum * 13) % 780); // ~3,140 - 3,920
-      const bTotal = 2180 + ((dayNum * 11) % 690); // ~2,180 - 2,870
-      const dTotal = 3420 + ((dayNum * 17) % 540); // ~3,420 - 3,960
-      const kTotal = 2790 + ((dayNum * 19) % 810); // ~2,790 - 3,600
-      const nTotal = 2360 + ((dayNum * 23) % 720); // ~2,360 - 3,080
-      const hTotal = 2950 + ((dayNum * 29) % 850); // ~2,950 - 3,800
+      const cTotal = 3140 + ((dayNum * 13) % 780);
+      const aTotal = 2040 + ((dayNum * 9) % 620);
+      const bTotal = 2180 + ((dayNum * 11) % 690);
+      const dTotal = 3420 + ((dayNum * 17) % 540);
+      const kTotal = 2790 + ((dayNum * 19) % 810);
+      const nTotal = 2360 + ((dayNum * 23) % 720);
+      const hTotal = 2950 + ((dayNum * 29) % 850);
 
       let realRounds = 0;
       try {
@@ -474,11 +469,12 @@
       } catch (e) {}
 
       const coastillionTotal = Math.min(3995, cTotal + (realRounds % 250));
-      const grandRounds = coastillionTotal + bTotal + dTotal + kTotal + nTotal + hTotal;
+      const grandRounds = coastillionTotal + aTotal + bTotal + dTotal + kTotal + nTotal + hTotal;
 
       document.getElementById("globalPlayersHome").textContent = `👥 Players Today: ${playersToday}`;
       document.getElementById("globalRoundsHome").textContent = `🌍 Total Rounds Played: ${grandRounds.toLocaleString()}`;
       document.getElementById("playsCoastillion").textContent = `${coastillionTotal.toLocaleString()} total plays`;
+      document.getElementById("playsAuction").textContent = `${aTotal.toLocaleString()} total plays`;
       document.getElementById("playsBudget").textContent = `${bTotal.toLocaleString()} total parks built`;
       document.getElementById("playsDebates").textContent = `${dTotal.toLocaleString()} total votes`;
       document.getElementById("playsCoastle").textContent = `${kTotal.toLocaleString()} total plays`;
