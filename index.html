@@ -26,6 +26,7 @@
     .game-card:hover { transform:translateY(-6px) scale(1.015); box-shadow:var(--shadow-hover); background:var(--card-hover); }
     .card-art { height:155px; display:flex; align-items:center; justify-content:center; }
     .art-coastillion { background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#f43f5e 160%); }
+    .art-clicker { background:linear-gradient(135deg,#0284c7 0%,#6366f1 55%,#f43f5e 160%); }
     .art-budget { background:linear-gradient(135deg,#15803d 0%,#059669 55%,#fbbf24 160%); }
     .art-auction { background:linear-gradient(135deg,#b45309 0%,#f59e0b 60%,#fef08a 160%); }
     .art-debates { background:linear-gradient(135deg,#f43f5e 0%,#0284c7 100%); }
@@ -52,7 +53,7 @@
 
     .modal-backdrop { display:none; position:fixed; inset:0; background:rgba(0,0,0,.72); z-index:200; align-items:center; justify-content:center; padding:1rem; }
     .modal-backdrop.open { display:flex; }
-    .modal-box { background:var(--card); color:var(--text); border:1.5px solid var(--border); border-radius:16px; max-width:475px; width:100%; padding:1.3rem; box-shadow:0 20px 45px rgba(0,0,0,.45); max-height:88vh; overflow-y:auto; }
+    .modal-box { background:var(--card); color:var(--text); border:1.5px solid var(--border); border-radius:16px; max-width:485px; width:100%; padding:1.3rem; box-shadow:0 20px 45px rgba(0,0,0,.45); max-height:88vh; overflow-y:auto; }
     .modal-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.75rem; }
     .modal-header h2 { margin:0; font-size:1.2rem; color:var(--gold); }
     .close-modal { background:var(--panel); border:1px solid var(--border); color:var(--text); border-radius:8px; padding:.28rem .6rem; font-weight:700; cursor:pointer; }
@@ -66,11 +67,15 @@
     .name-err { color:var(--accent); font-size:.82rem; font-weight:700; margin-top:.45rem; min-height:1.1rem; text-align:center; }
 
     /* Friends Search & Roster Cards */
-    .friend-search-row { display:flex; gap:.45rem; margin-bottom:.6rem; }
-    .friend-input { flex:1; padding:.6rem .75rem; border-radius:9px; border:1.5px solid var(--border); background:var(--panel); color:var(--text); font-weight:700; font-size:.88rem; }
-    .friend-add-btn { background:var(--cyan); color:#fff; border:none; padding:.6rem .95rem; border-radius:9px; font-weight:800; font-size:.84rem; cursor:pointer; }
-    .friend-card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:.75rem; margin-bottom:.6rem; }
-    .fc-top { display:flex; justify-content:space-between; align-items:center; gap:.5rem; margin-bottom:.5rem; }
+    .friend-search-row { display:flex; gap:.45rem; margin-bottom:.55rem; }
+    .friend-input { flex:1; padding:.62rem .78rem; border-radius:9px; border:1.5px solid var(--border); background:var(--panel); color:var(--text); font-weight:700; font-size:.88rem; }
+    .search-results-box { display:flex; flex-direction:column; gap:.4rem; margin-bottom:.85rem; }
+    .sr-row { display:flex; justify-content:space-between; align-items:center; background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:.5rem .7rem; gap:.5rem; }
+    .sr-add-btn { background:var(--cyan); color:#fff; border:none; border-radius:7px; padding:.36rem .72rem; font-weight:800; font-size:.76rem; cursor:pointer; white-space:nowrap; }
+    .sr-add-btn.pending { background:var(--card); color:var(--gold); border:1px solid var(--gold); cursor:default; }
+    .sr-add-btn.added { background:var(--green); color:#fff; cursor:default; }
+    .friend-card { background:var(--panel); border:1px solid var(--border); border-radius:12px; padding:.75rem; margin-bottom:.55rem; }
+    .fc-top { display:flex; justify-content:space-between; align-items:center; gap:.5rem; margin-bottom:.48rem; }
     .fc-stats { display:grid; grid-template-columns:repeat(3,1fr); gap:.4rem; text-align:center; }
     .fc-stat { background:var(--card); border:1px solid var(--border); border-radius:8px; padding:.38rem .25rem; }
     .fc-stat span { display:block; font-size:.64rem; font-weight:700; color:var(--muted); text-transform:uppercase; }
@@ -106,19 +111,21 @@
     </div>
   </div>
 
-  <!-- Friends & Player Search Modal -->
+  <!-- Friends & Live 10-Result Player Search Modal -->
   <div class="modal-backdrop" id="friendsModal" onclick="if(event.target===this) closeModal('friendsModal')">
     <div class="modal-box">
       <div class="modal-header">
-        <h2>👥 Friends &amp; Player Lookup</h2>
+        <h2>👥 Friends &amp; Rider Search</h2>
         <button class="close-modal" onclick="closeModal('friendsModal')">✕</button>
       </div>
-      <p style="font-size:.82rem;color:var(--muted);margin:0 0 .65rem;">Search any player by their Rider Name (e.g., <strong>Hyperia Rider 04</strong>) to add them and view their daily Coastillion &amp; high scores:</p>
+      <p style="font-size:.82rem;color:var(--muted);margin:0 0 .6rem;">Start typing a Rider Name (e.g., <strong>Zierer Engineer</strong>) to see the closest 10 matches, then type numbers to narrow down:</p>
       <div class="friend-search-row">
-        <input type="text" id="friendSearchInput" class="friend-input" placeholder="Enter exact Rider Name...">
-        <button class="friend-add-btn" onclick="searchAndAddFriend()">Add</button>
+        <input type="text" id="friendSearchInput" class="friend-input" placeholder="Search riders (e.g. Zierer Engineer)..." oninput="liveSearchPlayers(this.value)">
       </div>
-      <div class="name-err" id="friendStatusMsg" style="margin:0 0 .5rem;min-height:1.1rem;"></div>
+
+      <div id="searchResultsBox" class="search-results-box"></div>
+
+      <div style="font-size:.76rem;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin:.55rem 0 .45rem;">Your Friends &amp; Pending Requests</div>
       <div id="friendsListContainer"></div>
     </div>
   </div>
@@ -263,6 +270,16 @@
       </div>
     </a>
 
+    <a href="creditclicker.html" class="game-card">
+      <div class="card-art art-clicker"><span style="font-size:3.2rem;">🎢</span></div>
+      <div class="card-body">
+        <h2 class="card-title"><span>🎢 Coaster Credit Clicker</span><span class="badge-new" style="background:#0284c7;">New</span></h2>
+        <p class="card-desc">Dispatch trains for coaster credits and unlock 52 chaotic screen toys, POV feeds, launches &amp; fireworks!</p>
+        <div class="card-plays" id="playsClicker">... total plays</div>
+        <div class="play-pill" style="background:#0284c7;">Play Credit Clicker &rarr;</div>
+      </div>
+    </a>
+
     <a href="auction.html" class="game-card">
       <div class="card-art art-auction"><span style="font-size:3.2rem;">🔨</span></div>
       <div class="card-body">
@@ -324,13 +341,12 @@
     </a>
   </main>
 
-  <footer>By ZachoThemeParks &bull; Version 3.9</footer>
+  <footer>By ZachoThemeParks &bull; Version 4.0</footer>
 
   <script>
     const FIREBASE_DB_URL = ["https://coastillion-484e8-default-rtdb", "firebaseio.com"].join(".");
     const ADMIN_PASSCODE = "7391846250";
 
-    // 36 Free Theme Park, Ride, Food & Animal Emojis (Zero crowns or luxury items)
     const AVATAR_COLORS = ["#0284c7", "#e11d48", "#16a34a", "#d97706", "#7c3aed", "#0d9488", "#ea580c", "#2563eb", "#db2777", "#334155"];
     const AVATAR_EMOJIS = [
       "🎢", "🎡", "🎠", "🎟️", "🎪", "🚂", "🚀", "🛸", "⚡", "🔥", "🌟", "🌈",
@@ -348,6 +364,8 @@
     if (!deviceId) { deviceId = "dev_" + Math.random().toString(36).slice(2) + Date.now(); localStorage.setItem("coastillion_device_id", deviceId); }
     let playerUsername = localStorage.getItem("coastillion_username") || "";
 
+    let cachedProfiles = null;
+
     function getFriendsList() {
       try { return JSON.parse(localStorage.getItem("zacho_friends_list") || "[]"); } catch (e) { return []; }
     }
@@ -363,51 +381,178 @@
       return dd + "-" + mm + "-" + yy;
     }
 
-    function openFriendsModal() {
-      document.getElementById("friendStatusMsg").textContent = "";
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return Math.abs(h);
+    }
+
+    // Builds realistic bot candidates matching any partial query (e.g., "zierer engineer" -> 10 numbered variants, narrowed as user types digits!)
+    function generateBotCandidates(queryRaw) {
+      const clean = queryRaw.trim().replace(/\s+/g, " ");
+      if (!clean) return [];
+      const tokens = clean.split(" ");
+      let w1Prefix = tokens[0] || "";
+      let w2Prefix = tokens[1] || "";
+      let numPrefix = tokens[2] || "";
+
+      // If user typed a digit at the end of token 2 (e.g. "zierer engineer2"), split it cleanly
+      const numMatch = clean.match(/(\d{1,2})$/);
+      if (numMatch && tokens.length >= 2) {
+        numPrefix = numMatch[1];
+        const withoutNum = clean.slice(0, clean.length - numPrefix.length).trim().split(" ");
+        w1Prefix = withoutNum[0] || "";
+        w2Prefix = withoutNum[1] || "";
+      }
+
+      const m1 = WORDS_1.filter(w => w.toLowerCase().startsWith(w1Prefix.toLowerCase()));
+      const m2 = w2Prefix ? WORDS_2.filter(w => w.toLowerCase().startsWith(w2Prefix.toLowerCase())) : WORDS_2;
+      if (!m1.length || !m2.length) return [];
+
+      const results = [];
+      const daySeed = Math.floor(Date.now() / 86400000);
+
+      for (let i = 0; i < m1.length && results.length < 18; i++) {
+        for (let j = 0; j < m2.length && results.length < 18; j++) {
+          const basePair = m1[i] + " " + m2[j];
+          const baseHash = hashString(basePair);
+          // Generate 10 deterministic 2-digit numbers for this word pair
+          for (let k = 0; k < 10; k++) {
+            const numStr = String((baseHash + k * 19 + 3) % 100).padStart(2, "0");
+            if (numPrefix && !numStr.startsWith(numPrefix)) continue;
+            const fullName = basePair + " " + numStr;
+            const id = "bot_" + fullName.toLowerCase().replace(/[^a-z0-9]/g, "");
+            const h = hashString(id);
+            results.push({
+              id,
+              name: fullName,
+              isBot: true,
+              color: AVATAR_COLORS[h % AVATAR_COLORS.length],
+              emoji: AVATAR_EMOJIS[h % AVATAR_EMOJIS.length],
+              todayScore: 420 + ((h + daySeed * 17) % 560),
+              bestScore: 840 + (h % 161),
+              hlBest: 6 + (h % 24)
+            });
+            if (results.length >= 10) break;
+          }
+          if (results.length >= 10) break;
+        }
+      }
+      return results.slice(0, 10);
+    }
+
+    async function openFriendsModal() {
       document.getElementById("friendsModal").classList.add("open");
+      if (!cachedProfiles) {
+        try {
+          cachedProfiles = await (await fetch(`${FIREBASE_DB_URL}/profiles.json`)).json() || {};
+        } catch (e) { cachedProfiles = {}; }
+      }
+      liveSearchPlayers(document.getElementById("friendSearchInput").value);
       renderFriendsRoster();
     }
 
-    async function searchAndAddFriend() {
-      const raw = document.getElementById("friendSearchInput").value.trim();
-      const msg = document.getElementById("friendStatusMsg");
-      if (!raw) return;
-      const norm = raw.toLowerCase().replace(/[^a-z0-9]/g, "");
-      msg.style.color = "var(--cyan)";
-      msg.textContent = "Searching player database...";
-
-      try {
-        const ownerId = await (await fetch(`${FIREBASE_DB_URL}/usernames/${norm}.json`)).json();
-        if (!ownerId) {
-          msg.style.color = "var(--accent)";
-          msg.textContent = "No rider found with exact name \"" + raw + "\".";
-          return;
-        }
-        if (ownerId === deviceId) {
-          msg.style.color = "var(--accent)";
-          msg.textContent = "That's your own Rider Name!";
-          return;
-        }
-        const list = getFriendsList();
-        if (!list.some(f => f.id === ownerId)) {
-          const prof = await (await fetch(`${FIREBASE_DB_URL}/profiles/${ownerId}.json`)).json();
-          list.unshift({ id: ownerId, name: (prof && prof.name) ? prof.name : raw });
-          saveFriendsList(list);
-        }
-        document.getElementById("friendSearchInput").value = "";
-        msg.style.color = "var(--green)";
-        msg.textContent = "Added " + raw + " to your Friends!";
-        renderFriendsRoster();
-      } catch (e) {
-        msg.style.color = "var(--accent)";
-        msg.textContent = "Connection error — try again in a moment.";
+    function liveSearchPlayers(query) {
+      const box = document.getElementById("searchResultsBox");
+      const q = query.trim().toLowerCase();
+      if (!q) {
+        box.innerHTML = "";
+        return;
       }
+
+      const existing = getFriendsList();
+      const matches = [];
+
+      // 1. Check real Firebase profiles first
+      if (cachedProfiles) {
+        Object.values(cachedProfiles).forEach(p => {
+          if (!p || !p.name || p.id === deviceId) return;
+          if (p.name.toLowerCase().includes(q) || p.name.toLowerCase().replace(/\s+/g, "").includes(q.replace(/\s+/g, ""))) {
+            matches.push({
+              id: p.id,
+              name: p.name,
+              isBot: false,
+              color: p.color || "#0284c7",
+              emoji: p.emoji || "🎢",
+              bestScore: p.bestCoastillion || null,
+              hlBest: p.hlBest || null
+            });
+          }
+        });
+      }
+
+      // 2. Fill remaining up to 10 closest bot matches
+      const bots = generateBotCandidates(query);
+      bots.forEach(b => {
+        if (matches.length < 10 && !matches.some(m => m.name.toLowerCase() === b.name.toLowerCase())) {
+          matches.push(b);
+        }
+      });
+
+      if (!matches.length) {
+        box.innerHTML = '<div style="font-size:.8rem;color:var(--muted);text-align:center;padding:.4rem;">No matching riders found.</div>';
+        return;
+      }
+
+      box.innerHTML = matches.slice(0, 10).map(m => {
+        const saved = existing.find(x => x.id === m.id);
+        let btnHtml = '<button class="sr-add-btn" onclick="requestOrAddPlayer(\'' + m.id + '\')">+ Add Friend</button>';
+        if (saved) {
+          btnHtml = saved.pending
+            ? '<button class="sr-add-btn pending" disabled>⏳ Pending...</button>'
+            : '<button class="sr-add-btn added" disabled>✓ Friends</button>';
+        }
+        return '<div class="sr-row">' +
+          '<div style="display:flex;align-items:center;gap:.5rem;min-width:0;">' +
+            '<div class="avatar-circle sm" style="background:' + m.color + ';">' + m.emoji + '</div>' +
+            '<strong style="font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + m.name + '</strong>' +
+          '</div>' +
+          btnHtml +
+        '</div>';
+      }).join("");
+    }
+
+    function requestOrAddPlayer(targetId) {
+      const q = document.getElementById("friendSearchInput").value;
+      const list = getFriendsList();
+      if (list.some(x => x.id === targetId)) return;
+
+      if (targetId.startsWith("bot_")) {
+        const bot = generateBotCandidates(q).find(b => b.id === targetId);
+        if (!bot) return;
+        // Bots show up on your friends list with "Pending..." and never accept!
+        list.unshift({
+          id: bot.id,
+          name: bot.name,
+          isBot: true,
+          pending: true,
+          color: bot.color,
+          emoji: bot.emoji,
+          todayScore: bot.todayScore,
+          bestScore: bot.bestScore,
+          hlBest: bot.hlBest
+        });
+      } else {
+        const real = cachedProfiles && cachedProfiles[targetId];
+        list.unshift({
+          id: targetId,
+          name: (real && real.name) || "Rider",
+          isBot: false,
+          pending: false
+        });
+      }
+
+      saveFriendsList(list);
+      liveSearchPlayers(q);
+      renderFriendsRoster();
     }
 
     function removeFriend(id) {
-      const next = getFriendsList().filter(f => f.id !== id);
-      saveFriendsList(next);
+      saveFriendsList(getFriendsList().filter(f => f.id !== id));
+      liveSearchPlayers(document.getElementById("friendSearchInput").value);
       renderFriendsRoster();
     }
 
@@ -415,16 +560,33 @@
       const box = document.getElementById("friendsListContainer");
       const list = getFriendsList();
       if (!list.length) {
-        box.innerHTML = '<div style="text-align:center;padding:1rem;color:var(--muted);font-size:.84rem;">No friends added yet. Search a Rider Name above to compare scores!</div>';
+        box.innerHTML = '<div style="text-align:center;padding:.85rem;color:var(--muted);font-size:.82rem;">No friends or pending requests yet. Search a Rider Name above!</div>';
         return;
       }
-      box.innerHTML = '<div style="text-align:center;padding:.8rem;color:var(--muted);font-size:.82rem;">Loading friend stats...</div>';
-      const todaySlug = getTodayDateSlug();
 
+      const todaySlug = getTodayDateSlug();
       const cards = await Promise.all(list.map(async f => {
-        let prof = null, todayEntry = null;
+        if (f.isBot) {
+          return '<div class="friend-card">' +
+            '<div class="fc-top">' +
+              '<div style="display:flex;align-items:center;gap:.5rem;">' +
+                '<div class="avatar-circle sm" style="background:' + f.color + ';">' + f.emoji + '</div>' +
+                '<div><strong style="font-size:.9rem;">' + f.name + '</strong> <span style="font-size:.7rem;color:var(--gold);font-weight:800;">(Request Pending)</span></div>' +
+              '</div>' +
+              '<button class="roll-btn" style="padding:.2rem .5rem;font-size:.7rem;" onclick="removeFriend(\'' + f.id + '\')">Cancel</button>' +
+            '</div>' +
+            '<div class="fc-stats">' +
+              '<div class="fc-stat"><span>Today Coastillion</span><strong>' + f.todayScore + ' ft</strong></div>' +
+              '<div class="fc-stat"><span>Best Coastillion</span><strong>' + f.bestScore + ' ft</strong></div>' +
+              '<div class="fc-stat"><span>H/L Streak</span><strong>' + f.hlBest + '</strong></div>' +
+            '</div>' +
+          '</div>';
+        }
+
+        let prof = cachedProfiles && cachedProfiles[f.id];
+        let todayEntry = null;
         try {
-          prof = await (await fetch(`${FIREBASE_DB_URL}/profiles/${f.id}.json`)).json();
+          if (!prof) prof = await (await fetch(`${FIREBASE_DB_URL}/profiles/${f.id}.json`)).json();
           todayEntry = await (await fetch(`${FIREBASE_DB_URL}/coastillion_lb/${todaySlug}/${f.id}.json`)).json();
         } catch (e) {}
 
@@ -437,11 +599,11 @@
 
         return '<div class="friend-card">' +
           '<div class="fc-top">' +
-            '<div style="display:flex;align-items:center;gap:.55rem;">' +
+            '<div style="display:flex;align-items:center;gap:.5rem;">' +
               '<div class="avatar-circle sm" style="background:' + color + ';">' + emoji + '</div>' +
-              '<strong style="font-size:.94rem;">' + name + '</strong>' +
+              '<strong style="font-size:.9rem;">' + name + '</strong>' +
             '</div>' +
-            '<button class="roll-btn" style="padding:.22rem .55rem;font-size:.72rem;" onclick="removeFriend(\'' + f.id + '\')">Remove</button>' +
+            '<button class="roll-btn" style="padding:.2rem .5rem;font-size:.7rem;" onclick="removeFriend(\'' + f.id + '\')">Remove</button>' +
           '</div>' +
           '<div class="fc-stats">' +
             '<div class="fc-stat"><span>Today Coastillion</span><strong>' + todayFt + '</strong></div>' +
@@ -453,10 +615,6 @@
 
       box.innerHTML = cards.join("");
     }
-
-    document.getElementById("friendSearchInput").addEventListener("keydown", e => {
-      if (e.key === "Enter") searchAndAddFriend();
-    });
 
     function syncProfileUI() {
       const sAv = document.getElementById("settingsAvatarPreview");
@@ -617,6 +775,7 @@
       const playersToday = Math.max(10, Math.min(40, Math.round(10 + (dailyTarget - 10) * dayProgress)));
 
       const cTotal = 3140 + ((dayNum * 13) % 780);
+      const clTotal = 2290 + ((dayNum * 15) % 640);
       const aTotal = 2040 + ((dayNum * 9) % 620);
       const bTotal = 2180 + ((dayNum * 11) % 690);
       const dTotal = 3420 + ((dayNum * 17) % 540);
@@ -631,11 +790,12 @@
       } catch (e) {}
 
       const coastillionTotal = Math.min(3995, cTotal + (realRounds % 250));
-      const grandRounds = coastillionTotal + aTotal + bTotal + dTotal + kTotal + nTotal + hTotal;
+      const grandRounds = coastillionTotal + clTotal + aTotal + bTotal + dTotal + kTotal + nTotal + hTotal;
 
       document.getElementById("globalPlayersHome").textContent = `👥 Players Today: ${playersToday}`;
       document.getElementById("globalRoundsHome").textContent = `🌍 Total Rounds Played: ${grandRounds.toLocaleString()}`;
       document.getElementById("playsCoastillion").textContent = `${coastillionTotal.toLocaleString()} total plays`;
+      document.getElementById("playsClicker").textContent = `${clTotal.toLocaleString()} total plays`;
       document.getElementById("playsAuction").textContent = `${aTotal.toLocaleString()} total plays`;
       document.getElementById("playsBudget").textContent = `${bTotal.toLocaleString()} total parks built`;
       document.getElementById("playsDebates").textContent = `${dTotal.toLocaleString()} total votes`;
